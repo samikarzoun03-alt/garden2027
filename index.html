@@ -2,234 +2,2074 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>جنينة 2027 — تسجيل الدخول</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0c1026" />
+  <title>جنينة 2027 — متابعة العادات والأهداف</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
-      background: #f3f6f4; padding: 16px;
+    :root {
+      --bg-deep: #0c1026;
+      --bg-main: #101633;
+      --card: #1b2247;
+      --card-inner: #141a38;
+      --card-hover: #222b57;
+      --border: rgba(255, 255, 255, 0.08);
+      --gold: #f5c84c;
+      --gold-dark: #d9a72b;
+      --gold-text: #141933;
+      --text: #f3f6ff;
+      --muted: #8e9bc2;
+      --pill: #26305c;
+      --danger: #e85d68;
+      --success: #4cd495;
+      --sky-top: #0b1029;
+      --sky-mid: #16204d;
+      --sky-bot: #1f2e66;
+      --water-1: #16234d;
+      --water-2: #1c2c5c;
+      --grass-1: #1d4a3a;
+      --grass-2: #14362b;
     }
+
+    body[data-time="sunset"] {
+      --sky-top: #261742;
+      --sky-mid: #6b2e5c;
+      --sky-bot: #c9624f;
+      --water-1: #47254a;
+      --water-2: #783a52;
+      --grass-1: #234736;
+      --grass-2: #173026;
+    }
+    body[data-time="day"] {
+      --sky-top: #1d64a8;
+      --sky-mid: #4794d6;
+      --sky-bot: #8ac4ed;
+      --water-1: #2a72b5;
+      --water-2: #3b88cc;
+      --grass-1: #2b7549;
+      --grass-2: #1f5937;
+    }
+    body[data-time="sunrise"] {
+      --sky-top: #2d3269;
+      --sky-mid: #8f5678;
+      --sky-bot: #eb9d6e;
+      --water-1: #4c3d6b;
+      --water-2: #8a5e72;
+      --grass-1: #275940;
+      --grass-2: #1a402e;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: var(--bg-deep); color: var(--text);
+      min-height: 100vh; overflow-x: hidden;
+    }
+    button, input, textarea, select { font-family: inherit; }
+
+    /* Views */
+    .view { display: none; min-height: 100vh; }
+    .view.active { display: block; }
+
+    /* ===== Splash Screen ===== */
+    #view-splash {
+      display: none;
+      align-items: center; justify-content: center; flex-direction: column;
+      background: var(--bg-deep); min-height: 100vh; text-align: center; gap: 18px;
+    }
+    #view-splash.active { display: flex; }
+
+    .brand-badge {
+      width: 78px; height: 78px; border-radius: 22px;
+      background: linear-gradient(145deg, #21294f, #161c38);
+      border: 1px solid rgba(245, 200, 76, 0.22);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45), 0 0 28px rgba(245, 200, 76, 0.12);
+      animation: floatBadge 2.8s ease-in-out infinite;
+    }
+    @keyframes floatBadge {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    .splash-text {
+      color: var(--gold); font-size: 18px; font-weight: 700; letter-spacing: 0.2px;
+    }
+
+    /* ===== Auth Screens ===== */
+    #view-auth {
+      display: none;
+      align-items: center; justify-content: center; padding: 20px;
+      background: radial-gradient(circle at top, #1b2454 0%, #0c1026 65%);
+      min-height: 100vh; position: relative;
+    }
+    #view-auth.active { display: flex; }
+    .auth-card {
+      width: 100%; max-width: 390px;
+      background: rgba(27, 34, 71, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 24px; padding: 30px 22px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(10px);
+    }
+    .auth-card .brand-badge { margin: 0 auto 14px; animation: none; }
+    .auth-title { margin: 0 0 22px; font-size: 24px; font-weight: 800; color: var(--gold); }
+    .auth-sub { margin: -12px 0 16px; font-size: 14px; color: var(--muted); }
+    .email-pill {
+      display: inline-block; background: var(--card-inner); color: var(--gold);
+      border: 1px solid rgba(245, 200, 76, 0.25);
+      padding: 6px 14px; border-radius: 12px; font-size: 14px; font-weight: 700;
+      margin-bottom: 18px; direction: ltr; word-break: break-all;
+    }
+    .field {
+      width: 100%; padding: 14px 15px; border-radius: 14px;
+      background: var(--card-inner); border: 1px solid var(--border);
+      color: var(--text); font-size: 15px; outline: none; margin-bottom: 12px;
+      transition: border-color 0.2s;
+    }
+    .field:focus { border-color: var(--gold); }
+    .field::placeholder { color: #6e7aa3; }
+    #auth-otp-input {
+      text-align: center; letter-spacing: 5px; font-size: 20px; font-weight: 800; direction: ltr;
+    }
+    .btn {
+      width: 100%; padding: 13px 16px; border-radius: 14px; border: none;
+      font-size: 15px; font-weight: 800; cursor: pointer; transition: transform 0.12s, opacity 0.2s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-gold { background: var(--gold); color: var(--gold-text); }
+    .btn-gold:hover:not(:disabled) { background: #fad361; }
+    .btn-soft {
+      background: var(--pill); color: var(--text); border: 1px solid var(--border);
+      margin-top: 10px;
+    }
+    .btn-link {
+      background: none; border: none; color: var(--muted); font-size: 13px;
+      font-weight: 600; margin-top: 12px; cursor: pointer; text-decoration: underline;
+    }
+    .auth-step { display: none; }
+    .auth-step.active { display: block; }
+    #auth-msg { margin-top: 14px; font-size: 13px; min-height: 20px; font-weight: 600; }
+    .msg-err { color: #ff7b86; }
+    .msg-ok { color: var(--success); }
+
+    /* ===== App Shell ===== */
+    .app-wrap {
+      max-width: 480px; margin: 0 auto; min-height: 100vh;
+      background: var(--bg-main); padding-bottom: 96px; position: relative;
+    }
+
+    /* ===== Scenic Garden Header ===== */
+    .hero {
+      position: relative; overflow: hidden;
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 55%, var(--sky-bot) 100%);
+      padding: 14px 16px 0;
+    }
+    .hero-top {
+      display: flex; align-items: center; justify-content: space-between;
+      position: relative; z-index: 5; margin-bottom: 6px;
+    }
+    .lang-switch {
+      display: inline-flex; align-items: center; background: rgba(16, 22, 51, 0.55);
+      border: 1px solid rgba(255,255,255,0.12); border-radius: 999px; padding: 3px;
+      backdrop-filter: blur(6px);
+    }
+    .lang-btn {
+      border: none; background: transparent; color: #dbe3ff;
+      font-size: 12px; font-weight: 700; padding: 4px 11px; border-radius: 999px; cursor: pointer;
+    }
+    .lang-btn.active { background: var(--gold); color: var(--gold-text); }
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 12px;
+      background: rgba(16, 22, 51, 0.55); border: 1px solid rgba(255,255,255,0.12);
+      color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer;
+      backdrop-filter: blur(6px);
+    }
+    .hero-greet {
+      position: relative; z-index: 5; text-align: start; padding: 4px 2px 6px;
+    }
+    .hero-greet h1 {
+      margin: 0; font-size: 26px; font-weight: 800; color: #fff;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.35);
+    }
+    .hero-greet p {
+      margin: 2px 0 0; font-size: 13px; color: rgba(243, 246, 255, 0.88); font-weight: 600;
+    }
+    .scene-box {
+      position: relative; width: calc(100% + 32px); margin: -18px -16px 0;
+      height: 190px;
+    }
+    .scene-svg { width: 100%; height: 100%; display: block; }
+    .garden-flowers {
+      position: absolute; left: 0; right: 0; bottom: 8px;
+      display: flex; align-items: flex-end; justify-content: center;
+      gap: 6px; padding: 0 12px; pointer-events: none; flex-wrap: nowrap; overflow: hidden;
+    }
+    .garden-flower-item {
+      width: 38px; height: 56px; flex: 0 1 38px;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .garden-flower-item.bloomed { animation: popBloom 0.45s ease; }
+    @keyframes popBloom {
+      0% { transform: scale(0.75); }
+      60% { transform: scale(1.14); }
+      100% { transform: scale(1); }
+    }
+
+    /* Status + Time Switcher Bar */
+    .status-bar {
+      margin: 12px 14px 10px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 12px 14px;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .status-text { font-size: 13px; color: var(--muted); font-weight: 700; }
+    .status-text strong { color: #fff; font-size: 15px; }
+    .time-pills {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--card-inner); padding: 4px; border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .time-pill {
+      width: 38px; height: 32px; border-radius: 999px; border: none;
+      background: transparent; color: var(--muted); font-size: 16px;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      transition: 0.2s;
+    }
+    .time-pill.active { background: var(--gold); color: var(--gold-text); }
+
+    /* ===== Cards & Sections ===== */
+    .container { padding: 4px 14px 16px; display: flex; flex-direction: column; gap: 14px; }
     .card {
-      background: #fff; width: 100%; max-width: 380px; padding: 28px 24px;
-      border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); text-align: center;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 22px; padding: 18px 16px;
     }
-    h1 { margin: 0 0 22px; font-size: 24px; color: #1b4332; }
-    p.sub { margin: -12px 0 18px; color: #666; font-size: 14px; line-height: 1.5; }
-    .email-badge {
-      display: inline-block; background: #eef4f0; color: #1b4332;
-      padding: 6px 12px; border-radius: 8px; font-size: 14px; font-weight: 600;
-      margin-bottom: 18px; word-break: break-all; direction: ltr;
+    .card-title {
+      margin: 0 0 6px; font-size: 18px; font-weight: 800; color: #fff;
+      display: flex; align-items: center; justify-content: space-between;
     }
-    input {
-      width: 100%; padding: 13px 12px; margin-bottom: 12px; border-radius: 10px;
-      border: 1px solid #d0d7de; font-size: 15px; text-align: right; outline: none;
+    .card-sub { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+
+    /* Onboarding Chips */
+    .input-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .input-row .field { margin-bottom: 0; flex: 1; }
+    .btn-add-sm {
+      background: var(--gold); color: var(--gold-text); border: none;
+      border-radius: 14px; padding: 0 18px; font-weight: 800; font-size: 14px; cursor: pointer;
     }
-    input:focus { border-color: #2d6a4f; }
-    #otp { text-align: center; letter-spacing: 4px; font-size: 18px; font-weight: 600; direction: ltr; }
-    button {
-      width: 100%; padding: 13px; border-radius: 10px; border: none;
-      font-size: 15px; font-weight: 600; cursor: pointer; transition: 0.2s;
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .chip {
+      background: var(--pill); color: #e2e8f0; border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 700;
+      cursor: pointer; transition: 0.15s;
     }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-primary { background: #2d6a4f; color: #fff; }
-    .btn-primary:hover:not(:disabled) { background: #1b4332; }
-    .btn-secondary {
-      background: transparent; color: #2d6a4f; border: 1px solid #d0d7de; margin-top: 10px;
+    .chip.selected {
+      background: var(--gold); color: var(--gold-text); border-color: var(--gold);
     }
-    .btn-secondary:hover:not(:disabled) { background: #f8f9fa; }
-    .link-btn {
-      background: none; border: none; color: #666; font-size: 13px; font-weight: 500;
-      margin-top: 12px; text-decoration: underline; padding: 6px;
+    .onboard-actions { display: flex; gap: 10px; margin-top: 8px; }
+    .onboard-actions .btn { flex: 1; margin-top: 0; }
+    .onboard-note {
+      margin-top: 14px; font-size: 12px; color: var(--muted); text-align: center; line-height: 1.6;
     }
-    .btn-logout { background: #e63946; color: #fff; margin-top: 16px; }
-    .page { display: none; }
-    .page.active { display: block; }
-    #msg { margin-top: 14px; font-size: 13px; min-height: 20px; line-height: 1.4; }
-    .err { color: #c1121f; }
-    .ok { color: #2d6a4f; }
+
+    /* Quick Jump Bar */
+    .quick-nav {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 999px; padding: 6px 10px; margin: 0 14px 10px;
+      overflow-x: auto; gap: 4px;
+    }
+    .quick-nav button {
+      background: transparent; border: none; color: #dbe3ff;
+      font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 999px;
+      cursor: pointer; white-space: nowrap;
+    }
+    .quick-nav button:hover, .quick-nav button.active {
+      background: rgba(245, 200, 76, 0.16); color: var(--gold);
+    }
+
+    /* Habits Grid */
+    .habits-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .habit-card {
+      background: var(--card-inner); border: 1px solid var(--border);
+      border-radius: 18px; padding: 12px; position: relative;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      min-height: 152px; cursor: pointer; transition: 0.2s; text-align: center;
+    }
+    .habit-card.done {
+      border-color: rgba(245, 200, 76, 0.45);
+      background: linear-gradient(180deg, rgba(245, 200, 76, 0.08), var(--card-inner));
+    }
+    .habit-head {
+      width: 100%; display: flex; align-items: flex-start; justify-content: space-between; gap: 6px;
+    }
+    .habit-name {
+      font-size: 13px; font-weight: 700; color: #fff; text-align: start; line-height: 1.35;
+    }
+    .habit-edit {
+      background: rgba(255,255,255,0.06); border: none; color: var(--muted);
+      width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 12px;
+    }
+    .habit-flower { width: 58px; height: 68px; margin: 4px 0; }
+    .habit-hint { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .habit-card.done .habit-hint { color: var(--gold); }
+    .habit-add-card {
+      background: transparent; border: 1.5px dashed rgba(255,255,255,0.18);
+      border-radius: 18px; min-height: 152px; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 6px; cursor: pointer; font-size: 14px; font-weight: 700;
+    }
+    .habit-add-card:hover { border-color: var(--gold); color: var(--gold); }
+
+    /* Water Tracker */
+    .water-wrap { text-align: center; }
+    .water-glass-box { width: 130px; height: 150px; margin: 8px auto 12px; }
+    .water-dots { display: flex; justify-content: center; gap: 6px; margin-bottom: 14px; }
+    .water-dot {
+      width: 9px; height: 9px; border-radius: 50%; background: var(--pill); transition: 0.2s;
+    }
+    .water-dot.filled { background: #4cc9f0; box-shadow: 0 0 8px rgba(76, 201, 240, 0.5); }
+    .water-actions { display: flex; gap: 10px; }
+    .water-actions .btn-gold { flex: 1; }
+    .btn-minus {
+      width: 48px; border-radius: 14px; border: 1px solid var(--border);
+      background: var(--pill); color: #fff; font-size: 20px; font-weight: 800; cursor: pointer;
+    }
+
+    /* Adhkar Cards */
+    .adhkar-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .dhikr-card {
+      border-radius: 18px; padding: 14px; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between;
+      color: #fff; border: 1px solid rgba(255,255,255,0.12); min-height: 82px;
+      transition: transform 0.15s;
+    }
+    .dhikr-card:active { transform: scale(0.98); }
+    .dhikr-morning { background: linear-gradient(135deg, #df9142 0%, #d46368 100%); }
+    .dhikr-evening { background: linear-gradient(135deg, #4b4796 0%, #6d4c9c 100%); }
+    .dhikr-info h4 { margin: 0 0 2px; font-size: 14px; font-weight: 800; }
+    .dhikr-info span { font-size: 12px; opacity: 0.9; font-weight: 600; }
+    .ring-wrap { width: 38px; height: 38px; position: relative; flex-shrink: 0; }
+
+    /* Top 3 Tasks */
+    .task-row {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--card-inner); border: 1px solid var(--border);
+      border-radius: 14px; padding: 6px 12px; margin-bottom: 8px;
+    }
+    .task-row:last-child { margin-bottom: 0; }
+    .check-circle {
+      width: 24px; height: 24px; border-radius: 50%;
+      border: 2px solid #596794; background: transparent;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--gold-text); cursor: pointer; flex-shrink: 0; font-size: 13px; font-weight: 900;
+    }
+    .check-circle.checked { background: var(--gold); border-color: var(--gold); }
+    .task-input {
+      flex: 1; background: transparent; border: none; color: #fff;
+      font-size: 14px; padding: 8px 2px; outline: none;
+    }
+    .task-input.done { text-decoration: line-through; color: var(--muted); }
+
+    /* Stats Card */
+    .stat-big { font-size: 32px; font-weight: 800; color: #fff; line-height: 1.1; }
+    .stat-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; }
+    .next-step-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding-top: 10px; border-top: 1px solid var(--border);
+    }
+
+    /* Mood & Gratitude */
+    .mood-row { display: flex; justify-content: space-between; gap: 6px; margin-bottom: 14px; }
+    .mood-btn {
+      flex: 1; background: transparent; border: 1px solid transparent;
+      border-radius: 14px; padding: 8px 2px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
+      color: var(--muted); font-size: 11px; font-weight: 700; transition: 0.15s;
+    }
+    .mood-face {
+      width: 38px; height: 38px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; font-size: 20px;
+      opacity: 0.72; transition: 0.2s;
+    }
+    .mood-btn.active { background: rgba(245, 200, 76, 0.12); border-color: var(--gold); color: var(--gold); }
+    .mood-btn.active .mood-face { opacity: 1; transform: scale(1.12); }
+    .gratitude-box {
+      width: 100%; min-height: 76px; resize: none;
+      background: var(--card-inner); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px; color: #fff; font-size: 14px; outline: none;
+    }
+    .gratitude-box:focus { border-color: var(--gold); }
+
+    /* Events */
+    .event-item {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--card-inner); border: 1px solid var(--border);
+      border-radius: 14px; padding: 10px 12px; margin-top: 8px;
+    }
+    .event-days {
+      background: rgba(245, 200, 76, 0.15); color: var(--gold);
+      padding: 4px 10px; border-radius: 10px; font-size: 12px; font-weight: 800;
+    }
+
+    /* Tabs */
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Goals Tab */
+    .goal-card {
+      background: var(--card-inner); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; margin-bottom: 10px;
+    }
+    .goal-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .goal-bar {
+      width: 100%; height: 8px; background: var(--pill); border-radius: 999px; overflow: hidden; margin-bottom: 8px;
+    }
+    .goal-bar-fill { height: 100%; background: var(--gold); border-radius: 999px; transition: width 0.25s; }
+    .goal-range { width: 100%; accent-color: var(--gold); cursor: pointer; }
+
+    /* Calendar Tab */
+    .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
+    .cal-dow { font-size: 11px; color: var(--muted); font-weight: 700; padding-bottom: 4px; }
+    .cal-cell {
+      aspect-ratio: 1; border-radius: 12px; background: var(--card-inner);
+      border: 1px solid var(--border); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; font-size: 13px; font-weight: 700;
+      cursor: pointer; position: relative;
+    }
+    .cal-cell.today { border-color: var(--gold); color: var(--gold); }
+    .cal-cell.selected { background: var(--gold); color: var(--gold-text); }
+    .cal-dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 2px; }
+
+    /* Year Garden Tab */
+    .year-grid {
+      display: grid; grid-template-columns: repeat(19, 1fr); gap: 3px;
+      margin-top: 10px; direction: ltr;
+    }
+    .year-cell {
+      aspect-ratio: 1; border-radius: 3px; background: var(--card-inner);
+    }
+    .year-cell.l1 { background: #265947; }
+    .year-cell.l2 { background: #3b8c6b; }
+    .year-cell.l3 { background: #74c476; }
+    .year-cell.l4 { background: var(--gold); }
+    .stats-mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .stats-mini {
+      background: var(--card-inner); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px 8px; text-align: center;
+    }
+    .stats-mini strong { display: block; font-size: 20px; color: var(--gold); }
+    .stats-mini span { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 480px;
+      background: rgba(16, 22, 51, 0.94); border-top: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      display: flex; align-items: center; justify-content: space-around;
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      z-index: 40;
+    }
+    .nav-item {
+      background: transparent; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 11px; font-weight: 700; cursor: pointer; padding: 4px 10px;
+      border-radius: 12px;
+    }
+    .nav-item.active { color: var(--gold); }
+    .nav-fab {
+      width: 50px; height: 50px; border-radius: 50%; border: none;
+      background: var(--gold); color: var(--gold-text); font-size: 28px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      margin-top: -18px; box-shadow: 0 8px 20px rgba(245, 200, 76, 0.35);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(6, 9, 22, 0.75);
+      display: none; align-items: flex-end; justify-content: center;
+      z-index: 100; backdrop-filter: blur(4px);
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%; max-width: 480px; max-height: 85vh; overflow-y: auto;
+      background: var(--card); border-top-left-radius: 26px; border-top-right-radius: 26px;
+      border-top: 1px solid var(--border); padding: 20px 18px 28px;
+      animation: slideUp 0.22s ease;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(40px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .modal-head {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;
+    }
+    .modal-head h3 { margin: 0; font-size: 18px; font-weight: 800; color: #fff; }
+    .close-x {
+      width: 34px; height: 34px; border-radius: 10px; border: none;
+      background: var(--card-inner); color: #fff; font-size: 18px; cursor: pointer;
+    }
+    .dhikr-item {
+      background: var(--card-inner); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; margin-bottom: 10px; cursor: pointer;
+      transition: 0.15s;
+    }
+    .dhikr-item.done { border-color: var(--success); opacity: 0.65; }
+    .dhikr-text { font-size: 15px; line-height: 1.75; margin: 0 0 10px; color: #f3f6ff; }
+    .dhikr-foot { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
+    .dhikr-count-badge {
+      background: var(--gold); color: var(--gold-text);
+      padding: 3px 12px; border-radius: 999px; font-weight: 800; font-size: 13px;
+    }
+    .dhikr-item.done .dhikr-count-badge { background: var(--success); color: #0b2419; }
+
+    .color-dots { display: flex; gap: 10px; margin: 8px 0 14px; }
+    .color-dot {
+      width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
+      border: 3px solid transparent;
+    }
+    .color-dot.active { border-color: #fff; transform: scale(1.1); }
+    .flower-types { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+    .flower-type-btn {
+      background: var(--card-inner); border: 1.5px solid var(--border);
+      border-radius: 14px; padding: 8px 4px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--muted); font-size: 11px; font-weight: 700;
+    }
+    .flower-type-btn.active { border-color: var(--gold); color: var(--gold); }
+
+    .btn-danger { background: rgba(232, 93, 104, 0.16); color: #ff8a93; border: 1px solid rgba(232, 93, 104, 0.35); margin-top: 10px; }
+    .toast {
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+      background: #1c244d; color: var(--gold); border: 1px solid rgba(245, 200, 76, 0.35);
+      padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700;
+      z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.25s;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+    .toast.show { opacity: 1; }
   </style>
 </head>
-<body>
-  <div class="card">
-    <!-- الصفحة 1: مربعين فقط (إدخال الإيميل + إرسال الرمز) -->
-    <div id="page-email" class="page active">
-      <h1>جنينة 2027</h1>
-      <form onsubmit="handleSendOtp(event)">
-        <input type="email" id="email" placeholder="أدخل البريد الإلكتروني" required autocomplete="email" />
-        <button type="submit" id="btn-send" class="btn-primary">إرسال رمز التحقق</button>
-      </form>
-    </div>
+<body data-time="night">
 
-    <!-- الصفحة 2: صفحة كتابة رمز التحقق -->
-    <div id="page-otp" class="page">
-      <h1>تأكيد الرمز</h1>
-      <p class="sub">أدخل رمز التحقق المرسل إلى:</p>
-      <div id="sent-email-display" class="email-badge"></div>
-      <form onsubmit="handleVerifyOtp(event)">
-        <input type="text" id="otp" placeholder="أدخل رمز التحقق" inputmode="numeric" autocomplete="one-time-code" required />
-        <button type="submit" id="btn-verify" class="btn-primary">تأكيد الرمز والدخول</button>
-      </form>
-      <button type="button" id="btn-resend" class="btn-secondary" onclick="resendOtp()">إعادة إرسال الرمز</button>
-      <button type="button" class="link-btn" onclick="goBackToEmail()">تغيير البريد الإلكتروني</button>
-    </div>
+  <div id="toast" class="toast"></div>
 
-    <!-- الصفحة 3: بعد تسجيل الدخول -->
-    <div id="page-home" class="page">
-      <h1>جنينة 2027</h1>
-      <p class="sub" style="color: #1b4332; font-weight: 600;">أهلاً بك!</p>
-      <div id="user-info" class="email-badge"></div>
-      <button type="button" class="btn-logout" onclick="logout()">تسجيل الخروج</button>
-    </div>
+  <!-- 1. شاشة التحميل (Splash) -->
+  <section id="view-splash" class="view active">
+    <div class="brand-badge" id="splash-logo"></div>
+    <div class="splash-text">عم نجهّز جنينة 2027...</div>
+  </section>
 
-    <div id="msg"></div>
+  <!-- 2. شاشة تسجيل الدخول (بالإيميل + رمز التحقق فقط) -->
+  <section id="view-auth" class="view">
+    <div class="auth-card">
+      <div class="brand-badge" id="auth-logo"></div>
+
+      <!-- المرحلة 1: مربعين فقط (إدخال الإيميل + إرسال الرمز) -->
+      <div id="auth-step-email" class="auth-step active">
+        <h1 class="auth-title">جنينة 2027</h1>
+        <form onsubmit="handleSendOtp(event)">
+          <input type="email" id="auth-email-input" class="field" placeholder="أدخل البريد الإلكتروني" required autocomplete="email" />
+          <button type="submit" id="btn-send-otp" class="btn btn-gold">إرسال رمز التحقق</button>
+        </form>
+      </div>
+
+      <!-- المرحلة 2: صفحة كتابة الرمز -->
+      <div id="auth-step-otp" class="auth-step">
+        <h1 class="auth-title">تأكيد الرمز</h1>
+        <p class="auth-sub">أدخل رمز التحقق المرسل إلى:</p>
+        <div id="auth-email-badge" class="email-pill"></div>
+        <form onsubmit="handleVerifyOtp(event)">
+          <input type="text" id="auth-otp-input" class="field" placeholder="أدخل رمز التحقق" inputmode="numeric" autocomplete="one-time-code" required />
+          <button type="submit" id="btn-verify-otp" class="btn btn-gold">تأكيد الرمز والدخول</button>
+        </form>
+        <button type="button" id="btn-resend-otp" class="btn btn-soft" onclick="handleResendOtp()">إعادة إرسال الرمز</button>
+        <button type="button" class="btn-link" onclick="goBackToEmail()">تغيير البريد الإلكتروني</button>
+      </div>
+
+      <div id="auth-msg"></div>
+    </div>
+  </section>
+
+  <!-- 3. شاشة التطبيق الرئيسي (التهيئة + البستان) -->
+  <section id="view-app" class="view">
+    <div class="app-wrap">
+      <!-- المشهد العلوي التفاعلي -->
+      <header class="hero">
+        <div class="hero-top">
+          <div class="lang-switch">
+            <button class="lang-btn active" id="lang-ar" onclick="setLang('ar')">عربي</button>
+            <button class="lang-btn" id="lang-en" onclick="setLang('en')">EN</button>
+          </div>
+          <button class="icon-btn" onclick="openSettings()" title="الإعدادات" aria-label="الإعدادات">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="4" y1="7" x2="20" y2="7"></line><circle cx="9" cy="7" r="2.2" fill="currentColor"></circle>
+              <line x1="4" y1="17" x2="20" y2="17"></line><circle cx="15" cy="17" r="2.2" fill="currentColor"></circle>
+            </svg>
+          </button>
+        </div>
+
+        <div class="hero-greet">
+          <h1 id="hero-greeting">مساء الخير</h1>
+          <p id="hero-date"></p>
+        </div>
+
+        <div class="scene-box">
+          <svg class="scene-svg" viewBox="0 0 420 190" preserveAspectRatio="xMidYMax slice">
+            <defs>
+              <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" style="stop-color:var(--water-1)" />
+                <stop offset="100%" style="stop-color:var(--water-2)" />
+              </linearGradient>
+              <linearGradient id="grassGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" style="stop-color:var(--grass-1)" />
+                <stop offset="100%" style="stop-color:var(--grass-2)" />
+              </linearGradient>
+            </defs>
+
+            <!-- نجوم -->
+            <g id="scene-stars" fill="#fff">
+              <circle cx="52" cy="24" r="1.3" opacity="0.85"/>
+              <circle cx="135" cy="18" r="1.6" opacity="0.7"/>
+              <circle cx="185" cy="36" r="1.2" opacity="0.9"/>
+              <circle cx="242" cy="22" r="1.4" opacity="0.75"/>
+              <circle cx="310" cy="30" r="1.2" opacity="0.8"/>
+              <circle cx="368" cy="18" r="1.5" opacity="0.7"/>
+              <circle cx="95" cy="52" r="1.1" opacity="0.6"/>
+              <circle cx="280" cy="48" r="1.3" opacity="0.65"/>
+            </g>
+
+            <!-- هلال (لليل) -->
+            <g id="scene-moon">
+              <path d="M84 30 A26 26 0 1 0 105 72 A21 21 0 1 1 84 30 Z" fill="#f7e6a3" />
+            </g>
+
+            <!-- شمس (للنهار والغروب والشروق) -->
+            <g id="scene-sun" style="display:none;">
+              <circle cx="84" cy="52" r="24" fill="#ffd166" opacity="0.95"/>
+              <circle cx="84" cy="52" r="34" fill="#ffd166" opacity="0.22"/>
+            </g>
+
+            <!-- جبال بعيدة -->
+            <path d="M0 112 Q95 86 210 105 T420 96 L420 125 L0 125 Z" fill="#131c42" opacity="0.55"/>
+
+            <!-- ماء -->
+            <rect x="0" y="108" width="420" height="44" fill="url(#waterGrad)"/>
+            <g stroke="#fff" stroke-opacity="0.16" stroke-width="2" stroke-linecap="round">
+              <line x1="36" y1="120" x2="72" y2="120"/>
+              <line x1="175" y1="118" x2="225" y2="118"/>
+              <line x1="192" y1="128" x2="245" y2="128"/>
+              <line x1="280" y1="124" x2="315" y2="124"/>
+            </g>
+
+            <!-- نخلة يسار -->
+            <g transform="translate(8, 56)">
+              <path d="M12 92 Q15 62 18 32" stroke="#805336" stroke-width="8" fill="none" stroke-linecap="round"/>
+              <path d="M18 32 Q-8 24 -18 38" stroke="#1f6343" stroke-width="7" fill="none" stroke-linecap="round"/>
+              <path d="M18 32 Q-2 10 -12 16" stroke="#287a52" stroke-width="6" fill="none" stroke-linecap="round"/>
+              <path d="M18 32 Q40 14 54 24" stroke="#287a52" stroke-width="6" fill="none" stroke-linecap="round"/>
+              <path d="M18 32 Q44 30 56 44" stroke="#1f6343" stroke-width="7" fill="none" stroke-linecap="round"/>
+              <circle cx="15" cy="37" r="3.5" fill="#d98b3c"/>
+              <circle cx="22" cy="38" r="3.5" fill="#d98b3c"/>
+            </g>
+
+            <!-- قارب شراعي -->
+            <g transform="translate(76, 56)">
+              <line x1="65" y1="8" x2="65" y2="62" stroke="#6b4228" stroke-width="3"/>
+              <path d="M62 10 L10 56 L62 56 Z" fill="#f7f1e1"/>
+              <path d="M2 58 L106 58 Q96 72 78 72 L24 72 Q8 72 2 58 Z" fill="#7c4b2b"/>
+              <path d="M8 61 L100 61" stroke="#a86a40" stroke-width="2.5"/>
+            </g>
+
+            <!-- بيت شامي مضيء يمين -->
+            <g transform="translate(310, 62)">
+              <rect x="20" y="0" width="32" height="32" rx="3" fill="#464575"/>
+              <rect x="28" y="8" width="5" height="14" rx="2" fill="#2c2b4f"/>
+              <rect x="39" y="8" width="5" height="14" rx="2" fill="#2c2b4f"/>
+              <rect x="0" y="28" width="102" height="62" rx="4" fill="#525085"/>
+              <!-- باب مقوّس مضيء -->
+              <circle cx="54" cy="68" r="24" fill="#f5c84c" opacity="0.2"/>
+              <path d="M40 90 L40 66 A14 14 0 0 1 68 66 L68 90 Z" fill="#7c5338"/>
+              <circle cx="54" cy="62" r="5" fill="#ffe082"/>
+              <!-- شبابيك -->
+              <path d="M12 72 L12 60 A7 7 0 0 1 26 60 L26 72 Z" fill="#ffe082"/>
+              <path d="M78 72 L78 60 A7 7 0 0 1 92 60 L92 72 Z" fill="#ffe082"/>
+            </g>
+
+            <!-- أرض الجنينة الخضراء -->
+            <path d="M0 140 Q120 128 240 138 T420 134 L420 190 L0 190 Z" fill="url(#grassGrad)"/>
+            <rect x="0" y="168" width="420" height="22" fill="#102b22" opacity="0.7"/>
+            <!-- نقاط مضيئة (يراعات) -->
+            <g fill="#ffe082" opacity="0.85">
+              <circle cx="54" cy="152" r="2.2"/>
+              <circle cx="155" cy="162" r="1.8"/>
+              <circle cx="290" cy="158" r="2.2"/>
+              <circle cx="388" cy="148" r="2"/>
+            </g>
+          </svg>
+
+          <!-- صف الورود التفاعلي فوق العشب -->
+          <div class="garden-flowers" id="hero-flowers"></div>
+        </div>
+      </header>
+
+      <!-- شريط العدّاد وتبديل وقت اليوم -->
+      <div class="status-bar">
+        <div class="status-text" id="hero-status"></div>
+        <div class="time-pills">
+          <button class="time-pill active" data-t="night" onclick="setTimeTheme('night')" title="ليل">🌙</button>
+          <button class="time-pill" data-t="sunset" onclick="setTimeTheme('sunset')" title="غروب">🌇</button>
+          <button class="time-pill" data-t="day" onclick="setTimeTheme('day')" title="نهار">☀️</button>
+          <button class="time-pill" data-t="sunrise" onclick="setTimeTheme('sunrise')" title="شروق">🌅</button>
+        </div>
+      </div>
+
+      <!-- ===== شاشة التهيئة الأولى (خلنا نزرع جنينتك) ===== -->
+      <div id="screen-onboarding" style="display:none;">
+        <div class="container">
+          <div class="card">
+            <h2 class="card-title" id="ob-title">خلنا نزرع جنينتك</h2>
+            <p class="card-sub" id="ob-sub">كل عادة تصير وردة، وكل يوم تنجزه يبين بحديقة السنة.</p>
+
+            <label style="display:block;font-size:14px;font-weight:700;margin-bottom:8px;">شو اسمك؟</label>
+            <input type="text" id="ob-name" class="field" placeholder="اكتب اسمك هون..." />
+
+            <label style="display:block;font-size:14px;font-weight:700;margin:10px 0 4px;">شو أهدافك لـ 2027؟</label>
+            <p class="card-sub" style="margin-bottom:10px;">اكتب هدفك الخاص، أو اختر من الجاهز.</p>
+            <div class="input-row">
+              <input type="text" id="ob-goal-input" class="field" placeholder="هدف من عندك" />
+              <button type="button" class="btn-add-sm" onclick="addCustomOnboardGoal()">أضف</button>
+            </div>
+            <div class="chips" id="ob-goals-chips"></div>
+
+            <label style="display:block;font-size:14px;font-weight:700;margin:10px 0 4px;">شو عاداتك اليومية؟</label>
+            <p class="card-sub" style="margin-bottom:10px;">لحد 12 عادة، وبعدين بتقدر تغيّر وردتها ولونها بأي وقت.</p>
+            <div class="input-row">
+              <input type="text" id="ob-habit-input" class="field" placeholder="عادة من عندك" />
+              <button type="button" class="btn-add-sm" onclick="addCustomOnboardHabit()">أضف</button>
+            </div>
+            <div class="chips" id="ob-habits-chips"></div>
+
+            <div class="onboard-actions">
+              <button type="button" class="btn btn-gold" onclick="finishOnboarding(false)">ازرع الجنينة</button>
+              <button type="button" class="btn btn-soft" onclick="finishOnboarding(true)">شوف مثال جاهز</button>
+            </div>
+
+            <p class="onboard-note">بياناتك محفوظة بحسابك ومحمية، وتقدر تاخد نسخة احتياطية منها بأي وقت من الإعدادات.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== الواجهة الرئيسية (بعد الزراعة) ===== -->
+      <div id="screen-main" style="display:none;">
+
+        <!-- تبويب 1: اليوم -->
+        <div id="tab-today" class="tab-pane active">
+          <div class="quick-nav">
+            <button class="active" onclick="scrollToEl('sec-habits')">العادات</button>
+            <button onclick="scrollToEl('sec-water')">المي</button>
+            <button onclick="scrollToEl('sec-adhkar')">الأذكار</button>
+            <button onclick="scrollToEl('sec-tasks')">المهام</button>
+            <button onclick="scrollToEl('sec-mood')">المزاج</button>
+          </div>
+
+          <div class="container">
+            <!-- عادات اليوم -->
+            <div class="card" id="sec-habits">
+              <div class="card-title">
+                <span>عادات اليوم</span>
+                <span id="active-date-badge" style="font-size:12px;color:var(--gold);font-weight:700;"></span>
+              </div>
+              <div class="habits-grid" id="habits-grid"></div>
+            </div>
+
+            <!-- المي -->
+            <div class="card water-wrap" id="sec-water">
+              <h3 class="card-title" style="justify-content:center;">المي</h3>
+              <p class="card-sub" id="water-label" style="margin-bottom:4px;">0 من 8 أكواب</p>
+              <div class="water-glass-box">
+                <svg viewBox="0 0 130 150" width="130" height="150">
+                  <defs>
+                    <clipPath id="glassClip">
+                      <polygon points="24,24 106,24 96,138 34,138"/>
+                    </clipPath>
+                    <linearGradient id="waterFillGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#64dfdf"/>
+                      <stop offset="100%" stop-color="#2b8cbe"/>
+                    </linearGradient>
+                  </defs>
+                  <!-- شريحة ليمون -->
+                  <g transform="translate(99, 26)">
+                    <circle r="17" fill="#f5c84c"/>
+                    <circle r="14" fill="#ffe89e"/>
+                    <g stroke="#f5c84c" stroke-width="1.5">
+                      <line x1="-13" y1="0" x2="13" y2="0"/>
+                      <line x1="0" y1="-13" x2="0" y2="13"/>
+                      <line x1="-9" y1="-9" x2="9" y2="9"/>
+                      <line x1="-9" y1="9" x2="9" y2="-9"/>
+                    </g>
+                    <circle r="2.5" fill="#fff7d6"/>
+                  </g>
+                  <!-- الماء المتحرك داخل الكوب -->
+                  <g clip-path="url(#glassClip)">
+                    <rect id="water-rect" x="20" y="138" width="90" height="0" fill="url(#waterFillGrad)" style="transition:all 0.35s ease;"/>
+                  </g>
+                  <!-- حدود الكوب -->
+                  <polygon points="24,24 106,24 96,138 34,138" fill="rgba(255,255,255,0.05)" stroke="#7c8bb8" stroke-width="3" stroke-linejoin="round"/>
+                  <line x1="34" y1="36" x2="40" y2="124" stroke="rgba(255,255,255,0.22)" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="water-dots" id="water-dots"></div>
+              <div class="water-actions">
+                <button class="btn btn-gold" onclick="changeWater(1)">اشرب كوب</button>
+                <button class="btn-minus" onclick="changeWater(-1)">-</button>
+              </div>
+            </div>
+
+            <!-- الأذكار -->
+            <div class="card" id="sec-adhkar" style="padding:12px;">
+              <div class="adhkar-grid">
+                <div class="dhikr-card dhikr-morning" onclick="openAdhkar('morning')">
+                  <div class="dhikr-info">
+                    <h4>أذكار الصباح</h4>
+                    <span id="dhikr-morning-count">0 من 13</span>
+                  </div>
+                  <div class="ring-wrap" id="dhikr-morning-ring"></div>
+                </div>
+                <div class="dhikr-card dhikr-evening" onclick="openAdhkar('evening')">
+                  <div class="dhikr-info">
+                    <h4>أذكار المساء</h4>
+                    <span id="dhikr-evening-count">0 من 14</span>
+                  </div>
+                  <div class="ring-wrap" id="dhikr-evening-ring"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- أهم 3 اليوم -->
+            <div class="card" id="sec-tasks">
+              <h3 class="card-title">أهم 3 اليوم</h3>
+              <div id="top3-list" style="margin-top:10px;"></div>
+            </div>
+
+            <!-- متابعتك -->
+            <div class="card">
+              <h3 class="card-title">متابعتك</h3>
+              <div class="stat-row">
+                <span class="stat-big" id="today-pct">0%</span>
+                <span style="font-size:13px;color:var(--muted);font-weight:600;">من عاداتك اليوم</span>
+              </div>
+              <div class="next-step-box" id="next-goal-step"></div>
+            </div>
+
+            <!-- شلونك اليوم؟ -->
+            <div class="card" id="sec-mood">
+              <h3 class="card-title">شلونك اليوم؟</h3>
+              <div class="mood-row" id="mood-row"></div>
+              <textarea id="gratitude-input" class="gratitude-box" placeholder="اكتب شي تحمد الله عليه اليوم" oninput="saveGratitude(this.value)"></textarea>
+            </div>
+
+            <!-- مواعيدك الجاية -->
+            <div class="card">
+              <div class="card-title">
+                <span>مواعيدك الجاية</span>
+                <button class="btn-add-sm" style="padding:5px 14px;font-size:12px;" onclick="openEventModal()">أضف</button>
+              </div>
+              <div id="events-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- تبويب 2: الأهداف -->
+        <div id="tab-goals" class="tab-pane">
+          <div class="container">
+            <div class="card">
+              <div class="card-title">
+                <span>أهداف 2027</span>
+                <button class="btn-add-sm" style="padding:5px 14px;font-size:12px;" onclick="openGoalModal()">+ هدف</button>
+              </div>
+              <p class="card-sub">حرّك الشريط لتحديث تقدّمك بكل هدف وحدّد خطوتك الجاية.</p>
+              <div id="goals-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- تبويب 3: الرزنامة -->
+        <div id="tab-calendar" class="tab-pane">
+          <div class="container">
+            <div class="card">
+              <div class="cal-head">
+                <button class="icon-btn" onclick="shiftMonth(-1)">‹</button>
+                <strong id="cal-month-label" style="font-size:16px;"></strong>
+                <button class="icon-btn" onclick="shiftMonth(1)">›</button>
+              </div>
+              <div class="cal-grid" id="cal-grid"></div>
+              <p class="card-sub" style="margin:14px 0 0;text-align:center;">اضغط على أي يوم لتشوف أو تعدّل إنجازك فيه.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- تبويب 4: حديقة السنة -->
+        <div id="tab-year" class="tab-pane">
+          <div class="container">
+            <div class="card">
+              <h3 class="card-title">حديقة سنة 2027</h3>
+              <p class="card-sub">كل مربع بمثّل يوم بالسنة — كل ما فتّحت ورود أكتر بصير لونه أزهى.</p>
+              <div class="stats-mini-grid" id="year-stats"></div>
+              <div class="year-grid" id="year-grid"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- شريط التنقل السفلي -->
+        <nav class="bottom-nav">
+          <button class="nav-item active" data-tab="today" onclick="switchTab('today')">
+            <span style="font-size:19px;">🏠</span><span>اليوم</span>
+          </button>
+          <button class="nav-item" data-tab="goals" onclick="switchTab('goals')">
+            <span style="font-size:19px;">🚩</span><span>الأهداف</span>
+          </button>
+          <button class="nav-fab" onclick="openHabitModal(null)" aria-label="إضافة عادة">+</button>
+          <button class="nav-item" data-tab="calendar" onclick="switchTab('calendar')">
+            <span style="font-size:19px;">📅</span><span>الرزنامة</span>
+          </button>
+          <button class="nav-item" data-tab="year" onclick="switchTab('year')">
+            <span style="font-size:19px;">🌷</span><span>السنة</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== النوافذ المنبثقة (Modals) ===== -->
+  <!-- مودال إضافة/تعديل عادة -->
+  <div class="modal-backdrop" id="modal-habit" onclick="closeModalOnBg(event,'modal-habit')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="modal-habit-title">عادة جديدة</h3>
+        <button class="close-x" onclick="closeModal('modal-habit')">×</button>
+      </div>
+      <input type="text" id="edit-habit-name" class="field" placeholder="اسم العادة (مثلاً: قراءة 10 صفحات)" />
+      <label style="font-size:13px;color:var(--muted);font-weight:700;">شكل الوردة</label>
+      <div class="flower-types" id="edit-flower-types"></div>
+      <label style="font-size:13px;color:var(--muted);font-weight:700;">لون الوردة</label>
+      <div class="color-dots" id="edit-flower-colors"></div>
+      <button class="btn btn-gold" onclick="saveHabitModal()">حفظ العادة</button>
+      <button class="btn btn-danger" id="btn-delete-habit" style="display:none;" onclick="deleteEditingHabit()">حذف العادة</button>
+    </div>
+  </div>
+
+  <!-- مودال الأذكار -->
+  <div class="modal-backdrop" id="modal-adhkar" onclick="closeModalOnBg(event,'modal-adhkar')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="modal-adhkar-title">أذكار الصباح</h3>
+        <button class="close-x" onclick="closeModal('modal-adhkar')">×</button>
+      </div>
+      <p class="card-sub">اضغط على الذكر للعدّ حتى يكتمل.</p>
+      <div id="adhkar-list"></div>
+      <button class="btn btn-soft" onclick="resetCurrentAdhkar()">تصفير عدّاد اليوم</button>
+    </div>
+  </div>
+
+  <!-- مودال إضافة موعد -->
+  <div class="modal-backdrop" id="modal-event" onclick="closeModalOnBg(event,'modal-event')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>موعد جديد</h3>
+        <button class="close-x" onclick="closeModal('modal-event')">×</button>
+      </div>
+      <input type="text" id="event-title-input" class="field" placeholder="اسم الموعد (مثلاً: امتحان / سفر)" />
+      <input type="date" id="event-date-input" class="field" />
+      <button class="btn btn-gold" onclick="saveEventModal()">حفظ الموعد</button>
+    </div>
+  </div>
+
+  <!-- مودال إضافة هدف -->
+  <div class="modal-backdrop" id="modal-goal" onclick="closeModalOnBg(event,'modal-goal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>هدف جديد لـ 2027</h3>
+        <button class="close-x" onclick="closeModal('modal-goal')">×</button>
+      </div>
+      <input type="text" id="goal-title-input" class="field" placeholder="عنوان الهدف" />
+      <input type="text" id="goal-step-input" class="field" placeholder="أول خطوة عملية (اختياري)" />
+      <button class="btn btn-gold" onclick="saveGoalModal()">إضافة الهدف</button>
+    </div>
+  </div>
+
+  <!-- مودال الإعدادات والحساب -->
+  <div class="modal-backdrop" id="modal-settings" onclick="closeModalOnBg(event,'modal-settings')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>الإعدادات والحساب</h3>
+        <button class="close-x" onclick="closeModal('modal-settings')">×</button>
+      </div>
+      <div class="email-pill" id="settings-email" style="width:100%;text-align:center;"></div>
+      <label style="font-size:13px;color:var(--muted);font-weight:700;display:block;margin-bottom:6px;">اسمك في الجنينة</label>
+      <div class="input-row">
+        <input type="text" id="settings-name-input" class="field" placeholder="اسمك" />
+        <button class="btn-add-sm" onclick="updateProfileName()">حفظ</button>
+      </div>
+      <button class="btn btn-soft" onclick="exportBackup()">تصدير نسخة احتياطية (JSON)</button>
+      <button class="btn btn-soft" onclick="document.getElementById('import-file').click()">استيراد نسخة احتياطية</button>
+      <input type="file" id="import-file" accept=".json" style="display:none;" onchange="importBackup(event)" />
+      <button class="btn btn-soft" onclick="reopenOnboarding()">إعادة إعداد الجنينة</button>
+      <button class="btn btn-danger" onclick="logout()">تسجيل الخروج</button>
+    </div>
   </div>
 
   <script>
+    // ===== Supabase Config =====
     const SUPABASE_URL = 'https://wbygawwiqnzxsyccxkle.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_mZMLrp3Zl90KKlHr7wZuEA_TKJI1B8N';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const PENDING_EMAIL_KEY = 'jnineh_pending_email';
     const PENDING_TS_KEY = 'jnineh_pending_ts';
-    let currentEmail = '';
 
-    function showMsg(text = '', isError = false) {
-      const el = document.getElementById('msg');
+    let currentUser = null;
+    let pendingEmail = '';
+    let state = null;
+    let activeDateStr = getTodayStr();
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth();
+    let editingHabitId = null;
+    let selectedFlowerType = 'daisy';
+    let selectedFlowerColor = '#f47b64';
+    let activeAdhkarMode = 'morning';
+    let syncTimer = null;
+
+    // ===== Presets =====
+    const PRESET_GOALS = [
+      'ختم القرآن', 'صحة ولياقة أفضل', 'أدّخر مبلغ ثابت', 'وقت أكثر مع العائلة',
+      'أقرأ 12 كتاب', 'أتعلّم مهارة جديدة', 'رحلة أحلم فيها', 'أبدأ مشروعي الخاص',
+      'أتعلّم لغة', 'أمشي 500 كيلو'
+    ];
+    const PRESET_HABITS = [
+      'صلاة الفجر على وقتها', 'ورد القرآن', 'رياضة', 'قراءة 10 صفحات', 'مشي',
+      'نوم بدري', 'صلة رحم', 'بدون سكر', 'صلاة الضحى', 'ترتيب البيت',
+      'تعلّم لغة', 'ساعة بدون جوال', 'فيتامينات', 'كتابة يوميات'
+    ];
+    const FLOWER_COLORS = ['#f47b64', '#9e80e8', '#f5c84c', '#e86888', '#5ec8e5', '#68d391'];
+    const FLOWER_TYPES = [
+      { id: 'daisy', label: 'أقحوان' },
+      { id: 'rose', label: 'وردة' },
+      { id: 'sunflower', label: 'دوار شمس' },
+      { id: 'tulip', label: 'توليب' }
+    ];
+    const MOODS = [
+      { id: 1, label: 'تعبان', face: '😞', bg: '#7b89a8' },
+      { id: 2, label: 'مو زين', face: '🙁', bg: '#8c96ad' },
+      { id: 3, label: 'عادي', face: '😐', bg: '#d4c887' },
+      { id: 4, label: 'زين', face: '🙂', bg: '#f2bd57' },
+      { id: 5, label: 'ممتاز', face: '😄', bg: '#f0866e' }
+    ];
+
+    const ADHKAR_MORNING = [
+      { text: 'آية الكرسي: ﴿اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ...﴾', count: 1 },
+      { text: 'سورة الإخلاص (قل هو الله أحد)', count: 3 },
+      { text: 'سورة الفلق (قل أعوذ برب الفلق)', count: 3 },
+      { text: 'سورة الناس (قل أعوذ برب الناس)', count: 3 },
+      { text: 'أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له...', count: 1 },
+      { text: 'اللهم بك أصبحنا وبك أمسينا وبك نحيا وبك نموت وإليك النشور.', count: 1 },
+      { text: 'اللهم أنت ربي لا إله إلا أنت خلقتني وأنا عبدك... (سيد الاستغفار)', count: 1 },
+      { text: 'اللهم عافني في بدني، اللهم عافني في سمعي، اللهم عافني في بصري.', count: 3 },
+      { text: 'بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم.', count: 3 },
+      { text: 'رضيت بالله رباً، وبالإسلام ديناً، وبمحمد ﷺ نبياً ورسولاً.', count: 3 },
+      { text: 'حسبي الله لا إله إلا هو عليه توكلت وهو رب العرش العظيم.', count: 7 },
+      { text: 'يا حي يا قيوم برحمتك أستغيث أصلح لي شأني كله ولا تكلني إلى نفسي طرفة عين.', count: 1 },
+      { text: 'سبحان الله وبحمده (عدد خلقه ورضا نفسه وزنة عرشه ومداد كلماته).', count: 3 }
+    ];
+    const ADHKAR_EVENING = [
+      { text: 'آية الكرسي: ﴿اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ...﴾', count: 1 },
+      { text: 'آخر آيتين من سورة البقرة: ﴿آمَنَ الرَّسُولُ بِمَا أُنزِلَ إِلَيْهِ...﴾', count: 1 },
+      { text: 'سورة الإخلاص (قل هو الله أحد)', count: 3 },
+      { text: 'سورة الفلق (قل أعوذ برب الفلق)', count: 3 },
+      { text: 'سورة الناس (قل أعوذ برب الناس)', count: 3 },
+      { text: 'أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له...', count: 1 },
+      { text: 'اللهم بك أمسينا وبك أصبحنا وبك نحيا وبك نموت وإليك المصير.', count: 1 },
+      { text: 'اللهم أنت ربي لا إله إلا أنت خلقتني وأنا عبدك... (سيد الاستغفار)', count: 1 },
+      { text: 'أعوذ بكلمات الله التامات من شر ما خلق.', count: 3 },
+      { text: 'بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم.', count: 3 },
+      { text: 'رضيت بالله رباً، وبالإسلام ديناً، وبمحمد ﷺ نبياً ورسولاً.', count: 3 },
+      { text: 'اللهم عافني في بدني، اللهم عافني في سمعي، اللهم عافني في بصري.', count: 3 },
+      { text: 'حسبي الله لا إله إلا هو عليه توكلت وهو رب العرش العظيم.', count: 7 },
+      { text: 'سبحان الله وبحمده.', count: 10 }
+    ];
+
+    let obSelectedGoals = new Set(['ختم القرآن', 'صحة ولياقة أفضل']);
+    let obSelectedHabits = new Set(['صلاة الفجر على وقتها', 'ورد القرآن', 'رياضة', 'قراءة 10 صفحات']);
+    let obExtraGoals = [];
+    let obExtraHabits = [];
+
+    // ===== Logo SVG (Exact Cherry Blossom from Splash) =====
+    function renderBrandLogoSVG(size = 44) {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 64 64">
+          <defs>
+            <radialGradient id="petalG" cx="50%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#ffd2e4"/>
+              <stop offset="65%" stop-color="#ff8fb8"/>
+              <stop offset="100%" stop-color="#e5528a"/>
+            </radialGradient>
+          </defs>
+          <g transform="translate(32,32)">
+            ${[0,72,144,216,288].map(a => `
+              <path d="M0,-4 C-9,-12 -11,-24 -3,-27 C-1,-24 1,-24 3,-27 C11,-24 9,-12 0,-4 Z"
+                    fill="url(#petalG)" transform="rotate(${a})"/>
+            `).join('')}
+            <circle r="6" fill="#ff5c97" opacity="0.5"/>
+            <circle r="3.4" fill="#ffe066"/>
+            <g fill="#ffe066">
+              <circle cx="0" cy="-7" r="1.2"/><circle cx="6.5" cy="-2" r="1.2"/>
+              <circle cx="4" cy="5.5" r="1.2"/><circle cx="-4" cy="5.5" r="1.2"/>
+              <circle cx="-6.5" cy="-2" r="1.2"/>
+            </g>
+          </g>
+        </svg>`;
+    }
+
+    // ===== Flower SVG Generator (Bud + 4 Bloomed Types) =====
+    function flowerSVG(type = 'daisy', color = '#f47b64', bloomed = false) {
+      const stem = `
+        <path d="M32 70 Q32 52 32 34" stroke="#36a868" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+        <path d="M32 57 Q18 52 17 44 Q26 46 32 54 Z" fill="#41bf78"/>
+        <path d="M32 55 Q46 48 47 41 Q38 43 32 51 Z" fill="#2e965c"/>
+      `;
+      if (!bloomed) {
+        return `
+          <svg viewBox="0 0 64 74" width="100%" height="100%">
+            ${stem}
+            <path d="M32 16 C25 22 25 32 32 36 C39 32 39 22 32 16 Z" fill="${color}" opacity="0.92"/>
+            <path d="M26 30 Q32 38 38 30 Q34 36 32 37 Q30 36 26 30 Z" fill="#36a868"/>
+          </svg>`;
+      }
+      let head = '';
+      if (type === 'rose') {
+        head = `
+          <g transform="translate(32,24)">
+            <circle r="15" fill="${color}"/>
+            <circle cx="-5" cy="-4" r="7" fill="rgba(255,255,255,0.16)"/>
+            <circle cx="5" cy="4" r="6" fill="rgba(0,0,0,0.12)"/>
+            <path d="M-6,-2 C-6,-8 6,-8 6,0 C6,7 -5,8 -7,1 C-8,-4 2,-5 2,0 C2,3 -2,3 -2,0"
+                  fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2" stroke-linecap="round"/>
+          </g>`;
+      } else if (type === 'sunflower') {
+        const petals = Array.from({length: 10}, (_, i) =>
+          `<ellipse cx="0" cy="-12" rx="4.2" ry="8" fill="${color}" transform="rotate(${i*36})"/>`
+        ).join('');
+        head = `<g transform="translate(32,24)">${petals}<circle r="7.5" fill="#7a4c25"/><circle r="4" fill="#f5c84c" opacity="0.35"/></g>`;
+      } else if (type === 'tulip') {
+        head = `
+          <g transform="translate(32,25)">
+            <path d="M-13,-12 C-15,5 -7,12 0,12 C7,12 15,5 13,-12 L6,-3 L0,-14 L-6,-3 Z" fill="${color}"/>
+            <path d="M-5,-2 L0,-14 L5,-2 C4,6 -4,6 -5,-2 Z" fill="rgba(255,255,255,0.2)"/>
+          </g>`;
+      } else {
+        const petals = Array.from({length: 6}, (_, i) =>
+          `<ellipse cx="0" cy="-10" rx="5.5" ry="7.5" fill="${color}" transform="rotate(${i*60})"/>`
+        ).join('');
+        head = `<g transform="translate(32,24)">${petals}<circle r="6" fill="#ffe066"/><circle r="2.5" fill="#fff"/></g>`;
+      }
+      return `<svg viewBox="0 0 64 74" width="100%" height="100%">${stem}${head}</svg>`;
+    }
+
+    // ===== Helpers =====
+    function getTodayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+    function showView(id) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+    function scrollToEl(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    function getDayLog(dateStr = activeDateStr) {
+      if (!state.logs[dateStr]) {
+        state.logs[dateStr] = {
+          habits: {}, water: 0,
+          adhkarMorning: {}, adhkarEvening: {},
+          tasks: [{text:'',done:false},{text:'',done:false},{text:'',done:false}],
+          mood: 0, gratitude: ''
+        };
+      }
+      return state.logs[dateStr];
+    }
+
+    // ===== Auth Flow (Email OTP Only) =====
+    function setAuthMsg(text = '', isErr = false) {
+      const el = document.getElementById('auth-msg');
       el.textContent = text;
-      el.className = isError ? 'err' : 'ok';
+      el.className = isErr ? 'msg-err' : 'msg-ok';
     }
-
-    function showPage(pageId) {
-      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-      document.getElementById(pageId).classList.add('active');
+    function showAuthStep(step) {
+      document.querySelectorAll('.auth-step').forEach(s => s.classList.remove('active'));
+      document.getElementById(step === 'otp' ? 'auth-step-otp' : 'auth-step-email').classList.add('active');
     }
-
     function savePendingEmail(email) {
-      currentEmail = email;
+      pendingEmail = email;
       localStorage.setItem(PENDING_EMAIL_KEY, email);
       localStorage.setItem(PENDING_TS_KEY, String(Date.now()));
     }
-
-    function getPendingEmail() {
+    function loadPendingEmail() {
       const email = localStorage.getItem(PENDING_EMAIL_KEY) || '';
       const ts = Number(localStorage.getItem(PENDING_TS_KEY) || '0');
       if (email && ts && (Date.now() - ts) < 15 * 60 * 1000) return email;
       clearPendingEmail();
       return '';
     }
-
     function clearPendingEmail() {
-      currentEmail = '';
+      pendingEmail = '';
       localStorage.removeItem(PENDING_EMAIL_KEY);
       localStorage.removeItem(PENDING_TS_KEY);
     }
 
     async function handleSendOtp(e) {
       e.preventDefault();
-      const email = document.getElementById('email').value.trim();
-      if (!email) return showMsg('الرجاء إدخال بريدك الإلكتروني.', true);
+      const email = document.getElementById('auth-email-input').value.trim();
+      if (!email) return setAuthMsg('الرجاء إدخال البريد الإلكتروني.', true);
 
-      const btn = document.getElementById('btn-send');
-      btn.disabled = true;
-      btn.textContent = 'جاري الإرسال...';
-      showMsg('');
+      const btn = document.getElementById('btn-send-otp');
+      btn.disabled = true; btn.textContent = 'جاري الإرسال...';
+      setAuthMsg('');
 
       const { error } = await sb.auth.signInWithOtp({ email });
+      btn.disabled = false; btn.textContent = 'إرسال رمز التحقق';
 
-      btn.disabled = false;
-      btn.textContent = 'إرسال رمز التحقق';
-
-      if (error) return showMsg(error.message, true);
+      if (error) return setAuthMsg(error.message, true);
 
       savePendingEmail(email);
-      document.getElementById('sent-email-display').textContent = email;
-      document.getElementById('otp').value = '';
-      showPage('page-otp');
-      showMsg('تم إرسال رمز التحقق إلى بريدك الإلكتروني.');
-      document.getElementById('otp').focus();
+      document.getElementById('auth-email-badge').textContent = email;
+      document.getElementById('auth-otp-input').value = '';
+      showAuthStep('otp');
+      setAuthMsg('تم إرسال رمز التحقق إلى بريدك الإلكتروني.');
+      document.getElementById('auth-otp-input').focus();
     }
 
-    async function resendOtp() {
-      if (!currentEmail) return goBackToEmail();
-      const btn = document.getElementById('btn-resend');
-      btn.disabled = true;
-      btn.textContent = 'جاري إعادة الإرسال...';
-      showMsg('');
+    async function handleResendOtp() {
+      if (!pendingEmail) return goBackToEmail();
+      const btn = document.getElementById('btn-resend-otp');
+      btn.disabled = true; btn.textContent = 'جاري إعادة الإرسال...';
+      setAuthMsg('');
 
-      const { error } = await sb.auth.signInWithOtp({ email: currentEmail });
+      const { error } = await sb.auth.signInWithOtp({ email: pendingEmail });
+      btn.disabled = false; btn.textContent = 'إعادة إرسال الرمز';
 
-      btn.disabled = false;
-      btn.textContent = 'إعادة إرسال الرمز';
-
-      if (error) return showMsg(error.message, true);
-      savePendingEmail(currentEmail);
-      showMsg('تم إرسال رمز جديد إلى بريدك الإلكتروني.');
+      if (error) return setAuthMsg(error.message, true);
+      savePendingEmail(pendingEmail);
+      setAuthMsg('تم إرسال رمز جديد إلى بريدك الإلكتروني.');
     }
 
     async function handleVerifyOtp(e) {
       e.preventDefault();
-      const token = document.getElementById('otp').value.trim();
-      if (!currentEmail) return goBackToEmail();
-      if (!token) return showMsg('أدخل الرمز المرسل لبريدك.', true);
+      const token = document.getElementById('auth-otp-input').value.trim();
+      if (!pendingEmail) return goBackToEmail();
+      if (!token) return setAuthMsg('أدخل الرمز المرسل لبريدك.', true);
 
-      const btn = document.getElementById('btn-verify');
-      btn.disabled = true;
-      btn.textContent = 'جاري التحقق...';
-      showMsg('');
+      const btn = document.getElementById('btn-verify-otp');
+      btn.disabled = true; btn.textContent = 'جاري التحقق...';
+      setAuthMsg('');
 
-      const { error } = await sb.auth.verifyOtp({
-        email: currentEmail,
-        token,
-        type: 'email'
-      });
+      const { error } = await sb.auth.verifyOtp({ email: pendingEmail, token, type: 'email' });
+      btn.disabled = false; btn.textContent = 'تأكيد الرمز والدخول';
 
-      btn.disabled = false;
-      btn.textContent = 'تأكيد الرمز والدخول';
-
-      if (error) return showMsg('الرمز غير صحيح أو منتهي الصلاحية.', true);
+      if (error) return setAuthMsg('الرمز غير صحيح أو منتهي الصلاحية.', true);
 
       clearPendingEmail();
-      showMsg('');
+      setAuthMsg('');
     }
 
     function goBackToEmail() {
       clearPendingEmail();
-      document.getElementById('otp').value = '';
-      showMsg('');
-      showPage('page-email');
+      document.getElementById('auth-otp-input').value = '';
+      setAuthMsg('');
+      showAuthStep('email');
     }
 
     async function logout() {
+      closeModal('modal-settings');
       clearPendingEmail();
       await sb.auth.signOut();
-      document.getElementById('email').value = '';
-      document.getElementById('otp').value = '';
-      showPage('page-email');
-      showMsg('تم تسجيل الخروج.');
+      currentUser = null;
+      state = null;
+      document.getElementById('auth-email-input').value = '';
+      document.getElementById('auth-otp-input').value = '';
+      showAuthStep('email');
+      showView('view-auth');
+      setAuthMsg('تم تسجيل الخروج.');
     }
 
-    function updateUI(session) {
-      if (session && session.user) {
-        clearPendingEmail();
-        document.getElementById('user-info').textContent = session.user.email || '';
-        showPage('page-home');
+    // ===== Per-User Storage & Safe Cloud Sync =====
+    function defaultState() {
+      return {
+        planted: false,
+        name: '',
+        lang: 'ar',
+        timeTheme: 'night',
+        goals: [],
+        habits: [],
+        events: [],
+        logs: {}
+      };
+    }
+    function storageKey(uid) { return `jnineh2027_u_${uid}`; }
+
+    function loadUserState(user) {
+      let local = null;
+      try {
+        const raw = localStorage.getItem(storageKey(user.id));
+        if (raw) local = JSON.parse(raw);
+      } catch {}
+
+      const remote = user.user_metadata?.jnineh_state || null;
+      if (local) {
+        state = Object.assign(defaultState(), local);
+      } else if (remote) {
+        state = Object.assign(defaultState(), remote);
+        try { localStorage.setItem(storageKey(user.id), JSON.stringify(state)); } catch {}
+      } else {
+        state = defaultState();
+      }
+    }
+
+    function saveState() {
+      if (!currentUser || !state) return;
+      try { localStorage.setItem(storageKey(currentUser.id), JSON.stringify(state)); } catch {}
+
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(async () => {
+        try {
+          const payload = JSON.stringify(state);
+          if (payload.length < 32000) {
+            await sb.auth.updateUser({ data: { jnineh_state: state } });
+          }
+        } catch {}
+      }, 1600);
+    }
+
+    // ===== Header, Dates & Theme =====
+    function setTimeTheme(t) {
+      document.body.setAttribute('data-time', t);
+      document.querySelectorAll('.time-pill').forEach(b => b.classList.toggle('active', b.dataset.t === t));
+      document.getElementById('scene-stars').style.display = (t === 'night' || t === 'sunset') ? 'block' : 'none';
+      document.getElementById('scene-moon').style.display = (t === 'night') ? 'block' : 'none';
+      document.getElementById('scene-sun').style.display = (t !== 'night') ? 'block' : 'none';
+      if (state) {
+        state.timeTheme = t;
+        saveState();
+        updateGreeting();
+      }
+    }
+
+    function setLang(lang) {
+      if (state) { state.lang = lang; saveState(); }
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('lang-ar').classList.toggle('active', lang === 'ar');
+      document.getElementById('lang-en').classList.toggle('active', lang === 'en');
+      updateGreeting();
+      renderStatus();
+    }
+
+    function updateGreeting() {
+      const t = state?.timeTheme || 'night';
+      const isEn = state?.lang === 'en';
+      const mapAr = { night: 'مساء الخير', sunset: 'مساء الخير', day: 'طاب يومك', sunrise: 'صباح الخير' };
+      const mapEn = { night: 'Good Evening', sunset: 'Good Evening', day: 'Good Day', sunrise: 'Good Morning' };
+      const base = isEn ? mapEn[t] : mapAr[t];
+      const name = state?.name ? (isEn ? `, ${state.name}` : `، ${state.name}`) : '';
+      document.getElementById('hero-greeting').textContent = base + name;
+
+      const now = new Date();
+      try {
+        const greg = new Intl.DateTimeFormat(isEn ? 'en-US' : 'ar-EG', {
+          weekday: 'long', day: 'numeric', month: 'long'
+        }).format(now);
+        const hijri = new Intl.DateTimeFormat(isEn ? 'en-u-ca-islamic-umalqura' : 'ar-SA-u-ca-islamic-umalqura', {
+          day: 'numeric', month: 'long'
+        }).format(now);
+        document.getElementById('hero-date').textContent = `${greg}، ${hijri}`;
+      } catch {
+        document.getElementById('hero-date').textContent = now.toDateString();
+      }
+    }
+
+    function get2027CountdownText() {
+      const now = new Date();
+      const target = new Date('2027-01-01T00:00:00');
+      const diffDays = Math.ceil((target - now) / 86400000);
+      if (diffDays > 0) {
+        return diffDays === 1 ? 'باقي يوم على 2027' : `باقي ${diffDays} يوم على 2027`;
+      }
+      const dayOfYear = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
+      return `اليوم ${dayOfYear} من 2027`;
+    }
+
+    function renderStatus() {
+      const el = document.getElementById('hero-status');
+      const countdown = get2027CountdownText();
+      if (!state?.planted) {
+        el.innerHTML = `<strong>2027</strong> — ${countdown}`;
+      } else {
+        const log = getDayLog();
+        const total = state.habits.length;
+        const done = state.habits.filter(h => log.habits[h.id]).length;
+        el.innerHTML = `<strong>${done}/${total}</strong> مفتّحة، ${countdown}`;
+      }
+    }
+
+    function renderHeroFlowers() {
+      const wrap = document.getElementById('hero-flowers');
+      if (!state?.planted) {
+        const preview = [
+          { type: 'daisy', color: '#f47b64' },
+          { type: 'rose', color: '#9e80e8' },
+          { type: 'sunflower', color: '#f5c84c' },
+          { type: 'tulip', color: '#e86888' }
+        ];
+        wrap.innerHTML = preview.map(f =>
+          `<div class="garden-flower-item bloomed">${flowerSVG(f.type, f.color, true)}</div>`
+        ).join('');
+      } else {
+        const log = getDayLog();
+        wrap.innerHTML = state.habits.map(h => {
+          const done = !!log.habits[h.id];
+          return `<div class="garden-flower-item ${done ? 'bloomed' : ''}">${flowerSVG(h.flower, h.color, done)}</div>`;
+        }).join('');
+      }
+    }
+
+    // ===== Onboarding =====
+    function renderOnboarding() {
+      document.getElementById('screen-onboarding').style.display = 'block';
+      document.getElementById('screen-main').style.display = 'none';
+      document.getElementById('ob-name').value = state.name || '';
+
+      const allGoals = [...PRESET_GOALS, ...obExtraGoals];
+      document.getElementById('ob-goals-chips').innerHTML = allGoals.map((g, idx) =>
+        `<button type="button" class="chip ${obSelectedGoals.has(g) ? 'selected' : ''}" onclick="toggleObGoal(${idx})">${escapeHtml(g)}</button>`
+      ).join('');
+
+      const allHabits = [...PRESET_HABITS, ...obExtraHabits];
+      document.getElementById('ob-habits-chips').innerHTML = allHabits.map((h, idx) =>
+        `<button type="button" class="chip ${obSelectedHabits.has(h) ? 'selected' : ''}" onclick="toggleObHabit(${idx})">${escapeHtml(h)}</button>`
+      ).join('');
+
+      renderHeroFlowers();
+      renderStatus();
+    }
+
+    function toggleObGoal(idx) {
+      const all = [...PRESET_GOALS, ...obExtraGoals];
+      const val = all[idx];
+      if (obSelectedGoals.has(val)) obSelectedGoals.delete(val); else obSelectedGoals.add(val);
+      renderOnboarding();
+    }
+    function toggleObHabit(idx) {
+      const all = [...PRESET_HABITS, ...obExtraHabits];
+      const val = all[idx];
+      if (obSelectedHabits.has(val)) obSelectedHabits.delete(val);
+      else {
+        if (obSelectedHabits.size >= 12) return showToast('الحد الأقصى 12 عادة يومية');
+        obSelectedHabits.add(val);
+      }
+      renderOnboarding();
+    }
+    function addCustomOnboardGoal() {
+      const inp = document.getElementById('ob-goal-input');
+      const v = inp.value.trim();
+      if (!v) return;
+      if (!PRESET_GOALS.includes(v) && !obExtraGoals.includes(v)) obExtraGoals.push(v);
+      obSelectedGoals.add(v);
+      inp.value = '';
+      renderOnboarding();
+    }
+    function addCustomOnboardHabit() {
+      const inp = document.getElementById('ob-habit-input');
+      const v = inp.value.trim();
+      if (!v) return;
+      if (obSelectedHabits.size >= 12) return showToast('الحد الأقصى 12 عادة يومية');
+      if (!PRESET_HABITS.includes(v) && !obExtraHabits.includes(v)) obExtraHabits.push(v);
+      obSelectedHabits.add(v);
+      inp.value = '';
+      renderOnboarding();
+    }
+
+    function finishOnboarding(useSample) {
+      if (useSample) {
+        state.name = document.getElementById('ob-name').value.trim() || 'سامي';
+        state.goals = [
+          { id: 'g1', title: 'صحة ولياقة أفضل', progress: 25, nextStep: 'أسوي فحص شامل' },
+          { id: 'g2', title: 'ختم القرآن', progress: 15, nextStep: 'تحديد ورد يومي ثابت' },
+          { id: 'g3', title: 'أبدأ مشروعي الخاص', progress: 40, nextStep: 'إطلاق أول نسخة تجريبية' }
+        ];
+        const sampleH = ['صلاة الفجر على وقتها', 'ورد القرآن', 'رياضة', 'قراءة 10 صفحات', 'نوم بدري', 'تعلّم لغة', 'كتابة يوميات'];
+        state.habits = sampleH.map((name, i) => ({
+          id: 'h_' + (i+1),
+          name,
+          flower: FLOWER_TYPES[i % FLOWER_TYPES.length].id,
+          color: FLOWER_COLORS[i % FLOWER_COLORS.length]
+        }));
+      } else {
+        const name = document.getElementById('ob-name').value.trim();
+        if (obSelectedHabits.size === 0) return showToast('اختر عادة واحدة على الأقل');
+        state.name = name || 'صديقي';
+        state.goals = [...obSelectedGoals].map((title, i) => ({
+          id: 'g_' + Date.now() + '_' + i, title, progress: 0, nextStep: ''
+        }));
+        state.habits = [...obSelectedHabits].map((title, i) => ({
+          id: 'h_' + Date.now() + '_' + i,
+          name: title,
+          flower: FLOWER_TYPES[i % FLOWER_TYPES.length].id,
+          color: FLOWER_COLORS[i % FLOWER_COLORS.length]
+        }));
+      }
+      state.planted = true;
+      saveState();
+      renderApp();
+      showToast('مبروك! انزرعت جنينتك 🌱');
+    }
+
+    // ===== Main Dashboard Rendering =====
+    function renderApp() {
+      setTimeTheme(state.timeTheme || 'night');
+      setLang(state.lang || 'ar');
+
+      if (!state.planted) {
+        renderOnboarding();
         return;
       }
+      document.getElementById('screen-onboarding').style.display = 'none';
+      document.getElementById('screen-main').style.display = 'block';
 
-      const pending = getPendingEmail();
-      if (pending) {
-        currentEmail = pending;
-        document.getElementById('sent-email-display').textContent = pending;
-        showPage('page-otp');
+      renderHeroFlowers();
+      renderStatus();
+      renderTodayTab();
+      renderGoalsTab();
+      renderCalendarTab();
+      renderYearTab();
+    }
+
+    function renderTodayTab() {
+      const log = getDayLog();
+      document.getElementById('active-date-badge').textContent =
+        activeDateStr === getTodayStr() ? 'اليوم' : activeDateStr;
+
+      // Habits Grid
+      const grid = document.getElementById('habits-grid');
+      const cardsHtml = state.habits.map(h => {
+        const done = !!log.habits[h.id];
+        return `
+          <div class="habit-card ${done ? 'done' : ''}" onclick="toggleHabit('${h.id}')">
+            <div class="habit-head">
+              <div class="habit-name">${escapeHtml(h.name)}</div>
+              <button class="habit-edit" onclick="event.stopPropagation(); openHabitModal('${h.id}')" aria-label="تعديل">✎</button>
+            </div>
+            <div class="habit-flower">${flowerSVG(h.flower, h.color, done)}</div>
+            <div class="habit-hint">${done ? 'تفتّحت ✨' : 'اضغط تفتّح'}</div>
+          </div>`;
+      }).join('');
+      const addBtn = state.habits.length < 12 ? `
+        <button class="habit-add-card" onclick="openHabitModal(null)">
+          <span style="font-size:26px;">+</span>
+          <span>عادة جديدة</span>
+        </button>` : '';
+      grid.innerHTML = cardsHtml + addBtn;
+
+      // Water
+      const cups = Math.max(0, Math.min(8, log.water || 0));
+      document.getElementById('water-label').textContent = `${cups} من 8 أكواب`;
+      const fillH = Math.round((cups / 8) * 108);
+      const rect = document.getElementById('water-rect');
+      rect.setAttribute('y', 138 - fillH);
+      rect.setAttribute('height', fillH);
+      document.getElementById('water-dots').innerHTML = Array.from({length: 8}, (_, i) =>
+        `<span class="water-dot ${i < cups ? 'filled' : ''}"></span>`
+      ).join('');
+
+      // Adhkar Rings
+      const mDone = ADHKAR_MORNING.filter((item, i) => (log.adhkarMorning[i] || 0) >= item.count).length;
+      const eDone = ADHKAR_EVENING.filter((item, i) => (log.adhkarEvening[i] || 0) >= item.count).length;
+      document.getElementById('dhikr-morning-count').textContent = `${mDone} من ${ADHKAR_MORNING.length}`;
+      document.getElementById('dhikr-evening-count').textContent = `${eDone} من ${ADHKAR_EVENING.length}`;
+      document.getElementById('dhikr-morning-ring').innerHTML = progressRingSVG(mDone / ADHKAR_MORNING.length);
+      document.getElementById('dhikr-evening-ring').innerHTML = progressRingSVG(eDone / ADHKAR_EVENING.length);
+
+      // Top 3 Tasks
+      const placeholders = ['شو أهم شي اليوم؟', 'وبعدها؟', 'وإذا بقي وقت؟'];
+      document.getElementById('top3-list').innerHTML = log.tasks.map((t, idx) => `
+        <div class="task-row">
+          <button class="check-circle ${t.done ? 'checked' : ''}" onclick="toggleTopTask(${idx})">${t.done ? '✓' : ''}</button>
+          <input class="task-input ${t.done ? 'done' : ''}" value="${escapeAttr(t.text)}" placeholder="${placeholders[idx]}" oninput="updateTopTask(${idx}, this.value)" />
+        </div>`).join('');
+
+      // Stats & Next Step
+      const total = state.habits.length || 1;
+      const doneCount = state.habits.filter(h => log.habits[h.id]).length;
+      document.getElementById('today-pct').textContent = Math.round((doneCount / total) * 100) + '%';
+
+      const goalWithStep = state.goals.find(g => g.nextStep) || state.goals[0];
+      const stepEl = document.getElementById('next-goal-step');
+      if (goalWithStep) {
+        stepEl.innerHTML = `
+          <div>
+            <div style="font-size:12px;color:var(--muted);">الخطوة الجاية في «${escapeHtml(goalWithStep.title)}»</div>
+            <div style="font-size:14px;font-weight:700;margin-top:2px;">${escapeHtml(goalWithStep.nextStep || 'حدّد خطوتك من تبويب الأهداف')}</div>
+          </div>
+          <button class="check-circle ${goalWithStep.progress >= 100 ? 'checked' : ''}" onclick="switchTab('goals')">${goalWithStep.progress >= 100 ? '✓' : ''}</button>
+        `;
       } else {
-        showPage('page-email');
+        stepEl.innerHTML = `<span style="font-size:13px;color:var(--muted);">أضف أول هدف لـ 2027 من تبويب الأهداف.</span>`;
+      }
+
+      // Mood & Gratitude
+      document.getElementById('mood-row').innerHTML = MOODS.map(m => `
+        <button class="mood-btn ${log.mood === m.id ? 'active' : ''}" onclick="setMood(${m.id})">
+          <span class="mood-face" style="background:${m.bg};">${m.face}</span>
+          <span>${m.label}</span>
+        </button>`).join('');
+      const gInp = document.getElementById('gratitude-input');
+      if (gInp.value !== (log.gratitude || '')) gInp.value = log.gratitude || '';
+
+      // Events
+      const evEl = document.getElementById('events-list');
+      if (!state.events.length) {
+        evEl.innerHTML = `<p class="card-sub" style="margin:6px 0 0;">ما في مواعيد. أضف أول موعد مهم.</p>`;
+      } else {
+        const sorted = [...state.events].sort((a,b) => a.date.localeCompare(b.date));
+        evEl.innerHTML = sorted.map(ev => {
+          const diff = Math.ceil((new Date(ev.date + 'T00:00:00') - new Date(getTodayStr() + 'T00:00:00')) / 86400000);
+          const badge = diff > 0 ? `بعد ${diff} يوم` : (diff === 0 ? 'اليوم!' : 'مضى');
+          return `
+            <div class="event-item">
+              <div>
+                <div style="font-size:14px;font-weight:700;">${escapeHtml(ev.title)}</div>
+                <div style="font-size:12px;color:var(--muted);">${ev.date}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="event-days">${badge}</span>
+                <button class="habit-edit" onclick="deleteEvent('${ev.id}')">×</button>
+              </div>
+            </div>`;
+        }).join('');
       }
     }
 
-    sb.auth.onAuthStateChange((_event, session) => updateUI(session));
-    sb.auth.getSession().then(({ data: { session } }) => updateUI(session));
+    function progressRingSVG(ratio) {
+      const r = 15, c = 2 * Math.PI * r;
+      const off = c * (1 - Math.max(0, Math.min(1, ratio)));
+      return `
+        <svg width="38" height="38" viewBox="0 0 38 38">
+          <circle cx="19" cy="19" r="${r}" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="3.5"/>
+          <circle cx="19" cy="19" r="${r}" fill="none" stroke="#fff" stroke-width="3.5"
+                  stroke-dasharray="${c}" stroke-dashoffset="${off}" stroke-linecap="round"
+                  transform="rotate(-90 19 19)"/>
+        </svg>`;
+    }
+
+    // ===== Today Interactions =====
+    function toggleHabit(id) {
+      const log = getDayLog();
+      log.habits[id] = !log.habits[id];
+      saveState();
+      renderHeroFlowers();
+      renderStatus();
+      renderTodayTab();
+      renderCalendarTab();
+      renderYearTab();
+    }
+
+    function changeWater(delta) {
+      const log = getDayLog();
+      log.water = Math.max(0, Math.min(8, (log.water || 0) + delta));
+      saveState();
+      renderTodayTab();
+      if (delta > 0 && log.water === 8) showToast('أحسنت! أتممت 8 أكواب ماء 💧');
+    }
+
+    function toggleTopTask(idx) {
+      const log = getDayLog();
+      log.tasks[idx].done = !log.tasks[idx].done;
+      saveState();
+      renderTodayTab();
+    }
+    function updateTopTask(idx, val) {
+      const log = getDayLog();
+      log.tasks[idx].text = val;
+      saveState();
+    }
+
+    function setMood(m) {
+      const log = getDayLog();
+      log.mood = m;
+      saveState();
+      renderTodayTab();
+    }
+    function saveGratitude(val) {
+      const log = getDayLog();
+      log.gratitude = val;
+      saveState();
+    }
+
+    // ===== Adhkar Modal =====
+    function openAdhkar(mode) {
+      activeAdhkarMode = mode;
+      document.getElementById('modal-adhkar-title').textContent = mode === 'morning' ? 'أذكار الصباح' : 'أذكار المساء';
+      renderAdhkarModal();
+      openModal('modal-adhkar');
+    }
+    function renderAdhkarModal() {
+      const list = activeAdhkarMode === 'morning' ? ADHKAR_MORNING : ADHKAR_EVENING;
+      const log = getDayLog();
+      const map = activeAdhkarMode === 'morning' ? log.adhkarMorning : log.adhkarEvening;
+      document.getElementById('adhkar-list').innerHTML = list.map((item, i) => {
+        const cur = map[i] || 0;
+        const done = cur >= item.count;
+        return `
+          <div class="dhikr-item ${done ? 'done' : ''}" onclick="tapDhikr(${i})">
+            <p class="dhikr-text">${item.text}</p>
+            <div class="dhikr-foot">
+              <span>${done ? 'تم بحمد الله ✓' : 'اضغط للعدّ'}</span>
+              <span class="dhikr-count-badge">${cur} / ${item.count}</span>
+            </div>
+          </div>`;
+      }).join('');
+    }
+    function tapDhikr(idx) {
+      const list = activeAdhkarMode === 'morning' ? ADHKAR_MORNING : ADHKAR_EVENING;
+      const log = getDayLog();
+      const map = activeAdhkarMode === 'morning' ? log.adhkarMorning : log.adhkarEvening;
+      const cur = map[idx] || 0;
+      if (cur < list[idx].count) {
+        map[idx] = cur + 1;
+        saveState();
+        renderAdhkarModal();
+        renderTodayTab();
+      }
+    }
+    function resetCurrentAdhkar() {
+      const log = getDayLog();
+      if (activeAdhkarMode === 'morning') log.adhkarMorning = {};
+      else log.adhkarEvening = {};
+      saveState();
+      renderAdhkarModal();
+      renderTodayTab();
+    }
+
+    // ===== Habit Modal (Add / Edit) =====
+    function openHabitModal(habitId) {
+      editingHabitId = habitId;
+      const existing = habitId ? state.habits.find(h => h.id === habitId) : null;
+      document.getElementById('modal-habit-title').textContent = existing ? 'تعديل العادة' : 'عادة جديدة';
+      document.getElementById('edit-habit-name').value = existing ? existing.name : '';
+      selectedFlowerType = existing ? existing.flower : FLOWER_TYPES[state.habits.length % FLOWER_TYPES.length].id;
+      selectedFlowerColor = existing ? existing.color : FLOWER_COLORS[state.habits.length % FLOWER_COLORS.length];
+      document.getElementById('btn-delete-habit').style.display = existing ? 'block' : 'none';
+      renderHabitModalPickers();
+      openModal('modal-habit');
+    }
+    function renderHabitModalPickers() {
+      document.getElementById('edit-flower-types').innerHTML = FLOWER_TYPES.map(f => `
+        <button type="button" class="flower-type-btn ${selectedFlowerType === f.id ? 'active' : ''}" onclick="pickFlowerType('${f.id}')">
+          <div style="width:36px;height:42px;">${flowerSVG(f.id, selectedFlowerColor, true)}</div>
+          <span>${f.label}</span>
+        </button>`).join('');
+      document.getElementById('edit-flower-colors').innerHTML = FLOWER_COLORS.map(c => `
+        <div class="color-dot ${selectedFlowerColor === c ? 'active' : ''}" style="background:${c};" onclick="pickFlowerColor('${c}')"></div>`
+      ).join('');
+    }
+    function pickFlowerType(t) { selectedFlowerType = t; renderHabitModalPickers(); }
+    function pickFlowerColor(c) { selectedFlowerColor = c; renderHabitModalPickers(); }
+    function saveHabitModal() {
+      const name = document.getElementById('edit-habit-name').value.trim();
+      if (!name) return showToast('اكتب اسم العادة');
+      if (editingHabitId) {
+        const h = state.habits.find(x => x.id === editingHabitId);
+        if (h) { h.name = name; h.flower = selectedFlowerType; h.color = selectedFlowerColor; }
+      } else {
+        if (state.habits.length >= 12) return showToast('الحد الأقصى 12 عادة');
+        state.habits.push({
+          id: 'h_' + Date.now(), name, flower: selectedFlowerType, color: selectedFlowerColor
+        });
+      }
+      saveState();
+      closeModal('modal-habit');
+      renderHeroFlowers();
+      renderStatus();
+      renderTodayTab();
+    }
+    function deleteEditingHabit() {
+      if (!editingHabitId) return;
+      state.habits = state.habits.filter(h => h.id !== editingHabitId);
+      saveState();
+      closeModal('modal-habit');
+      renderHeroFlowers();
+      renderStatus();
+      renderTodayTab();
+    }
+
+    // ===== Goals Tab =====
+    function renderGoalsTab() {
+      const el = document.getElementById('goals-list');
+      if (!state.goals.length) {
+        el.innerHTML = `<p class="card-sub" style="text-align:center;">ما في أهداف بعد. اضغط «+ هدف» لإضافة هدفك الأول.</p>`;
+        return;
+      }
+      el.innerHTML = state.goals.map(g => `
+        <div class="goal-card">
+          <div class="goal-top">
+            <strong style="font-size:15px;">${escapeHtml(g.title)}</strong>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="color:var(--gold);font-weight:800;font-size:14px;">${g.progress}%</span>
+              <button class="habit-edit" onclick="deleteGoal('${g.id}')">×</button>
+            </div>
+          </div>
+          <div class="goal-bar"><div class="goal-bar-fill" style="width:${g.progress}%;"></div></div>
+          <input type="range" min="0" max="100" step="5" value="${g.progress}" class="goal-range" oninput="updateGoalProgress('${g.id}', this.value)" />
+          <input type="text" class="field" style="margin:8px 0 0;padding:9px 12px;font-size:13px;" value="${escapeAttr(g.nextStep || '')}" placeholder="الخطوة العملية الجاية..." oninput="updateGoalStep('${g.id}', this.value)" />
+        </div>`).join('');
+    }
+    function openGoalModal() {
+      document.getElementById('goal-title-input').value = '';
+      document.getElementById('goal-step-input').value = '';
+      openModal('modal-goal');
+    }
+    function saveGoalModal() {
+      const title = document.getElementById('goal-title-input').value.trim();
+      if (!title) return showToast('اكتب عنوان الهدف');
+      const nextStep = document.getElementById('goal-step-input').value.trim();
+      state.goals.push({ id: 'g_' + Date.now(), title, progress: 0, nextStep });
+      saveState();
+      closeModal('modal-goal');
+      renderGoalsTab();
+      renderTodayTab();
+    }
+    function updateGoalProgress(id, val) {
+      const g = state.goals.find(x => x.id === id);
+      if (g) { g.progress = Number(val); saveState(); renderGoalsTab(); renderTodayTab(); }
+    }
+    function updateGoalStep(id, val) {
+      const g = state.goals.find(x => x.id === id);
+      if (g) { g.nextStep = val; saveState(); renderTodayTab(); }
+    }
+    function deleteGoal(id) {
+      state.goals = state.goals.filter(x => x.id !== id);
+      saveState();
+      renderGoalsTab();
+      renderTodayTab();
+    }
+
+    // ===== Events Modal =====
+    function openEventModal() {
+      document.getElementById('event-title-input').value = '';
+      document.getElementById('event-date-input').value = getTodayStr();
+      openModal('modal-event');
+    }
+    function saveEventModal() {
+      const title = document.getElementById('event-title-input').value.trim();
+      const date = document.getElementById('event-date-input').value;
+      if (!title || !date) return showToast('أدخل اسم وتاريخ الموعد');
+      state.events.push({ id: 'ev_' + Date.now(), title, date });
+      saveState();
+      closeModal('modal-event');
+      renderTodayTab();
+    }
+    function deleteEvent(id) {
+      state.events = state.events.filter(e => e.id !== id);
+      saveState();
+      renderTodayTab();
+    }
+
+    // ===== Calendar Tab =====
+    function shiftMonth(delta) {
+      calMonth += delta;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCalendarTab();
+    }
+    function renderCalendarTab() {
+      const monthsAr = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+      document.getElementById('cal-month-label').textContent = `${monthsAr[calMonth]} ${calYear}`;
+      const dows = ['ح','ن','ث','ر','خ','ج','س'];
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const today = getTodayStr();
+      const totalH = state.habits.length || 1;
+
+      let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join('');
+      for (let i = 0; i < firstDay; i++) html += `<div></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ds = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        const log = state.logs[ds];
+        const done = log ? state.habits.filter(h => log.habits?.[h.id]).length : 0;
+        const ratio = done / totalH;
+        const dotColor = ratio >= 0.8 ? '#f5c84c' : (ratio > 0 ? '#4cd495' : 'transparent');
+        html += `
+          <div class="cal-cell ${ds === today ? 'today' : ''} ${ds === activeDateStr ? 'selected' : ''}" onclick="selectDate('${ds}')">
+            <span>${d}</span>
+            <span class="cal-dot" style="background:${dotColor};"></span>
+          </div>`;
+      }
+      document.getElementById('cal-grid').innerHTML = html;
+    }
+    function selectDate(ds) {
+      activeDateStr = ds;
+      renderHeroFlowers();
+      renderStatus();
+      renderTodayTab();
+      renderCalendarTab();
+      switchTab('today');
+      showToast(ds === getTodayStr() ? 'رجعت لليوم' : `عرض يوم ${ds}`);
+    }
+
+    // ===== Year Garden Tab =====
+    function renderYearTab() {
+      const year = 2027;
+      const totalH = state.habits.length || 1;
+      let totalBlooms = 0, activeDays = 0;
+      const cells = [];
+
+      const start = new Date(year, 0, 1);
+      for (let i = 0; i < 365; i++) {
+        const d = new Date(start.getTime() + i * 86400000);
+        const ds = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+        const log = state.logs[ds];
+        const done = log ? state.habits.filter(h => log.habits?.[h.id]).length : 0;
+        totalBlooms += done;
+        if (done > 0) activeDays++;
+        const ratio = done / totalH;
+        const cls = ratio === 0 ? '' : (ratio < 0.35 ? 'l1' : ratio < 0.7 ? 'l2' : ratio < 1 ? 'l3' : 'l4');
+        cells.push(`<div class="year-cell ${cls}" title="${ds}: ${done}/${state.habits.length}"></div>`);
+      }
+
+      // Include current year logs in stats if not yet 2027
+      Object.entries(state.logs).forEach(([ds, log]) => {
+        if (!ds.startsWith('2027-')) {
+          const done = state.habits.filter(h => log.habits?.[h.id]).length;
+          totalBlooms += done;
+          if (done > 0) activeDays++;
+        }
+      });
+
+      document.getElementById('year-stats').innerHTML = `
+        <div class="stats-mini"><strong>${totalBlooms}</strong><span>وردة مفتّحة</span></div>
+        <div class="stats-mini"><strong>${activeDays}</strong><span>أيام نشطة</span></div>
+        <div class="stats-mini"><strong>${state.goals.length}</strong><span>أهداف 2027</span></div>
+      `;
+      document.getElementById('year-grid').innerHTML = cells.join('');
+    }
+
+    // ===== Tabs & Modals =====
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.tab === tab));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function closeModalOnBg(e, id) { if (e.target.id === id) closeModal(id); }
+
+    // ===== Settings & Backup =====
+    function openSettings() {
+      document.getElementById('settings-email').textContent = currentUser?.email || '';
+      document.getElementById('settings-name-input').value = state?.name || '';
+      openModal('modal-settings');
+    }
+    function updateProfileName() {
+      const v = document.getElementById('settings-name-input').value.trim();
+      if (!v) return;
+      state.name = v;
+      saveState();
+      updateGreeting();
+      showToast('تم حفظ الاسم');
+    }
+    function reopenOnboarding() {
+      closeModal('modal-settings');
+      state.planted = false;
+      saveState();
+      renderApp();
+    }
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `jnineh2027-backup-${getTodayStr()}.json`;
+      a.click();
+      showToast('تم تحميل النسخة الاحتياطية');
+    }
+    function importBackup(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          state = Object.assign(defaultState(), parsed);
+          saveState();
+          closeModal('modal-settings');
+          renderApp();
+          showToast('تم استيراد النسخة الاحتياطية بنجاح');
+        } catch {
+          showToast('ملف غير صالح');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    // ===== Bootstrap =====
+    document.getElementById('splash-logo').innerHTML = renderBrandLogoSVG(46);
+    document.getElementById('auth-logo').innerHTML = renderBrandLogoSVG(46);
+
+    function handleSession(session) {
+      if (session && session.user) {
+        currentUser = session.user;
+        clearPendingEmail();
+        loadUserState(currentUser);
+        renderApp();
+        showView('view-app');
+      } else {
+        currentUser = null;
+        const pending = loadPendingEmail();
+        if (pending) {
+          pendingEmail = pending;
+          document.getElementById('auth-email-badge').textContent = pending;
+          showAuthStep('otp');
+        } else {
+          showAuthStep('email');
+        }
+        showView('view-auth');
+      }
+    }
+
+    sb.auth.onAuthStateChange((_event, session) => handleSession(session));
+    setTimeout(() => {
+      sb.auth.getSession().then(({ data: { session } }) => handleSession(session));
+    }, 650);
   </script>
 </body>
 </html>
