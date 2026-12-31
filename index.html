@@ -15,6 +15,221 @@
       background: #fff; width: 100%; max-width: 380px; padding: 28px 24px;
       border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); text-align: center;
     }
-    h1 { margin: 0 0 6px; font-size: 24px; color: #1b4332; }
-    p.sub { margin: 0 0 22px; color: #666; font-size: 14px; line-height: 1.5; }
+    h1 { margin: 0 0 22px; font-size: 24px; color: #1b4332; }
+    p.sub { margin: -12px 0 18px; color: #666; font-size: 14px; line-height: 1.5; }
     .email-badge {
+      display: inline-block; background: #eef4f0; color: #1b4332;
+      padding: 6px 12px; border-radius: 8px; font-size: 14px; font-weight: 600;
+      margin-bottom: 18px; word-break: break-all; direction: ltr;
+    }
+    input {
+      width: 100%; padding: 13px 12px; margin-bottom: 12px; border-radius: 10px;
+      border: 1px solid #d0d7de; font-size: 15px; text-align: right; outline: none;
+    }
+    input:focus { border-color: #2d6a4f; }
+    #otp { text-align: center; letter-spacing: 4px; font-size: 18px; font-weight: 600; direction: ltr; }
+    button {
+      width: 100%; padding: 13px; border-radius: 10px; border: none;
+      font-size: 15px; font-weight: 600; cursor: pointer; transition: 0.2s;
+    }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: #2d6a4f; color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: #1b4332; }
+    .btn-secondary {
+      background: transparent; color: #2d6a4f; border: 1px solid #d0d7de; margin-top: 10px;
+    }
+    .btn-secondary:hover:not(:disabled) { background: #f8f9fa; }
+    .link-btn {
+      background: none; border: none; color: #666; font-size: 13px; font-weight: 500;
+      margin-top: 12px; text-decoration: underline; padding: 6px;
+    }
+    .btn-logout { background: #e63946; color: #fff; margin-top: 16px; }
+    .page { display: none; }
+    .page.active { display: block; }
+    #msg { margin-top: 14px; font-size: 13px; min-height: 20px; line-height: 1.4; }
+    .err { color: #c1121f; }
+    .ok { color: #2d6a4f; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <!-- الصفحة 1: مربعين فقط (إدخال الإيميل + إرسال الرمز) -->
+    <div id="page-email" class="page active">
+      <h1>جنينة 2027</h1>
+      <form onsubmit="handleSendOtp(event)">
+        <input type="email" id="email" placeholder="أدخل البريد الإلكتروني" required autocomplete="email" />
+        <button type="submit" id="btn-send" class="btn-primary">إرسال رمز التحقق</button>
+      </form>
+    </div>
+
+    <!-- الصفحة 2: صفحة كتابة رمز التحقق -->
+    <div id="page-otp" class="page">
+      <h1>تأكيد الرمز</h1>
+      <p class="sub">أدخل رمز التحقق المرسل إلى:</p>
+      <div id="sent-email-display" class="email-badge"></div>
+      <form onsubmit="handleVerifyOtp(event)">
+        <input type="text" id="otp" placeholder="أدخل رمز التحقق" inputmode="numeric" autocomplete="one-time-code" required />
+        <button type="submit" id="btn-verify" class="btn-primary">تأكيد الرمز والدخول</button>
+      </form>
+      <button type="button" id="btn-resend" class="btn-secondary" onclick="resendOtp()">إعادة إرسال الرمز</button>
+      <button type="button" class="link-btn" onclick="goBackToEmail()">تغيير البريد الإلكتروني</button>
+    </div>
+
+    <!-- الصفحة 3: بعد تسجيل الدخول -->
+    <div id="page-home" class="page">
+      <h1>جنينة 2027</h1>
+      <p class="sub" style="color: #1b4332; font-weight: 600;">أهلاً بك!</p>
+      <div id="user-info" class="email-badge"></div>
+      <button type="button" class="btn-logout" onclick="logout()">تسجيل الخروج</button>
+    </div>
+
+    <div id="msg"></div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://wbygawwiqnzxsyccxkle.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_mZMLrp3Zl90KKlHr7wZuEA_TKJI1B8N';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const PENDING_EMAIL_KEY = 'jnineh_pending_email';
+    const PENDING_TS_KEY = 'jnineh_pending_ts';
+    let currentEmail = '';
+
+    function showMsg(text = '', isError = false) {
+      const el = document.getElementById('msg');
+      el.textContent = text;
+      el.className = isError ? 'err' : 'ok';
+    }
+
+    function showPage(pageId) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(pageId).classList.add('active');
+    }
+
+    function savePendingEmail(email) {
+      currentEmail = email;
+      localStorage.setItem(PENDING_EMAIL_KEY, email);
+      localStorage.setItem(PENDING_TS_KEY, String(Date.now()));
+    }
+
+    function getPendingEmail() {
+      const email = localStorage.getItem(PENDING_EMAIL_KEY) || '';
+      const ts = Number(localStorage.getItem(PENDING_TS_KEY) || '0');
+      if (email && ts && (Date.now() - ts) < 15 * 60 * 1000) return email;
+      clearPendingEmail();
+      return '';
+    }
+
+    function clearPendingEmail() {
+      currentEmail = '';
+      localStorage.removeItem(PENDING_EMAIL_KEY);
+      localStorage.removeItem(PENDING_TS_KEY);
+    }
+
+    async function handleSendOtp(e) {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      if (!email) return showMsg('الرجاء إدخال بريدك الإلكتروني.', true);
+
+      const btn = document.getElementById('btn-send');
+      btn.disabled = true;
+      btn.textContent = 'جاري الإرسال...';
+      showMsg('');
+
+      const { error } = await sb.auth.signInWithOtp({ email });
+
+      btn.disabled = false;
+      btn.textContent = 'إرسال رمز التحقق';
+
+      if (error) return showMsg(error.message, true);
+
+      savePendingEmail(email);
+      document.getElementById('sent-email-display').textContent = email;
+      document.getElementById('otp').value = '';
+      showPage('page-otp');
+      showMsg('تم إرسال رمز التحقق إلى بريدك الإلكتروني.');
+      document.getElementById('otp').focus();
+    }
+
+    async function resendOtp() {
+      if (!currentEmail) return goBackToEmail();
+      const btn = document.getElementById('btn-resend');
+      btn.disabled = true;
+      btn.textContent = 'جاري إعادة الإرسال...';
+      showMsg('');
+
+      const { error } = await sb.auth.signInWithOtp({ email: currentEmail });
+
+      btn.disabled = false;
+      btn.textContent = 'إعادة إرسال الرمز';
+
+      if (error) return showMsg(error.message, true);
+      savePendingEmail(currentEmail);
+      showMsg('تم إرسال رمز جديد إلى بريدك الإلكتروني.');
+    }
+
+    async function handleVerifyOtp(e) {
+      e.preventDefault();
+      const token = document.getElementById('otp').value.trim();
+      if (!currentEmail) return goBackToEmail();
+      if (!token) return showMsg('أدخل الرمز المرسل لبريدك.', true);
+
+      const btn = document.getElementById('btn-verify');
+      btn.disabled = true;
+      btn.textContent = 'جاري التحقق...';
+      showMsg('');
+
+      const { error } = await sb.auth.verifyOtp({
+        email: currentEmail,
+        token,
+        type: 'email'
+      });
+
+      btn.disabled = false;
+      btn.textContent = 'تأكيد الرمز والدخول';
+
+      if (error) return showMsg('الرمز غير صحيح أو منتهي الصلاحية.', true);
+
+      clearPendingEmail();
+      showMsg('');
+    }
+
+    function goBackToEmail() {
+      clearPendingEmail();
+      document.getElementById('otp').value = '';
+      showMsg('');
+      showPage('page-email');
+    }
+
+    async function logout() {
+      clearPendingEmail();
+      await sb.auth.signOut();
+      document.getElementById('email').value = '';
+      document.getElementById('otp').value = '';
+      showPage('page-email');
+      showMsg('تم تسجيل الخروج.');
+    }
+
+    function updateUI(session) {
+      if (session && session.user) {
+        clearPendingEmail();
+        document.getElementById('user-info').textContent = session.user.email || '';
+        showPage('page-home');
+        return;
+      }
+
+      const pending = getPendingEmail();
+      if (pending) {
+        currentEmail = pending;
+        document.getElementById('sent-email-display').textContent = pending;
+        showPage('page-otp');
+      } else {
+        showPage('page-email');
+      }
+    }
+
+    sb.auth.onAuthStateChange((_event, session) => updateUI(session));
+    sb.auth.getSession().then(({ data: { session } }) => updateUI(session));
+  </script>
+</body>
+</html>
