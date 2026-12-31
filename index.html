@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0c1026" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>جنينة 2027 — متابعة العادات والأهداف</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -693,11 +696,9 @@
               <rect x="28" y="8" width="5" height="14" rx="2" fill="#2c2b4f"/>
               <rect x="39" y="8" width="5" height="14" rx="2" fill="#2c2b4f"/>
               <rect x="0" y="28" width="102" height="62" rx="4" fill="#525085"/>
-              <!-- باب مقوّس مضيء -->
               <circle cx="54" cy="68" r="24" fill="#f5c84c" opacity="0.2"/>
               <path d="M40 90 L40 66 A14 14 0 0 1 68 66 L68 90 Z" fill="#7c5338"/>
               <circle cx="54" cy="62" r="5" fill="#ffe082"/>
-              <!-- شبابيك -->
               <path d="M12 72 L12 60 A7 7 0 0 1 26 60 L26 72 Z" fill="#ffe082"/>
               <path d="M78 72 L78 60 A7 7 0 0 1 92 60 L92 72 Z" fill="#ffe082"/>
             </g>
@@ -705,7 +706,6 @@
             <!-- أرض الجنينة الخضراء -->
             <path d="M0 140 Q120 128 240 138 T420 134 L420 190 L0 190 Z" fill="url(#grassGrad)"/>
             <rect x="0" y="168" width="420" height="22" fill="#102b22" opacity="0.7"/>
-            <!-- نقاط مضيئة (يراعات) -->
             <g fill="#ffe082" opacity="0.85">
               <circle cx="54" cy="152" r="2.2"/>
               <circle cx="155" cy="162" r="1.8"/>
@@ -804,7 +804,6 @@
                       <stop offset="100%" stop-color="#2b8cbe"/>
                     </linearGradient>
                   </defs>
-                  <!-- شريحة ليمون -->
                   <g transform="translate(99, 26)">
                     <circle r="17" fill="#f5c84c"/>
                     <circle r="14" fill="#ffe89e"/>
@@ -816,11 +815,9 @@
                     </g>
                     <circle r="2.5" fill="#fff7d6"/>
                   </g>
-                  <!-- الماء المتحرك داخل الكوب -->
                   <g clip-path="url(#glassClip)">
                     <rect id="water-rect" x="20" y="138" width="90" height="0" fill="url(#waterFillGrad)" style="transition:all 0.35s ease;"/>
                   </g>
-                  <!-- حدود الكوب -->
                   <polygon points="24,24 106,24 96,138 34,138" fill="rgba(255,255,255,0.05)" stroke="#7c8bb8" stroke-width="3" stroke-linejoin="round"/>
                   <line x1="34" y1="36" x2="40" y2="124" stroke="rgba(255,255,255,0.22)" stroke-width="3" stroke-linecap="round"/>
                 </svg>
@@ -948,7 +945,6 @@
   </section>
 
   <!-- ===== النوافذ المنبثقة (Modals) ===== -->
-  <!-- مودال إضافة/تعديل عادة -->
   <div class="modal-backdrop" id="modal-habit" onclick="closeModalOnBg(event,'modal-habit')">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -965,7 +961,6 @@
     </div>
   </div>
 
-  <!-- مودال الأذكار -->
   <div class="modal-backdrop" id="modal-adhkar" onclick="closeModalOnBg(event,'modal-adhkar')">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -978,7 +973,6 @@
     </div>
   </div>
 
-  <!-- مودال إضافة موعد -->
   <div class="modal-backdrop" id="modal-event" onclick="closeModalOnBg(event,'modal-event')">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -991,7 +985,6 @@
     </div>
   </div>
 
-  <!-- مودال إضافة هدف -->
   <div class="modal-backdrop" id="modal-goal" onclick="closeModalOnBg(event,'modal-goal')">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -1004,7 +997,6 @@
     </div>
   </div>
 
-  <!-- مودال الإعدادات والحساب -->
   <div class="modal-backdrop" id="modal-settings" onclick="closeModalOnBg(event,'modal-settings')">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -1026,16 +1018,26 @@
   </div>
 
   <script>
-    // ===== Supabase Config =====
+    // ===== Supabase Config (Persistent Session Enabled) =====
     const SUPABASE_URL = 'https://wbygawwiqnzxsyccxkle.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_mZMLrp3Zl90KKlHr7wZuEA_TKJI1B8N';
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true,
+        storage: window.localStorage,
+        storageKey: 'jnineh2027-auth-session'
+      }
+    });
 
     const PENDING_EMAIL_KEY = 'jnineh_pending_email';
     const PENDING_TS_KEY = 'jnineh_pending_ts';
+    const SAVED_USER_KEY = 'jnineh2027_saved_user';
 
     let currentUser = null;
     let pendingEmail = '';
+    let isLoggingOut = false;
     let state = null;
     let activeDateStr = getTodayStr();
     let calYear = new Date().getFullYear();
@@ -1109,7 +1111,7 @@
     let obExtraGoals = [];
     let obExtraHabits = [];
 
-    // ===== Logo SVG (Exact Cherry Blossom from Splash) =====
+    // ===== Logo SVG =====
     function renderBrandLogoSVG(size = 44) {
       return `
         <svg width="${size}" height="${size}" viewBox="0 0 64 64">
@@ -1136,7 +1138,7 @@
         </svg>`;
     }
 
-    // ===== Flower SVG Generator (Bud + 4 Bloomed Types) =====
+    // ===== Flower SVG Generator =====
     function flowerSVG(type = 'daisy', color = '#f47b64', bloomed = false) {
       const stem = `
         <path d="M32 70 Q32 52 32 34" stroke="#36a868" stroke-width="3.6" fill="none" stroke-linecap="round"/>
@@ -1213,6 +1215,29 @@
       return state.logs[dateStr];
     }
 
+    // ===== Persistent User Memory =====
+    function saveRememberedUser(user) {
+      if (!user || !user.id) return;
+      try {
+        localStorage.setItem(SAVED_USER_KEY, JSON.stringify({
+          id: user.id,
+          email: user.email || '',
+          user_metadata: user.user_metadata || {}
+        }));
+      } catch {}
+    }
+    function getRememberedUser() {
+      try {
+        const raw = localStorage.getItem(SAVED_USER_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+    function clearRememberedUser() {
+      try { localStorage.removeItem(SAVED_USER_KEY); } catch {}
+    }
+
     // ===== Auth Flow (Email OTP Only) =====
     function setAuthMsg(text = '', isErr = false) {
       const el = document.getElementById('auth-msg');
@@ -1225,20 +1250,26 @@
     }
     function savePendingEmail(email) {
       pendingEmail = email;
-      localStorage.setItem(PENDING_EMAIL_KEY, email);
-      localStorage.setItem(PENDING_TS_KEY, String(Date.now()));
+      try {
+        localStorage.setItem(PENDING_EMAIL_KEY, email);
+        localStorage.setItem(PENDING_TS_KEY, String(Date.now()));
+      } catch {}
     }
     function loadPendingEmail() {
-      const email = localStorage.getItem(PENDING_EMAIL_KEY) || '';
-      const ts = Number(localStorage.getItem(PENDING_TS_KEY) || '0');
-      if (email && ts && (Date.now() - ts) < 15 * 60 * 1000) return email;
+      try {
+        const email = localStorage.getItem(PENDING_EMAIL_KEY) || '';
+        const ts = Number(localStorage.getItem(PENDING_TS_KEY) || '0');
+        if (email && ts && (Date.now() - ts) < 15 * 60 * 1000) return email;
+      } catch {}
       clearPendingEmail();
       return '';
     }
     function clearPendingEmail() {
       pendingEmail = '';
-      localStorage.removeItem(PENDING_EMAIL_KEY);
-      localStorage.removeItem(PENDING_TS_KEY);
+      try {
+        localStorage.removeItem(PENDING_EMAIL_KEY);
+        localStorage.removeItem(PENDING_TS_KEY);
+      } catch {}
     }
 
     async function handleSendOtp(e) {
@@ -1287,13 +1318,16 @@
       btn.disabled = true; btn.textContent = 'جاري التحقق...';
       setAuthMsg('');
 
-      const { error } = await sb.auth.verifyOtp({ email: pendingEmail, token, type: 'email' });
+      const { data, error } = await sb.auth.verifyOtp({ email: pendingEmail, token, type: 'email' });
       btn.disabled = false; btn.textContent = 'تأكيد الرمز والدخول';
 
       if (error) return setAuthMsg('الرمز غير صحيح أو منتهي الصلاحية.', true);
 
       clearPendingEmail();
       setAuthMsg('');
+      if (data && data.user) {
+        enterApp(data.user);
+      }
     }
 
     function goBackToEmail() {
@@ -1304,9 +1338,11 @@
     }
 
     async function logout() {
+      isLoggingOut = true;
       closeModal('modal-settings');
       clearPendingEmail();
-      await sb.auth.signOut();
+      clearRememberedUser();
+      try { await sb.auth.signOut(); } catch {}
       currentUser = null;
       state = null;
       document.getElementById('auth-email-input').value = '';
@@ -1314,6 +1350,7 @@
       showAuthStep('email');
       showView('view-auth');
       setAuthMsg('تم تسجيل الخروج.');
+      isLoggingOut = false;
     }
 
     // ===== Per-User Storage & Safe Cloud Sync =====
@@ -1572,7 +1609,6 @@
       document.getElementById('active-date-badge').textContent =
         activeDateStr === getTodayStr() ? 'اليوم' : activeDateStr;
 
-      // Habits Grid
       const grid = document.getElementById('habits-grid');
       const cardsHtml = state.habits.map(h => {
         const done = !!log.habits[h.id];
@@ -1593,7 +1629,6 @@
         </button>` : '';
       grid.innerHTML = cardsHtml + addBtn;
 
-      // Water
       const cups = Math.max(0, Math.min(8, log.water || 0));
       document.getElementById('water-label').textContent = `${cups} من 8 أكواب`;
       const fillH = Math.round((cups / 8) * 108);
@@ -1604,7 +1639,6 @@
         `<span class="water-dot ${i < cups ? 'filled' : ''}"></span>`
       ).join('');
 
-      // Adhkar Rings
       const mDone = ADHKAR_MORNING.filter((item, i) => (log.adhkarMorning[i] || 0) >= item.count).length;
       const eDone = ADHKAR_EVENING.filter((item, i) => (log.adhkarEvening[i] || 0) >= item.count).length;
       document.getElementById('dhikr-morning-count').textContent = `${mDone} من ${ADHKAR_MORNING.length}`;
@@ -1612,7 +1646,6 @@
       document.getElementById('dhikr-morning-ring').innerHTML = progressRingSVG(mDone / ADHKAR_MORNING.length);
       document.getElementById('dhikr-evening-ring').innerHTML = progressRingSVG(eDone / ADHKAR_EVENING.length);
 
-      // Top 3 Tasks
       const placeholders = ['شو أهم شي اليوم؟', 'وبعدها؟', 'وإذا بقي وقت؟'];
       document.getElementById('top3-list').innerHTML = log.tasks.map((t, idx) => `
         <div class="task-row">
@@ -1620,7 +1653,6 @@
           <input class="task-input ${t.done ? 'done' : ''}" value="${escapeAttr(t.text)}" placeholder="${placeholders[idx]}" oninput="updateTopTask(${idx}, this.value)" />
         </div>`).join('');
 
-      // Stats & Next Step
       const total = state.habits.length || 1;
       const doneCount = state.habits.filter(h => log.habits[h.id]).length;
       document.getElementById('today-pct').textContent = Math.round((doneCount / total) * 100) + '%';
@@ -1639,7 +1671,6 @@
         stepEl.innerHTML = `<span style="font-size:13px;color:var(--muted);">أضف أول هدف لـ 2027 من تبويب الأهداف.</span>`;
       }
 
-      // Mood & Gratitude
       document.getElementById('mood-row').innerHTML = MOODS.map(m => `
         <button class="mood-btn ${log.mood === m.id ? 'active' : ''}" onclick="setMood(${m.id})">
           <span class="mood-face" style="background:${m.bg};">${m.face}</span>
@@ -1648,7 +1679,6 @@
       const gInp = document.getElementById('gratitude-input');
       if (gInp.value !== (log.gratitude || '')) gInp.value = log.gratitude || '';
 
-      // Events
       const evEl = document.getElementById('events-list');
       if (!state.events.length) {
         evEl.innerHTML = `<p class="card-sub" style="margin:6px 0 0;">ما في مواعيد. أضف أول موعد مهم.</p>`;
@@ -1773,7 +1803,7 @@
       renderTodayTab();
     }
 
-    // ===== Habit Modal (Add / Edit) =====
+    // ===== Habit Modal =====
     function openHabitModal(habitId) {
       editingHabitId = habitId;
       const existing = habitId ? state.habits.find(h => h.id === habitId) : null;
@@ -1959,7 +1989,6 @@
         cells.push(`<div class="year-cell ${cls}" title="${ds}: ${done}/${state.habits.length}"></div>`);
       }
 
-      // Include current year logs in stats if not yet 2027
       Object.entries(state.logs).forEach(([ds, log]) => {
         if (!ds.startsWith('2027-')) {
           const done = state.habits.filter(h => log.habits?.[h.id]).length;
@@ -2041,35 +2070,67 @@
       return escapeHtml(str);
     }
 
-    // ===== Bootstrap =====
+    // ===== Bootstrap & Auto-Login =====
     document.getElementById('splash-logo').innerHTML = renderBrandLogoSVG(46);
     document.getElementById('auth-logo').innerHTML = renderBrandLogoSVG(46);
 
-    function handleSession(session) {
-      if (session && session.user) {
-        currentUser = session.user;
-        clearPendingEmail();
-        loadUserState(currentUser);
+    function enterApp(user) {
+      const alreadyActive = currentUser && currentUser.id === user.id &&
+        document.getElementById('view-app').classList.contains('active');
+      currentUser = user;
+      saveRememberedUser(user);
+      clearPendingEmail();
+      if (!alreadyActive) {
+        loadUserState(user);
         renderApp();
         showView('view-app');
-      } else {
-        currentUser = null;
-        const pending = loadPendingEmail();
-        if (pending) {
-          pendingEmail = pending;
-          document.getElementById('auth-email-badge').textContent = pending;
-          showAuthStep('otp');
-        } else {
-          showAuthStep('email');
-        }
-        showView('view-auth');
       }
     }
 
-    sb.auth.onAuthStateChange((_event, session) => handleSession(session));
-    setTimeout(() => {
-      sb.auth.getSession().then(({ data: { session } }) => handleSession(session));
-    }, 650);
+    function showLoginScreen() {
+      currentUser = null;
+      const pending = loadPendingEmail();
+      if (pending) {
+        pendingEmail = pending;
+        document.getElementById('auth-email-badge').textContent = pending;
+        showAuthStep('otp');
+      } else {
+        showAuthStep('email');
+      }
+      showView('view-auth');
+    }
+
+    sb.auth.onAuthStateChange((event, session) => {
+      if (session && session.user) {
+        enterApp(session.user);
+      } else if (event === 'SIGNED_OUT' && isLoggingOut) {
+        isLoggingOut = false;
+        showLoginScreen();
+      }
+    });
+
+    async function initAuth() {
+      let session = null;
+      try {
+        const { data } = await sb.auth.getSession();
+        session = data?.session || null;
+      } catch {}
+
+      if (session && session.user) {
+        enterApp(session.user);
+        return;
+      }
+
+      const remembered = getRememberedUser();
+      if (remembered && remembered.id) {
+        enterApp(remembered);
+        return;
+      }
+
+      showLoginScreen();
+    }
+
+    setTimeout(initAuth, 500);
   </script>
 </body>
 </html>
