@@ -5495,5 +5495,729 @@
   setupHamburgerButtons();
 })();
 </script>
+  <!-- ==================== تغيير لغة التطبيق بالكامل (العربية / English) من داخل الإعدادات ==================== -->
+<script>
+(function initFullLanguageSwitcher() {
+  const LANG_STORAGE_KEY = 'jnineh2027_lang';
+  const origTextMap = new WeakMap();
+  const origAttrMap = new WeakMap();
+  let isTranslating = false;
+  let currentAppLang = 'ar';
+
+  // 1. تنسيقات مساعدة للوضع الإنجليزي (LTR) وزر اللغة داخل الإعدادات
+  const css = `
+    html[dir="ltr"] .hero-top,
+    html[dir="ltr"] .compact-topbar {
+      flex-direction: row-reverse;
+    }
+    html[dir="ltr"] .tx-amt,
+    html[dir="ltr"] .cat-bar-amt,
+    html[dir="ltr"] .fin-io-val {
+      text-align: end;
+    }
+    .settings-lang-wrap {
+      margin: 4px 0 14px;
+    }
+    .settings-lang-wrap .seg-toggle {
+      background: var(--card-inner);
+      padding: 4px;
+    }
+  `;
+  const stEl = document.createElement('style');
+  stEl.textContent = css;
+  document.head.appendChild(stEl);
+
+  // 2. قاموس الترجمة الشامل (عربي -> إنكليزي)
+  const EXACT_DICT = {
+    // شاشة التحميل والدخول
+    'عم نجهّز جنينة 2027...': 'Preparing Jnineh 2027...',
+    'جنينة 2027': 'Jnineh 2027',
+    'أدخل البريد الإلكتروني': 'Enter your email',
+    'إرسال رمز التحقق': 'Send verification code',
+    'جاري الإرسال...': 'Sending...',
+    'تأكيد الرمز': 'Verify Code',
+    'أدخل رمز التحقق المرسل إلى:': 'Enter the verification code sent to:',
+    'أدخل رمز التحقق': 'Enter verification code',
+    'تأكيد الرمز والدخول': 'Verify & Sign In',
+    'جاري التحقق...': 'Verifying...',
+    'إعادة إرسال الرمز': 'Resend code',
+    'جاري إعادة الإرسال...': 'Resending...',
+    'تغيير البريد الإلكتروني': 'Change email',
+    'الرجاء إدخال البريد الإلكتروني.': 'Please enter your email.',
+    'أدخل الرمز المرسل لبريدك.': 'Enter the code sent to your email.',
+    'تم إرسال رمز التحقق إلى بريدك الإلكتروني.': 'Verification code sent to your email.',
+    'تم إرسال رمز جديد إلى بريدك الإلكتروني.': 'A new code was sent to your email.',
+    'الرمز غير صحيح أو منتهي الصلاحية.': 'Invalid or expired code.',
+    'تم تسجيل الخروج.': 'Signed out.',
+    'أنت غير متصل بالإنترنت حالياً.': 'You are currently offline.',
+
+    // التهيئة الأولى
+    'خلنا نزرع جنينتك': "Let's Plant Your Garden",
+    'كل عادة تصير وردة، وكل يوم تنجزه يبين بحديقة السنة.': 'Every habit becomes a flower, and every active day blooms in your year garden.',
+    'شو اسمك؟': "What's your name?",
+    'اكتب اسمك هون...': 'Write your name here...',
+    'شو أهدافك لـ 2027؟': 'What are your goals for 2027?',
+    'اكتب هدفك الخاص، أو اختر من الجاهز.': 'Write your own goal, or pick from presets.',
+    'هدف من عندك': 'Custom goal',
+    'أضف': 'Add',
+    'شو عاداتك اليومية؟': 'What are your daily habits?',
+    'لحد 12 عادة، وبعدين بتقدر تغيّر وردتها ولونها بأي وقت.': 'Up to 12 habits; you can customize their flower and color anytime.',
+    'عادة من عندك': 'Custom habit',
+    'ازرع الجنينة': 'Plant Garden',
+    'شوف مثال جاهز': 'Try Demo',
+    'بياناتك محفوظة بحسابك ومتزامنة تلقائياً على جميع أجهزتك.': 'Your data is saved to your account and synced across all devices.',
+    'مبروك! انزرعت جنينتك 🌱': 'Congrats! Your garden is planted 🌱',
+    'اختر عادة واحدة على الأقل': 'Pick at least one habit',
+    'الحد الأقصى 12 عادة يومية': 'Maximum 12 daily habits',
+    'الحد الأقصى 12 عادة': 'Maximum 12 habits',
+
+    // القائمة الجانبية والتنقل
+    'الأقسام': 'Sections',
+    'التطبيق': 'App',
+    'اليوم': 'Today',
+    'الصلوات': 'Prayers',
+    'المصاريف': 'Expenses',
+    'الأهداف': 'Goals',
+    'السجل': 'History',
+    'إعدادات التطبيق': 'App Settings',
+    'قفل التطبيق (PIN)': 'App Lock (PIN)',
+    'مزامنة البيانات الآن': 'Sync Data Now',
+    'أهلاً بك': 'Welcome',
+    'القائمة': 'Menu',
+    'فتح القائمة': 'Open Menu',
+    'إغلاق': 'Close',
+    'العادات': 'Habits',
+    'المي': 'Water',
+    'الأذكار': 'Adhkar',
+    'المهام': 'Tasks',
+    'المزاج': 'Mood',
+    'رجوع لليوم': 'Back to Today',
+    'رجعت لليوم': 'Back to Today',
+    'اليوم السابق': 'Previous Day',
+    'اليوم التالي': 'Next Day',
+    'الشهر السابق': 'Previous Month',
+    'الشهر التالي': 'Next Month',
+    'مفتّحة': 'bloomed',
+    'باقي يوم على 2027': '1 day left to 2027',
+
+    // صفحة اليوم
+    '🕌 الصلوات': '🕌 Prayers',
+    'فتح ←': 'Open →',
+    'عادات اليوم': "Today's Habits",
+    'تفتّحت ✨': 'Bloomed ✨',
+    'اضغط تفتّح': 'Tap to bloom',
+    'عادة جديدة': 'New Habit',
+    'تعديل العادة': 'Edit Habit',
+    'اسم العادة (مثلاً: قراءة 10 صفحات)': 'Habit name (e.g., Read 10 pages)',
+    'شكل الوردة': 'Flower Shape',
+    'لون الوردة': 'Flower Color',
+    'أقحوان': 'Daisy',
+    'وردة': 'Rose',
+    'دوار شمس': 'Sunflower',
+    'توليب': 'Tulip',
+    'حفظ العادة': 'Save Habit',
+    'حذف العادة': 'Delete Habit',
+    'اكتب اسم العادة': 'Enter habit name',
+    'اشرب كوب': 'Drink Cup',
+    'أحسنت! أتممت 8 أكواب ماء 💧': 'Great job! 8 cups completed 💧',
+    'أذكار الصباح': 'Morning Adhkar',
+    'أذكار المساء': 'Evening Adhkar',
+    'اضغط على الذكر للعدّ حتى يكتمل.': 'Tap each dhikr to count until complete.',
+    'تصفير عدّاد اليوم': "Reset Today's Counter",
+    'تم بحمد الله ✓': 'Completed ✓',
+    'اضغط للعدّ': 'Tap to count',
+    'أهم 3 اليوم': 'Top 3 Today',
+    'شو أهم شي اليوم؟': 'Most important task today?',
+    'وبعدها؟': "What's next?",
+    'وإذا بقي وقت؟': 'If time permits?',
+    'متابعتك': 'Your Progress',
+    'من عاداتك اليوم': "of today's habits",
+    'حدّد خطوتك من تبويب الأهداف': 'Set your next step in Goals',
+    'أضف أول هدف لـ 2027 من تبويب الأهداف.': 'Add your first 2027 goal in Goals.',
+    'شلونك اليوم؟': 'How are you today?',
+    'تعبان': 'Tired',
+    'مو زين': 'Low',
+    'عادي': 'Okay',
+    'زين': 'Good',
+    'ممتاز': 'Great',
+    'اكتب شي تحمد الله عليه اليوم': "Write something you're grateful for today",
+    'مواعيدك الجاية': 'Upcoming Events',
+    'ما في مواعيد. أضف أول موعد مهم.': 'No events yet. Add your first important date.',
+    'موعد جديد': 'New Event',
+    'اسم الموعد (مثلاً: امتحان / سفر)': 'Event title (e.g., Exam / Trip)',
+    'حفظ الموعد': 'Save Event',
+    'أدخل اسم وتاريخ الموعد': 'Enter event title and date',
+    'اليوم!': 'Today!',
+    'مضى': 'Passed',
+
+    // صفحة الصلوات والمواقيت
+    'الصلوات الخمس': 'Five Daily Prayers',
+    'الفجر': 'Fajr',
+    'الظهر': 'Dhuhr',
+    'العصر': 'Asr',
+    'المغرب': 'Maghrib',
+    'العشاء': 'Isha',
+    'في وقتها': 'On Time',
+    'جماعة': 'Congregation',
+    'قضاء': 'Qada',
+    'لم تُسجّل بعد': 'Not logged yet',
+    'اضغط على الصلاة لتسجيلها، واضغط على الشارة للتبديل بين «في وقتها» و«جماعة» و«قضاء».': 'Tap a prayer to log it, and tap the badge to toggle On Time, Congregation, or Qada.',
+    'التزام الأسبوع': 'Weekly Streak',
+    'سنن ونوافل اليوم': 'Daily Sunnah & Nawafil',
+    'مع الوتر ✨': 'With Witr ✨',
+    'صلاة الضحى': 'Duha Prayer',
+    'السنن الرواتب': 'Sunnah Rawatib',
+    'الأذكار بعد الصلاة': 'Post-Prayer Adhkar',
+    'إحصائيات صلاتك': 'Your Prayer Stats',
+    'إجمالي الصلوات': 'Total Prayers',
+    'أيام كاملة 5/5': 'Full 5/5 Days',
+    'صلاة جماعة': 'Congregation',
+    'ما شاء الله! أتممت الصلوات الخمس اليوم 🕌': 'MashaAllah! All 5 prayers completed today 🕌',
+    'أتممت الـ 12 ركعة من السنن الرواتب ✨': 'Completed all 12 Sunnah Rawatib rakahs ✨',
+    'السنن الرواتب والوتر': 'Sunnah Rawatib & Witr',
+    '«من صلّى اثنتي عشرة ركعة في يوم وليلة بُني له بهنّ بيت في الجنة»': 'Whoever prays 12 Sunnah rakahs in a day and night, a house in Paradise is built for them.',
+    'سنة الفجر القبلية': 'Fajr Sunnah (Before)',
+    'سنة الظهر القبلية': 'Dhuhr Sunnah (Before)',
+    'سنة الظهر البعدية': 'Dhuhr Sunnah (After)',
+    'سنة المغرب البعدية': 'Maghrib Sunnah (After)',
+    'سنة العشاء البعدية': 'Isha Sunnah (After)',
+    'صلاة الوتر (نافلة)': 'Witr Prayer',
+    'ختام صلاة الليل': 'End of Night Prayer',
+    '2 ركعات': '2 Rakahs',
+    '4 ركعات': '4 Rakahs',
+    'مدينة مواقيت الصلاة': 'Prayer Times City',
+    'أو أدخل أي مدينة ودولة بالإنجليزية': 'Or enter any city and country',
+    'حفظ وتحديث المواقيت': 'Save & Update Times',
+    'جاري تحديث المواقيت...': 'Updating prayer times...',
+    'أدخل اسم المدينة والدولة': 'Enter city and country',
+    'ستُحفظ مواقيت الشهر كامل تلقائياً عند توفر الإنترنت': 'Full month prayer times will save automatically when online',
+    'تعذّر جلب المواقيت الآن — تأكد من اتصال الإنترنت': 'Could not fetch prayer times — check your internet',
+
+    // صفحة المصاريف والمحافظ
+    '+ محفظة': '+ Wallet',
+    '✎ تعديل المحفظة': '✎ Edit Wallet',
+    '📊 تصدير Excel': '📊 Export Excel',
+    '🗑 حذف': '🗑 Delete',
+    '✎ تعديل الرصيد': '✎ Edit Balance',
+    'الميزانية الشهرية (اضغط للتحديد)': 'Monthly Budget (tap to set)',
+    'المصروف من دخل الشهر (اضغط لتحديد ميزانية)': 'Spent of monthly income (tap to set budget)',
+    '↗ دخل الشهر': '↗ Monthly Income',
+    '↘ مصاريف الشهر': '↘ Monthly Expenses',
+    '+ إضافة مصروف': '+ Add Expense',
+    '+ إضافة دخل': '+ Add Income',
+    '⇄ تحويل': '⇄ Transfer',
+    '🤝 + دين': '🤝 + Debt',
+    '🔁 + اشتراك': '🔁 + Recurring',
+    'توزيع المصاريف': 'Expense Breakdown',
+    'آخر العمليات': 'Recent Transactions',
+    'الكل': 'All',
+    'مصاريف': 'Expenses',
+    'دخل': 'Income',
+    'مصروف': 'Expense',
+    'ما في عمليات بهذا الشهر. اضغط «+ إضافة مصروف» أو «+ إضافة دخل».': 'No transactions this month. Tap "+ Add Expense" or "+ Add Income".',
+    'الأرصدة مخفية': 'Balances hidden',
+    'تم إخفاء الأرصدة 🙈': 'Balances hidden 🙈',
+    'تم إظهار الأرصدة 👁️': 'Balances visible 👁️',
+    'إخفاء أو إظهار الأرصدة': 'Hide or show balances',
+
+    // التصنيفات المالية
+    'طعام ومقاهي': 'Food & Cafes',
+    'مواصلات': 'Transport',
+    'فواتير ونت': 'Bills & Internet',
+    'تسوّق': 'Shopping',
+    'رياضة وصحة': 'Sports & Health',
+    'دراسة وتطوير': 'Study & Growth',
+    'عائلة وبيت': 'Family & Home',
+    'ترفيه': 'Entertainment',
+    'أخرى': 'Other',
+    'راتب': 'Salary',
+    'عمل حر': 'Freelance',
+    'مشروع ومبيعات': 'Business & Sales',
+    'مكافأة / هدية': 'Bonus / Gift',
+    'دخل آخر': 'Other Income',
+
+    // نوافذ المحافظ والعمليات والعملات
+    'إعدادات المحفظة': 'Wallet Settings',
+    'إضافة محفظة جديدة': 'Add New Wallet',
+    'تعديل المحفظة': 'Edit Wallet',
+    'اسم المحفظة': 'Wallet Name',
+    'مثال: المحفظة الأساسية، دولار، ادخار، بنك...': 'e.g., Main Wallet, USD, Savings, Bank...',
+    'الرصيد الحالي في المحفظة (اختياري)': 'Current Wallet Balance (Optional)',
+    'الميزانية الشهرية لهذه المحفظة (اختياري)': 'Monthly Budget for This Wallet (Optional)',
+    'مثال: 2000000 (اتركه 0 بدون حد)': 'e.g., 2000000 (leave 0 for no limit)',
+    'عملة المحفظة (ابحث من أي عملة بالعالم)': 'Wallet Currency (search any world currency)',
+    'ابحث باسم العملة أو رمزها (سوري، دولار، يورو، SAR...)': 'Search by currency name or code (SYP, USD, EUR...)',
+    'أو اكتب رمز أي عملة مخصصة': 'Or enter any custom currency symbol',
+    'مثال: ل.س أو USD أو CHF': 'e.g., SYP, USD, or CHF',
+    'اعتماد': 'Apply',
+    'حفظ المحفظة': 'Save Wallet',
+    'إلغاء': 'Cancel',
+    'اكتب اسم المحفظة': 'Enter wallet name',
+    'اكتب رمز العملة أولاً': 'Enter currency symbol first',
+    'استخدم خانة «عملة مخصصة» بالأسفل لكتابة أي رمز تريده.': 'Use the custom currency box below to enter any symbol.',
+    'حذف المحفظة': 'Delete Wallet',
+    'نعم، حذف المحفظة': 'Yes, Delete Wallet',
+    'لا يمكن حذف المحفظة الوحيدة': 'Cannot delete the only wallet',
+    'تم حذف المحفظة': 'Wallet deleted',
+    'تعديل رصيد المحفظة': 'Edit Wallet Balance',
+    'أدخل المبلغ الفعلي الموجود في هذه المحفظة الآن؛ سيُضبط الرصيد التراكمي فوراً دون التأثير على إحصائيات مصاريف أو دخل الشهر.': 'Enter the actual amount in this wallet now; cumulative balance updates immediately without affecting monthly stats.',
+    'مثال: 1500000': 'e.g., 1500000',
+    'حفظ الرصيد الجديد': 'Save New Balance',
+    'تصفير رصيد المحفظة (0)': 'Reset Wallet Balance to 0',
+    'تم تحديث رصيد المحفظة ✓': 'Wallet balance updated ✓',
+    'تم تصفير رصيد المحفظة': 'Wallet balance reset to 0',
+    'أدخل رقماً صحيحاً لرصيد المحفظة': 'Enter a valid balance number',
+    'إضافة مصروف': 'Add Expense',
+    'إضافة مصروف جديد': 'Add New Expense',
+    'إضافة دخل جديد': 'Add New Income',
+    'تعديل العملية': 'Edit Transaction',
+    'المحفظة': 'Wallet',
+    'التصنيف': 'Category',
+    'مثال: 25000': 'e.g., 25000',
+    'وصف مختصر (مثال: قهوة الصباح، مواصلات...)': 'Short note (e.g., Morning coffee, bus...)',
+    'التاريخ (يمكنك اختيار أي يوم سابق)': 'Date (you can pick any past date)',
+    'حفظ العملية': 'Save Transaction',
+    'حذف العملية': 'Delete Transaction',
+    'أدخل مبلغاً صحيحاً أكبر من صفر': 'Enter a valid amount greater than 0',
+    'تم تعديل العملية ✓': 'Transaction updated ✓',
+    'تم تسجيل الدخل 💵': 'Income recorded 💵',
+    'تم تسجيل المصروف ✓': 'Expense recorded ✓',
+    'تم حذف العملية': 'Transaction deleted',
+
+    // التحويلات، الديون، السداد الجزئي، المتكررة، Excel
+    'تحويل بين المحافظ': 'Transfer Between Wallets',
+    'ينقل المبلغ بين محفظتين دون احتسابه كمصروف أو دخل في إحصائيات الشهر.': 'Moves money between two wallets without counting as monthly income or expense.',
+    'من محفظة': 'From Wallet',
+    'إلى محفظة': 'To Wallet',
+    'سعر الصرف': 'Exchange Rate',
+    'مثال: 100': 'e.g., 100',
+    'مثال: 11500': 'e.g., 11500',
+    'ملاحظة اختيارية (مثال: تصريف دولار)': 'Optional note (e.g., USD exchange)',
+    'تنفيذ التحويل ⇄': 'Complete Transfer ⇄',
+    'أضف محفظة ثانية أولاً لتتمكن من التحويل بينهما': 'Add a second wallet first to transfer between wallets',
+    'اختر محفظتين مختلفتين': 'Select two different wallets',
+    'أدخل مبالغ صحيحة': 'Enter valid amounts',
+    'تم التحويل بين المحفظتين بنجاح ⇄': 'Transfer completed successfully ⇄',
+    'تم إلغاء التحويل': 'Transfer removed',
+    '⇄ التحويلات بين المحافظ': '⇄ Wallet Transfers',
+    'تحويل جديد': 'New Transfer',
+
+    '🤝 الديون والمستحقات': '🤝 Debts & IOUs',
+    'المسدّدة': 'Settled',
+    'إخفاء المسدّدة': 'Hide Settled',
+    '+ إضافة': '+ Add',
+    'لا توجد ديون مسجّلة حالياً.': 'No debts recorded yet.',
+    'إضافة دين / مستحق': 'Add Debt / IOU',
+    'تعديل الدين': 'Edit Debt',
+    'لك عند شخص': 'Owed to Me',
+    'عليك لشخص': 'I Owe',
+    'اسم الشخص': 'Person Name',
+    'المحفظة المرتبطة (تحدّد العملة)': 'Linked Wallet (sets currency)',
+    'ملاحظة أو سبب الدين (اختياري)': 'Note or reason (optional)',
+    'حفظ': 'Save',
+    'حذف الدين': 'Delete Debt',
+    'اكتب اسم الشخص': 'Enter person name',
+    'أدخل مبلغاً صحيحاً': 'Enter a valid amount',
+    'تم حفظ الدين ✓': 'Debt saved ✓',
+    'تم حذف الدين': 'Debt deleted',
+    'لك': 'Owed to you',
+    'عليك': 'You owe',
+    'مسدّد ✓': 'Settled ✓',
+    'سداد ✓': 'Settle ✓',
+    'دفعة / سداد': 'Pay / Settle',
+    'سداد / دفعة دين': 'Debt Payment / Settle',
+    'تأكيد سداد الدين': 'Confirm Debt Settlement',
+    'أدخل مبلغ الدفعة': 'Enter payment amount',
+    'ربع المتبقي': '25% Remaining',
+    'نصف المتبقي': '50% Remaining',
+    'كامل المتبقي': 'Full Remaining',
+    'المتبقي بعد هذه الدفعة:': 'Remaining after payment:',
+    'المحفظة التي سيتم تحديث رصيدها': 'Wallet to update balance',
+    'ملاحظة للدفعة (اختياري، مثال: دفعة أولى)': 'Payment note (optional, e.g., 1st installment)',
+    'تاريخ الدفعة': 'Payment Date',
+    'تسجيل الدفعة وتحديث المحفظة ✓': 'Record Payment & Update Wallet ✓',
+    'تسجيل الدفعة الجزئية وتحديث المحفظة ✓': 'Record Partial Payment & Update Wallet ✓',
+    'سداد كامل المتبقي وتحديث المحفظة ✓': 'Settle Full Remaining & Update Wallet ✓',
+    'تسجيل الدفعة بدون تعديل المحفظة': 'Record Payment Without Updating Wallet',
+    'سداد وتحديث رصيد المحفظة ✓': 'Settle & Update Wallet ✓',
+    'إغلاق الدين بدون تعديل المحفظة': 'Close Debt Without Updating Wallet',
+    'المبلغ أكبر من المتبقي!': 'Exceeds remaining balance!',
+    'تحقق من المبلغ': 'Check amount',
+    '0 (سداد كامل ✓)': '0 (Full Settlement ✓)',
+    'أدخل مبلغ دفعة أكبر من صفر': 'Enter a payment greater than 0',
+    'المبلغ المدخل أكبر من المتبقي على الدين': 'Amount exceeds remaining debt',
+    'تم سداد الدين بالكامل وإغلاقه ✓': 'Debt fully settled and closed ✓',
+    'تم تسجيل الدفعة الجزئية وتحديث المتبقي ✓': 'Partial payment recorded ✓',
+    'تم التراجع عن الدفعة وتحديث الرصيد ↺': 'Payment undone & balance restored ↺',
+    '▲ إخفاء سجل الدفعات': '▲ Hide Payment History',
+    'تم إغلاق الدين بنجاح ✓': 'Debt settled ✓',
+
+    '🔁 المصاريف المتكررة': '🔁 Recurring Expenses',
+    'أضف فواتيرك واشتراكاتك الثابتة لتأكيدها بضغطة زر كل شهر.': 'Add fixed bills & subscriptions to log them with one tap each month.',
+    'مصروف شهري متكرر': 'Monthly Recurring Expense',
+    'تعديل مصروف متكرر': 'Edit Recurring Expense',
+    'الاسم (مثال: اشتراك النادي، إنترنت، إيجار)': 'Title (e.g., Gym, Internet, Rent)',
+    'يوم الاستحقاق بالشهر (1 إلى 31)': 'Due day of month (1 to 31)',
+    'حفظ الاشتراك': 'Save Recurring Expense',
+    'حذف': 'Delete',
+    'مدفوع ✓': 'Paid ✓',
+    'تسجيل الآن': 'Log Now',
+    'اكتب اسم المصروف المتكرر': 'Enter recurring expense title',
+    'تم حفظ المصروف المتكرر ✓': 'Recurring expense saved ✓',
+    'تم حذف الاشتراك': 'Recurring expense deleted',
+    'مسجّل مسبقاً لهذا الشهر': 'Already logged for this month',
+
+    'تصدير المصاريف إلى Excel': 'Export Expenses to Excel',
+    'اختر نطاق البيانات التي تريد تصديرها كجدول مرتّب يدعم العربية بالكامل:': 'Choose the data scope to export as a clean spreadsheet:',
+    '📊 تحميل ملف Excel (.xlsx)': '📊 Download Excel (.xlsx)',
+    '📄 تحميل ملف CSV (يعمل بدون إنترنت)': '📄 Download CSV (Works Offline)',
+    '📤 مشاركة الملف مباشرة (للـ APK / واتساب / Drive)': '📤 Share File Directly (APK / WhatsApp / Drive)',
+    'تم تصدير ملف Excel بنجاح 📊': 'Excel file exported successfully 📊',
+    'تم تصدير ملف الجدول (CSV) بنجاح 📄': 'CSV file exported successfully 📄',
+    'تمت مشاركة الملف بنجاح 📤': 'File shared successfully 📤',
+    'تم بدء تحميل الملف 📄': 'File download started 📄',
+
+    // الأهداف والسجل
+    'أهداف 2027': '2027 Goals',
+    '+ هدف': '+ Goal',
+    'حرّك الشريط لتحديث تقدّمك بكل هدف وحدّد خطوتك الجاية.': 'Slide to update progress on each goal and set your next step.',
+    'ما في أهداف بعد. اضغط «+ هدف» لإضافة هدفك الأول.': 'No goals yet. Tap "+ Goal" to add your first one.',
+    'الخطوة العملية الجاية...': 'Next actionable step...',
+    'هدف جديد لـ 2027': 'New 2027 Goal',
+    'عنوان الهدف': 'Goal title',
+    'أول خطوة عملية (اختياري)': 'First actionable step (optional)',
+    'إضافة الهدف': 'Add Goal',
+    'اكتب عنوان الهدف': 'Enter goal title',
+    '📅 الرزنامة': '📅 Calendar',
+    '🌷 حديقة السنة': '🌷 Year Garden',
+    'اضغط على أي يوم لتشوف أو تعدّل إنجازك وصلواتك فيه.': 'Tap any day to view or edit your habits & prayers.',
+    'حديقة سنة 2027': '2027 Year Garden',
+    'كل مربع بمثّل يوم بالسنة — كل ما فتّحت ورود أو أتممت صلواتك بصير لونه أزهى.': 'Each square represents a day — the more habits & prayers completed, the brighter it blooms.',
+    'صلاة مسجّلة': 'Prayers Logged',
+    'وردة مفتّحة': 'Flowers Bloomed',
+    'أيام نشطة': 'Active Days',
+
+    // الإعدادات، القفل، الأوفلاين
+    'الإعدادات والحساب': 'Settings & Account',
+    'الإعدادات': 'Settings',
+    'اسمك في الجنينة': 'Your Name in Jnineh',
+    'اسمك': 'Your name',
+    'تم حفظ الاسم': 'Name saved',
+    'لغة التطبيق': 'App Language',
+    'مزامنة البيانات الآن ☁️': 'Sync Data Now ☁️',
+    'جاري المزامنة...': 'Syncing...',
+    'تمت المزامنة مع السحابة بنجاح ☁️': 'Synced with cloud successfully ☁️',
+    'تأكد من اتصال الإنترنت وجرّب مجدداً': 'Check your internet connection and try again',
+    'تصدير نسخة احتياطية (JSON)': 'Export Backup (JSON)',
+    'تم تحميل النسخة الاحتياطية': 'Backup downloaded',
+    'استيراد نسخة احتياطية': 'Import Backup',
+    'تم استيراد النسخة الاحتياطية بنجاح': 'Backup imported successfully',
+    'ملف غير صالح': 'Invalid file',
+    'إعادة إعداد الجنينة': 'Reset Garden Setup',
+    'تسجيل الخروج': 'Sign Out',
+    '🔒 قفل التطبيق برمز PIN': '🔒 App PIN Lock',
+    '🔒 قفل التطبيق برمز PIN (مفعّل ✓)': '🔒 App PIN Lock (Enabled ✓)',
+    '🔓 قفل التطبيق برمز PIN (غير مفعّل)': '🔓 App PIN Lock (Disabled)',
+    'قفل التطبيق برمز PIN': 'App PIN Lock',
+    'احمِ مصاريفك ويومياتك برمز سري من 4 أرقام عند فتح التطبيق.': 'Protect your expenses & journal with a 4-digit PIN on startup.',
+    'القفل مفعّل حالياً. يمكنك إدخال رمز جديد لتغييره أو الضغط على إلغاء القفل.': 'PIN lock is enabled. Enter a new PIN to change it or tap Disable Lock.',
+    'أدخل رمزاً من 4 أرقام لقفل التطبيق عند فتحه.': 'Enter a 4-digit PIN to lock the app on launch.',
+    'أدخل 4 أرقام جديدة (مثال: 1234)': 'Enter 4 digits (e.g., 1234)',
+    'أعد إدخال الرمز للتأكيد': 'Re-enter PIN to confirm',
+    'حفظ وتفعيل القفل': 'Save & Enable Lock',
+    'إلغاء القفل': 'Disable Lock',
+    'أدخل 4 أرقام بالضبط': 'Enter exactly 4 digits',
+    'الرمزان غير متطابقين': 'PINs do not match',
+    'تم تفعيل قفل التطبيق بنجاح 🔒': 'App PIN lock enabled 🔒',
+    'تم إلغاء قفل التطبيق 🔓': 'App PIN lock disabled 🔓',
+    'أدخل رمز القفل المكوّن من 4 أرقام': 'Enter your 4-digit PIN',
+    'الرمز غير صحيح، حاول مجدداً': 'Incorrect PIN, try again',
+    'مسح': 'Clear',
+    'نسيت الرمز؟ تسجيل الخروج لإلغاء القفل': 'Forgot PIN? Sign out to reset',
+    '📡 وضع بدون إنترنت • التطبيق يعمل محلياً': '📡 Offline Mode • Working locally',
+    '📡 وضع بدون إنترنت • تعديلاتك محفوظة محلياً وستتزامن تلقائياً عند الاتصال': '📡 Offline Mode • Changes saved locally & will sync online',
+    '☁️ جاري مزامنة التعديلات مع حسابك...': '☁️ Syncing changes to your account...',
+    'انقطع الاتصال — يمكنك المتابعة بدون إنترنت 📡': 'Connection lost — continuing offline 📡',
+    'عادت الشبكة — تمت مزامنة تعديلاتك تلقائياً ☁️': 'Back online — changes synced automatically ☁️'
+  };
+
+  const MONTH_MAP = {
+    'يناير': 'January', 'فبراير': 'February', 'مارس': 'March', 'أبريل': 'April',
+    'مايو': 'May', 'يونيو': 'June', 'يوليو': 'July', 'أغسطس': 'August',
+    'سبتمبر': 'September', 'أكتوبر': 'October', 'نوفمبر': 'November', 'ديسمبر': 'December'
+  };
+  const WEEK_LETTER_MAP = { 'س': 'Sa', 'ح': 'Su', 'ن': 'Mo', 'ث': 'Tu', 'ر': 'We', 'خ': 'Th', 'ج': 'Fr' };
+
+  function translateMonthsInText(str) {
+    let out = str;
+    for (const [ar, en] of Object.entries(MONTH_MAP)) {
+      if (out.includes(ar)) out = out.split(ar).join(en);
+    }
+    return out;
+  }
+
+  function translateStringToEn(raw, parentEl) {
+    if (!raw || typeof raw !== 'string') return raw;
+    const trimmed = raw.trim();
+    if (!trimmed) return raw;
+
+    // الحفاظ على المسافات المحيطة
+    const lead = raw.match(/^\s*/)[0];
+    const trail = raw.match(/\s*$/)[0];
+    const wrap = (res) => lead + res + trail;
+
+    // 1. مطابقة أحرف أيام الأسبوع في شريط الالتزام والرزنامة فقط
+    if (parentEl && (parentEl.classList.contains('week-day-letter') || parentEl.classList.contains('cal-dow'))) {
+      if (WEEK_LETTER_MAP[trimmed]) return wrap(WEEK_LETTER_MAP[trimmed]);
+    }
+
+    // 2. مطابقة مباشرة من القاموس
+    if (EXACT_DICT[trimmed]) return wrap(EXACT_DICT[trimmed]);
+
+    // 3. مطابقة القوالب الديناميكية بالأرقام والمتغيرات
+    let m;
+
+    if ((m = trimmed.match(/^(\d+)\s+من\s+(\d+)\s+أكواب$/))) return wrap(`${m[1]} of ${m[2]} cups`);
+    if ((m = trimmed.match(/^(\d+)\s+من\s+(\d+)$/))) return wrap(`${m[1]} of ${m[2]}`);
+    if ((m = trimmed.match(/^🕌\s*(\d+)\s+من\s+5\s+صلوات$/))) return wrap(`🕌 ${m[1]} of 5 prayers`);
+    if ((m = trimmed.match(/^باقي\s+(\d+)\s+يوم\s+على\s+2027$/))) return wrap(`${m[1]} days left to 2027`);
+    if ((m = trimmed.match(/^اليوم\s+(\d+)\s+من\s+2027$/))) return wrap(`Day ${m[1]} of 2027`);
+    if ((m = trimmed.match(/^بعد\s+(\d+)\s+يوم$/))) return wrap(`In ${m[1]} days`);
+    if ((m = trimmed.match(/^أمس\s*\(([^)]+)\)$/))) return wrap(`Yesterday (${m[1]})`);
+    if ((m = trimmed.match(/^عرض يوم\s+(.+)$/))) return wrap(`Viewing ${m[1]}`);
+    if ((m = trimmed.match(/^(\d+)\s+عملية$/))) return wrap(`${m[1]} txns`);
+    if ((m = trimmed.match(/^(\d+)\s+تصنيفات$/))) return wrap(`${m[1]} categories`);
+    if ((m = trimmed.match(/^(\d{1,2}:\d{2})\s*ص$/))) return wrap(`${m[1]} AM`);
+    if ((m = trimmed.match(/^(\d{1,2}:\d{2})\s*م$/))) return wrap(`${m[1]} PM`);
+
+    if ((m = trimmed.match(/^(يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر)\s+(\d{4})$/))) {
+      return wrap(`${MONTH_MAP[m[1]]} ${m[2]}`);
+    }
+    if ((m = trimmed.match(/^صافي\s+(يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر):$/))) {
+      return wrap(`${MONTH_MAP[m[1]]} Net:`);
+    }
+    if ((m = trimmed.match(/^رصيد\s+«(.+)»\s+\(تراكمي\)$/))) return wrap(`"${m[1]}" Balance (Cumulative)`);
+    if ((m = trimmed.match(/^تعديل رصيد\s+«(.+)»$/))) return wrap(`Edit "${m[1]}" Balance`);
+    if ((m = trimmed.match(/^الميزانية:\s*(.+)$/))) return wrap(`Budget: ${m[1]}`);
+    if ((m = trimmed.match(/^المبلغ\s*\((.+)\)$/))) return wrap(`Amount (${m[1]})`);
+    if ((m = trimmed.match(/^المبلغ الشهري\s*\((.+)\)$/))) return wrap(`Monthly Amount (${m[1]})`);
+    if ((m = trimmed.match(/^المبلغ المحوَّل\s*\((.+)\)$/))) return wrap(`Amount Sent (${m[1]})`);
+    if ((m = trimmed.match(/^المبلغ المستلَم\s*\((.+)\)$/))) return wrap(`Amount Received (${m[1]})`);
+    if ((m = trimmed.match(/^الرصيد الفعلي\s*\((.+)\)$/))) return wrap(`Actual Balance (${m[1]})`);
+    if ((m = trimmed.match(/^مبلغ الدفعة\s*\((.+)\)$/))) return wrap(`Payment Amount (${m[1]})`);
+    if ((m = trimmed.match(/^سعر الصرف\s*\(كم\s+(.+?)\s+لكل\s+1\s+(.+?)\)$/))) return wrap(`Exchange Rate (${m[1]} per 1 ${m[2]})`);
+    if ((m = trimmed.match(/^لا توجد مصاريف مسجّلة في هذه المحفظة خلال\s+(.+)\.$/))) return wrap(`No expenses logged in this wallet during ${translateMonthsInText(m[1])}.`);
+    if ((m = trimmed.match(/^الخطوة الجاية في\s+«(.+)»$/))) return wrap(`Next step in "${m[1]}"`);
+    if ((m = trimmed.match(/^الصلاة القادمة:\s*$/))) return wrap('Next Prayer: ');
+    if ((m = trimmed.match(/^حالة الصلاة:\s*(.+)$/))) return wrap(`Prayer status: ${EXACT_DICT[m[1]] || m[1]}`);
+    if ((m = trimmed.match(/^✓\s*مواقيت شهر\s+(.+?)\s+محفوظة على جهازك للعمل بدون إنترنت$/))) {
+      return wrap(`✓ ${translateMonthsInText(m[1])} prayer times saved offline`);
+    }
+    if ((m = trimmed.match(/^تم ضبط المدينة:\s*(.+)$/))) return wrap(`City set: ${m[1]}`);
+    if ((m = trimmed.match(/^كل يوم\s+(\d+)\s*•$/))) return wrap(`Day ${m[1]} monthly •`);
+    if ((m = trimmed.match(/^المتبقي:$/))) return wrap('Remaining:');
+    if ((m = trimmed.match(/^الأصلي:$/))) return wrap('Original:');
+    if ((m = trimmed.match(/^المدفوع:$/))) return wrap('Paid:');
+    if ((m = trimmed.match(/^تم السداد\s*\((.+)\)$/))) return wrap(`Settled (${m[1]})`);
+    if ((m = trimmed.match(/^▼\s*سجل الدفعات\s*\((\d+)\)$/))) return wrap(`▼ Payment History (${m[1]})`);
+    if ((m = trimmed.match(/^استلام دفعة من\s+«(.+)»$/))) return wrap(`Receive payment from "${m[1]}"`);
+    if ((m = trimmed.match(/^دفع دفعة لـ\s+«(.+)»$/))) return wrap(`Pay installment to "${m[1]}"`);
+    if ((m = trimmed.match(/^إجمالي الدين:\s*(.+?)\s*•\s*المتبقي حالياً:\s*(.+)$/))) {
+      return wrap(`Total Debt: ${m[1]} • Remaining: ${m[2]}`);
+    }
+    if ((m = trimmed.match(/^عمليات\s+(.+?)\s+(\d{4})\s*\((.+)\)$/))) {
+      return wrap(`${translateMonthsInText(m[1])} ${m[2]} (${m[3]})`);
+    }
+    if ((m = trimmed.match(/^كل عمليات محفظة\s+«(.+)»$/))) return wrap(`All transactions in "${m[1]}"`);
+    if ((m = trimmed.match(/^جميع المحافظ\s*\((\d+)\s+محافظ\)$/))) return wrap(`All Wallets (${m[1]} wallets)`);
+    if ((m = trimmed.match(/^(\d+)\s+عملية إجمالاً$/))) return wrap(`${m[1]} total txns`);
+    if ((m = trimmed.match(/^تمت إضافة محفظة\s+«(.+)»\s*✓$/))) return wrap(`Wallet "${m[1]}" added ✓`);
+    if ((m = trimmed.match(/^تم تحديث\s+«(.+)»\s*\((.+)\)\s*✓$/))) return wrap(`Updated "${m[1]}" (${m[2]}) ✓`);
+    if ((m = trimmed.match(/^تم اختيار العملة:\s*(.+)$/))) return wrap(`Currency selected: ${m[1]}`);
+    if ((m = trimmed.match(/^تم تسجيل\s+«(.+)»\s+لشهر\s+(.+?)\s*✓$/))) {
+      return wrap(`Logged "${m[1]}" for ${translateMonthsInText(m[2])} ✓`);
+    }
+    if ((m = trimmed.match(/^هل أنت متأكد من حذف محفظة\s+«(.+?)»(?: مع (\d+) عملية مسجّلة داخلها)?؟$/))) {
+      return wrap(`Are you sure you want to delete wallet "${m[1]}"${m[2] ? ` and its ${m[2]} transactions` : ''}?`);
+    }
+
+    // ترجمة تصنيف + تاريخ داخل سطر العملية (مثال: "طعام ومقاهي • اليوم")
+    if ((m = trimmed.match(/^(.+?)\s*•\s*(اليوم|أمس|\d{4}-\d{2}-\d{2})$/))) {
+      const p1 = EXACT_DICT[m[1]] || m[1];
+      const p2 = m[2] === 'اليوم' ? 'Today' : (m[2] === 'أمس' ? 'Yesterday' : m[2]);
+      if (p1 !== m[1] || p2 !== m[2]) return wrap(`${p1} • ${p2}`);
+    }
+
+    // ترجمة خيارات تصنيف المصاريف المتكررة (مثال: "🍔 طعام ومقاهي")
+    if ((m = trimmed.match(/^(\S+)\s+(.+)$/)) && EXACT_DICT[m[2]]) {
+      return wrap(`${m[1]} ${EXACT_DICT[m[2]]}`);
+    }
+
+    return raw;
+  }
+
+  // 3. تطبيق اللغة على جميع عناصر الصفحة (مع حفظ النص العربي الأصلي للاسترجاع التام)
+  function processElementAttrs(el, lang) {
+    if (!el || el.nodeType !== 1) return;
+    const attrs = ['placeholder', 'title', 'aria-label'];
+    let saved = origAttrMap.get(el);
+    if (!saved) {
+      saved = {};
+      attrs.forEach(a => { if (el.hasAttribute(a)) saved[a] = el.getAttribute(a); });
+      origAttrMap.set(el, saved);
+    }
+
+    attrs.forEach(a => {
+      if (!el.hasAttribute(a)) return;
+      if (lang === 'en') {
+        if (saved[a] === undefined) saved[a] = el.getAttribute(a);
+        const tr = translateStringToEn(saved[a], el);
+        if (el.getAttribute(a) !== tr) el.setAttribute(a, tr);
+      } else if (saved[a] !== undefined && el.getAttribute(a) !== saved[a]) {
+        el.setAttribute(a, saved[a]);
+      }
+    });
+  }
+
+  function processTextNode(node, lang) {
+    const parent = node.parentElement;
+    if (!parent) return;
+    const tag = parent.tagName;
+    if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA') return;
+    // تجنب ترجمة البريد الإلكتروني
+    if (parent.id === 'settings-email' || parent.id === 'auth-email-badge') return;
+
+    if (lang === 'en') {
+      const orig = origTextMap.has(node) ? origTextMap.get(node) : node.nodeValue;
+      if (!origTextMap.has(node)) origTextMap.set(node, orig);
+      const tr = translateStringToEn(orig, parent);
+      if (node.nodeValue !== tr) node.nodeValue = tr;
+    } else if (origTextMap.has(node)) {
+      const orig = origTextMap.get(node);
+      if (node.nodeValue !== orig) node.nodeValue = orig;
+    }
+  }
+
+  function applyLanguageToNode(root, lang) {
+    if (!root) return;
+    isTranslating = true;
+    try {
+      if (root.nodeType === 3) {
+        processTextNode(root, lang);
+      } else if (root.nodeType === 1) {
+        processElementAttrs(root, lang);
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+        let cur = walker.nextNode();
+        while (cur) {
+          if (cur.nodeType === 1) processElementAttrs(cur, lang);
+          else if (cur.nodeType === 3) processTextNode(cur, lang);
+          cur = walker.nextNode();
+        }
+      }
+    } finally {
+      isTranslating = false;
+    }
+  }
+
+  // 4. حقن مفتاح تغيير اللغة داخل نافذة الإعدادات
+  function injectSettingsLanguageControl() {
+    const sheet = document.querySelector('#modal-settings .modal-sheet');
+    if (!sheet || document.getElementById('addon-settings-lang-wrap')) return;
+
+    const wrap = document.createElement('div');
+    wrap.id = 'addon-settings-lang-wrap';
+    wrap.className = 'settings-lang-wrap';
+    wrap.innerHTML = `
+      <label class="addon-lbl">لغة التطبيق</label>
+      <div class="seg-toggle">
+        <button type="button" class="seg-btn" id="settings-lang-ar" onclick="switchAppLanguageFromSettings('ar')">العربية</button>
+        <button type="button" class="seg-btn" id="settings-lang-en" onclick="switchAppLanguageFromSettings('en')">English</button>
+      </div>
+    `;
+
+    const nameRow = sheet.querySelector('.input-row');
+    if (nameRow) nameRow.insertAdjacentElement('afterend', wrap);
+    else sheet.appendChild(wrap);
+  }
+
+  function syncSettingsLangButtons(lang) {
+    const btnAr = document.getElementById('settings-lang-ar');
+    const btnEn = document.getElementById('settings-lang-en');
+    if (btnAr) btnAr.classList.toggle('active', lang === 'ar');
+    if (btnEn) btnEn.classList.toggle('active', lang === 'en');
+  }
+
+  window.switchAppLanguageFromSettings = function(lang) {
+    if (typeof setLang === 'function') setLang(lang);
+    showToast(lang === 'en' ? 'Language switched to English ✓' : 'تم تغيير اللغة إلى العربية ✓');
+  };
+
+  // 5. ربط الدوال الأساسية (setLang, openSettings, showToast, enterApp)
+  const _origSetLang = typeof setLang === 'function' ? setLang : null;
+  setLang = function(lang) {
+    const target = (lang === 'en') ? 'en' : 'ar';
+    currentAppLang = target;
+    try { localStorage.setItem(LANG_STORAGE_KEY, target); } catch {}
+
+    if (_origSetLang) _origSetLang(target);
+    else {
+      document.documentElement.lang = target;
+      document.documentElement.dir = target === 'ar' ? 'rtl' : 'ltr';
+    }
+
+    document.title = target === 'en'
+      ? 'Jnineh 2027 — Habits, Prayers & Finance'
+      : 'جنينة 2027 — متابعة العادات والصلوات والمصاريف';
+
+    injectSettingsLanguageControl();
+    syncSettingsLangButtons(target);
+    applyLanguageToNode(document.body, target);
+  };
+
+  if (typeof openSettings === 'function') {
+    const _origOpenSettingsLang = openSettings;
+    openSettings = function() {
+      injectSettingsLanguageControl();
+      _origOpenSettingsLang();
+      syncSettingsLangButtons(currentAppLang);
+      if (currentAppLang === 'en') applyLanguageToNode(document.getElementById('modal-settings'), 'en');
+    };
+  }
+
+  if (typeof showToast === 'function') {
+    const _origShowToast = showToast;
+    showToast = function(msg) {
+      const finalMsg = currentAppLang === 'en' ? translateStringToEn(String(msg || ''), null) : msg;
+      _origShowToast(finalMsg);
+    };
+  }
+
+  // 6. مراقب تلقائي لترجمة أي عنصر جديد يُعرض ديناميكياً عند التبديل للإنجليزية
+  const observer = new MutationObserver((mutations) => {
+    if (isTranslating || currentAppLang !== 'en') return;
+    mutations.forEach(mut => {
+      if (mut.type === 'childList') {
+        mut.addedNodes.forEach(n => applyLanguageToNode(n, 'en'));
+      } else if (mut.type === 'characterData') {
+        origTextMap.set(mut.target, mut.target.nodeValue);
+        applyLanguageToNode(mut.target, 'en');
+      }
+    });
+  });
+  observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+
+  // 7. تهيئة اللغة المحفوظة فوراً عند فتح التطبيق
+  injectSettingsLanguageControl();
+  let savedLang = 'ar';
+  try {
+    const stored = localStorage.getItem(LANG_STORAGE_KEY);
+    if (stored === 'en' || stored === 'ar') savedLang = stored;
+  } catch {}
+  if (typeof state !== 'undefined' && state && (state.lang === 'en' || state.lang === 'ar')) {
+    savedLang = state.lang;
+  }
+  setLang(savedLang);
+})();
+</script>
 </body>
 </html>
