@@ -167,7 +167,7 @@
     /* ===== App Shell ===== */
     .app-wrap {
       max-width: 480px; margin: 0 auto; min-height: 100vh;
-      background: var(--bg-main); padding-bottom: 96px; position: relative;
+      background: var(--bg-main); padding-bottom: 92px; position: relative;
     }
 
     /* ===== Scenic Garden Header ===== */
@@ -242,6 +242,7 @@
       color: var(--gold); background: rgba(245, 200, 76, 0.12);
       border: 1px solid rgba(245, 200, 76, 0.28);
       padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      cursor: pointer;
     }
     .time-pills {
       display: inline-flex; align-items: center; gap: 6px;
@@ -272,6 +273,11 @@
     .btn-add-sm {
       background: var(--gold); color: var(--gold-text); border: none;
       border-radius: 14px; padding: 0 18px; font-weight: 800; font-size: 14px; cursor: pointer;
+    }
+    .date-pill-btn {
+      background: rgba(245, 200, 76, 0.14); color: var(--gold);
+      border: 1px solid rgba(245, 200, 76, 0.3);
+      border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
     .chip {
@@ -305,9 +311,33 @@
       background: var(--gold); color: var(--gold-text); font-weight: 800;
     }
 
-    /* ===== Five Daily Prayers Section ===== */
+    /* Compact Prayer Summary Banner on Today Tab */
+    .prayer-summary-card {
+      background: linear-gradient(135deg, rgba(245, 200, 76, 0.1), var(--card) 60%);
+      border: 1px solid rgba(245, 200, 76, 0.28);
+      border-radius: 20px; padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      cursor: pointer; transition: transform 0.14s, border-color 0.2s;
+    }
+    .prayer-summary-card:active { transform: scale(0.985); }
+    .prayer-mini-dots { display: flex; align-items: center; gap: 5px; margin-top: 6px; }
+    .prayer-mini-dot {
+      width: 22px; height: 6px; border-radius: 999px; background: var(--card-inner);
+      border: 1px solid var(--border); transition: 0.2s;
+    }
+    .prayer-mini-dot.done {
+      background: var(--gold); border-color: var(--gold);
+      box-shadow: 0 0 8px rgba(245, 200, 76, 0.45);
+    }
+    .prayer-go-chip {
+      background: var(--gold); color: var(--gold-text);
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      white-space: nowrap; flex-shrink: 0;
+    }
+
+    /* ===== Dedicated Prayers Page ===== */
     .prayer-card {
-      border: 1px solid rgba(245, 200, 76, 0.2);
+      border: 1px solid rgba(245, 200, 76, 0.22);
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
     }
     .prayer-header-left {
@@ -333,7 +363,7 @@
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       background: var(--card-inner);
       border: 1px solid var(--border);
-      border-radius: 15px; padding: 11px 13px;
+      border-radius: 15px; padding: 12px 13px;
       cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
     }
     .prayer-row.done {
@@ -349,13 +379,10 @@
       color: var(--gold); flex-shrink: 0;
     }
     .prayer-row:not(.done) .prayer-icon { color: #9aa7d1; }
-    .prayer-name {
-      font-size: 15px; font-weight: 800; color: #fff;
-    }
+    .prayer-name { font-size: 15px; font-weight: 800; color: #fff; }
     .prayer-status-tag {
       border: none; font-size: 12px; font-weight: 700;
-      padding: 3px 10px; border-radius: 999px; cursor: pointer;
-      transition: 0.15s;
+      padding: 3px 10px; border-radius: 999px; cursor: pointer; transition: 0.15s;
     }
     .prayer-status-tag.ontime {
       background: rgba(245, 200, 76, 0.16); color: var(--gold);
@@ -369,9 +396,7 @@
       background: rgba(142, 155, 194, 0.18); color: #c9d3f2;
       border: 1px solid rgba(142, 155, 194, 0.35);
     }
-    .prayer-status-muted {
-      font-size: 12px; color: var(--muted); font-weight: 600;
-    }
+    .prayer-status-muted { font-size: 12px; color: var(--muted); font-weight: 600; }
     .prayer-check {
       width: 26px; height: 26px; border-radius: 50%;
       border: 2px solid #4d5a87; background: transparent;
@@ -383,9 +408,7 @@
       background: var(--gold); border-color: var(--gold);
       box-shadow: 0 0 12px rgba(245, 200, 76, 0.45);
     }
-    .prayer-tip {
-      margin: 10px 2px 0; font-size: 11px; color: var(--muted); text-align: start;
-    }
+    .prayer-tip { margin: 10px 2px 0; font-size: 11px; color: var(--muted); text-align: start; }
 
     /* Weekly Commitment Strip */
     .week-strip {
@@ -412,7 +435,7 @@
     .week-dot.full { background: var(--gold); box-shadow: 0 0 8px rgba(245, 200, 76, 0.45); }
 
     /* Sunnah & Nawafil Card */
-    .sunnah-card { padding: 14px 16px; }
+    .sunnah-card { padding: 15px 16px; }
     .sunnah-items {
       display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px;
     }
@@ -449,9 +472,7 @@
     .habit-head {
       width: 100%; display: flex; align-items: flex-start; justify-content: space-between; gap: 6px;
     }
-    .habit-name {
-      font-size: 13px; font-weight: 700; color: #fff; text-align: start; line-height: 1.35;
-    }
+    .habit-name { font-size: 13px; font-weight: 700; color: #fff; text-align: start; line-height: 1.35; }
     .habit-edit {
       background: rgba(255,255,255,0.06); border: none; color: var(--muted);
       width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0;
@@ -472,9 +493,7 @@
     .water-wrap { text-align: center; }
     .water-glass-box { width: 130px; height: 150px; margin: 8px auto 12px; }
     .water-dots { display: flex; justify-content: center; gap: 6px; margin-bottom: 14px; }
-    .water-dot {
-      width: 9px; height: 9px; border-radius: 50%; background: var(--pill); transition: 0.2s;
-    }
+    .water-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--pill); transition: 0.2s; }
     .water-dot.filled { background: #4cc9f0; box-shadow: 0 0 8px rgba(76, 201, 240, 0.5); }
     .water-actions { display: flex; gap: 10px; }
     .water-actions .btn-gold { flex: 1; }
@@ -592,35 +611,33 @@
     .year-cell.l2 { background: #3b8c6b; }
     .year-cell.l3 { background: #74c476; }
     .year-cell.l4 { background: var(--gold); }
-    .stats-mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .stats-mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 4px; }
     .stats-mini {
       background: var(--card-inner); border: 1px solid var(--border);
-      border-radius: 14px; padding: 12px 8px; text-align: center;
+      border-radius: 14px; padding: 12px 6px; text-align: center;
     }
     .stats-mini strong { display: block; font-size: 20px; color: var(--gold); }
     .stats-mini span { font-size: 11px; color: var(--muted); font-weight: 600; }
 
+    /* Bottom Navigation (5 Tabs) */
     .bottom-nav {
       position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
       width: 100%; max-width: 480px;
-      background: rgba(16, 22, 51, 0.94); border-top: 1px solid var(--border);
+      background: rgba(16, 22, 51, 0.95); border-top: 1px solid var(--border);
       backdrop-filter: blur(12px);
-      display: flex; align-items: center; justify-content: space-around;
-      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
+      padding: 7px 6px calc(7px + env(safe-area-inset-bottom));
       z-index: 40;
     }
     .nav-item {
       background: transparent; border: none; color: var(--muted);
       display: flex; flex-direction: column; align-items: center; gap: 3px;
-      font-size: 11px; font-weight: 700; cursor: pointer; padding: 4px 10px;
-      border-radius: 12px;
+      font-size: 11px; font-weight: 700; cursor: pointer; padding: 6px 4px;
+      border-radius: 14px; transition: background 0.18s, color 0.18s;
     }
-    .nav-item.active { color: var(--gold); }
-    .nav-fab {
-      width: 50px; height: 50px; border-radius: 50%; border: none;
-      background: var(--gold); color: var(--gold-text); font-size: 28px; font-weight: 700;
-      display: flex; align-items: center; justify-content: center; cursor: pointer;
-      margin-top: -18px; box-shadow: 0 8px 20px rgba(245, 200, 76, 0.35);
+    .nav-item.active {
+      color: var(--gold);
+      background: rgba(245, 200, 76, 0.11);
     }
 
     .modal-backdrop {
@@ -649,8 +666,7 @@
     }
     .dhikr-item {
       background: var(--card-inner); border: 1px solid var(--border);
-      border-radius: 16px; padding: 14px; margin-bottom: 10px; cursor: pointer;
-      transition: 0.15s;
+      border-radius: 16px; padding: 14px; margin-bottom: 10px; cursor: pointer; transition: 0.15s;
     }
     .dhikr-item.done { border-color: var(--success); opacity: 0.65; }
     .dhikr-text { font-size: 15px; line-height: 1.75; margin: 0 0 10px; color: #f3f6ff; }
@@ -669,10 +685,7 @@
     .rawatib-row.done { border-color: rgba(245, 200, 76, 0.55); background: rgba(245, 200, 76, 0.08); }
 
     .color-dots { display: flex; gap: 10px; margin: 8px 0 14px; }
-    .color-dot {
-      width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
-      border: 3px solid transparent;
-    }
+    .color-dot { width: 32px; height: 32px; border-radius: 50%; cursor: pointer; border: 3px solid transparent; }
     .color-dot.active { border-color: #fff; transform: scale(1.1); }
     .flower-types { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
     .flower-type-btn {
@@ -888,81 +901,31 @@
 
       <!-- الواجهة الرئيسية -->
       <div id="screen-main" style="display:none;">
+
+        <!-- تبويب 1: اليوم -->
         <div id="tab-today" class="tab-pane active">
           <div class="quick-nav" id="quick-nav">
-            <button class="active" onclick="jumpSection(this, 'sec-prayers')">الصلوات</button>
-            <button onclick="jumpSection(this, 'sec-habits')">العادات</button>
-            <button onclick="jumpSection(this, 'sec-adhkar')">الأذكار</button>
+            <button class="active" onclick="jumpSection(this, 'sec-habits')">العادات</button>
             <button onclick="jumpSection(this, 'sec-water')">المي</button>
+            <button onclick="jumpSection(this, 'sec-adhkar')">الأذكار</button>
             <button onclick="jumpSection(this, 'sec-tasks')">المهام</button>
             <button onclick="jumpSection(this, 'sec-mood')">المزاج</button>
           </div>
 
           <div class="container">
-            <!-- نظام تتبع الصلوات الخمس -->
-            <div class="card prayer-card" id="sec-prayers">
-              <div class="card-title">
-                <span class="prayer-header-left">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-                    <path d="M12 3C10.5 4.8 9 6 9 8H15C15 6 13.5 4.8 12 3Z" fill="#f5c84c"/>
-                    <path d="M5 10H19V20H14V15.5C14 14.4 13.1 13.5 12 13.5C10.9 13.5 10 14.4 10 15.5V20H5V10Z" fill="#f5c84c"/>
-                    <rect x="2" y="7" width="2" height="13" rx="1" fill="#f5c84c"/>
-                    <rect x="20" y="7" width="2" height="13" rx="1" fill="#f5c84c"/>
-                  </svg>
-                  <span>الصلوات الخمس</span>
-                </span>
-                <span class="prayer-count-badge" id="prayers-count-label">0 من 5</span>
-              </div>
-
-              <div class="prayer-progress-track">
-                <div class="prayer-progress-fill" id="prayers-progress-fill"></div>
-              </div>
-
-              <div class="prayer-list" id="prayers-list"></div>
-              <p class="prayer-tip">اضغط على الصلاة لتسجيلها، واضغط على الشارة للتبديل بين «في وقتها» و«جماعة» و«قضاء».</p>
-
-              <div class="week-strip">
-                <span class="week-label">التزام الأسبوع</span>
-                <div class="week-days" id="prayers-week-days"></div>
-              </div>
-            </div>
-
-            <!-- سنن ونوافل اليوم -->
-            <div class="card sunnah-card" id="sec-sunnah">
-              <div class="card-title" style="font-size:16px;margin-bottom:2px;">
-                <span>سنن ونوافل اليوم</span>
-                <span style="font-size:12px;color:var(--gold);" id="sunnah-summary-label"></span>
-              </div>
-              <div class="sunnah-items" id="sunnah-items"></div>
-            </div>
+            <!-- بطاقة ملخص سريعة تفتح صفحة الصلوات المنفصلة -->
+            <div class="prayer-summary-card" id="today-prayer-summary" onclick="switchTab('prayers')"></div>
 
             <!-- عادات اليوم -->
             <div class="card" id="sec-habits">
               <div class="card-title">
                 <span>عادات اليوم</span>
-                <span id="active-date-badge" style="font-size:12px;color:var(--gold);font-weight:700;"></span>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <span id="active-date-badge" style="font-size:12px;color:var(--gold);font-weight:700;"></span>
+                  <button type="button" class="date-pill-btn" id="btn-back-today-main" style="display:none;" onclick="selectDate(getTodayStr(), true)">رجوع لليوم</button>
+                </div>
               </div>
               <div class="habits-grid" id="habits-grid"></div>
-            </div>
-
-            <!-- الأذكار -->
-            <div class="card" id="sec-adhkar" style="padding:12px;">
-              <div class="adhkar-grid">
-                <div class="dhikr-card dhikr-morning" onclick="openAdhkar('morning')">
-                  <div class="dhikr-info">
-                    <h4>أذكار الصباح</h4>
-                    <span id="dhikr-morning-count">0 من 13</span>
-                  </div>
-                  <div class="ring-wrap" id="dhikr-morning-ring"></div>
-                </div>
-                <div class="dhikr-card dhikr-evening" onclick="openAdhkar('evening')">
-                  <div class="dhikr-info">
-                    <h4>أذكار المساء</h4>
-                    <span id="dhikr-evening-count">0 من 14</span>
-                  </div>
-                  <div class="ring-wrap" id="dhikr-evening-ring"></div>
-                </div>
-              </div>
             </div>
 
             <!-- المي -->
@@ -1005,6 +968,26 @@
               </div>
             </div>
 
+            <!-- الأذكار -->
+            <div class="card" id="sec-adhkar" style="padding:12px;">
+              <div class="adhkar-grid">
+                <div class="dhikr-card dhikr-morning" onclick="openAdhkar('morning')">
+                  <div class="dhikr-info">
+                    <h4>أذكار الصباح</h4>
+                    <span id="dhikr-morning-count">0 من 13</span>
+                  </div>
+                  <div class="ring-wrap" id="dhikr-morning-ring"></div>
+                </div>
+                <div class="dhikr-card dhikr-evening" onclick="openAdhkar('evening')">
+                  <div class="dhikr-info">
+                    <h4>أذكار المساء</h4>
+                    <span id="dhikr-evening-count">0 من 14</span>
+                  </div>
+                  <div class="ring-wrap" id="dhikr-evening-ring"></div>
+                </div>
+              </div>
+            </div>
+
             <!-- أهم 3 اليوم -->
             <div class="card" id="sec-tasks">
               <h3 class="card-title">أهم 3 اليوم</h3>
@@ -1039,6 +1022,58 @@
           </div>
         </div>
 
+        <!-- تبويب 2: صفحة الصلوات الخمس المنفصلة -->
+        <div id="tab-prayers" class="tab-pane">
+          <div class="container">
+            <div class="card prayer-card">
+              <div class="card-title">
+                <span class="prayer-header-left">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 3C10.5 4.8 9 6 9 8H15C15 6 13.5 4.8 12 3Z" fill="#f5c84c"/>
+                    <path d="M5 10H19V20H14V15.5C14 14.4 13.1 13.5 12 13.5C10.9 13.5 10 14.4 10 15.5V20H5V10Z" fill="#f5c84c"/>
+                    <rect x="2" y="7" width="2" height="13" rx="1" fill="#f5c84c"/>
+                    <rect x="20" y="7" width="2" height="13" rx="1" fill="#f5c84c"/>
+                  </svg>
+                  <span>الصلوات الخمس</span>
+                </span>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <button type="button" class="date-pill-btn" id="btn-back-today-prayers" style="display:none;" onclick="selectDate(getTodayStr(), true)">رجوع لليوم</button>
+                  <span class="prayer-count-badge" id="prayers-count-label">0 من 5</span>
+                </div>
+              </div>
+              <div style="font-size:12px;color:var(--muted);font-weight:700;" id="prayers-date-badge"></div>
+
+              <div class="prayer-progress-track">
+                <div class="prayer-progress-fill" id="prayers-progress-fill"></div>
+              </div>
+
+              <div class="prayer-list" id="prayers-list"></div>
+              <p class="prayer-tip">اضغط على الصلاة لتسجيلها، واضغط على الشارة للتبديل بين «في وقتها» و«جماعة» و«قضاء».</p>
+
+              <div class="week-strip">
+                <span class="week-label">التزام الأسبوع</span>
+                <div class="week-days" id="prayers-week-days"></div>
+              </div>
+            </div>
+
+            <!-- سنن ونوافل اليوم -->
+            <div class="card sunnah-card">
+              <div class="card-title" style="font-size:16px;margin-bottom:2px;">
+                <span>سنن ونوافل اليوم</span>
+                <span style="font-size:12px;color:var(--gold);" id="sunnah-summary-label"></span>
+              </div>
+              <div class="sunnah-items" id="sunnah-items"></div>
+            </div>
+
+            <!-- إحصائيات الالتزام بالصلاة -->
+            <div class="card">
+              <h3 class="card-title" style="font-size:16px;margin-bottom:12px;">إحصائيات صلاتك</h3>
+              <div class="stats-mini-grid" id="prayers-stats-grid"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- تبويب 3: الأهداف -->
         <div id="tab-goals" class="tab-pane">
           <div class="container">
             <div class="card">
@@ -1052,6 +1087,7 @@
           </div>
         </div>
 
+        <!-- تبويب 4: الرزنامة -->
         <div id="tab-calendar" class="tab-pane">
           <div class="container">
             <div class="card">
@@ -1066,6 +1102,7 @@
           </div>
         </div>
 
+        <!-- تبويب 5: حديقة السنة -->
         <div id="tab-year" class="tab-pane">
           <div class="container">
             <div class="card">
@@ -1077,14 +1114,17 @@
           </div>
         </div>
 
+        <!-- شريط التنقل السفلي (5 صفحات منفصلة) -->
         <nav class="bottom-nav">
           <button class="nav-item active" data-tab="today" onclick="switchTab('today')">
             <span style="font-size:19px;">🏠</span><span>اليوم</span>
           </button>
+          <button class="nav-item" data-tab="prayers" onclick="switchTab('prayers')">
+            <span style="font-size:19px;">🕌</span><span>الصلوات</span>
+          </button>
           <button class="nav-item" data-tab="goals" onclick="switchTab('goals')">
             <span style="font-size:19px;">🚩</span><span>الأهداف</span>
           </button>
-          <button class="nav-fab" onclick="openHabitModal(null)" aria-label="إضافة عادة">+</button>
           <button class="nav-item" data-tab="calendar" onclick="switchTab('calendar')">
             <span style="font-size:19px;">📅</span><span>الرزنامة</span>
           </button>
@@ -1221,11 +1261,7 @@
       { id: 'isha', name: 'العشاء', icon: 'night' }
     ];
     const PRAYER_STATUS_CYCLE = ['ontime', 'jamaah', 'qada'];
-    const PRAYER_STATUS_LABELS = {
-      ontime: 'في وقتها',
-      jamaah: 'جماعة',
-      qada: 'قضاء'
-    };
+    const PRAYER_STATUS_LABELS = { ontime: 'في وقتها', jamaah: 'جماعة', qada: 'قضاء' };
     const RAWATIB_DEF = [
       { id: 'fajrPre', label: 'سنة الفجر القبلية', rakahs: 2 },
       { id: 'dhuhrPre', label: 'سنة الظهر القبلية', rakahs: 4 },
@@ -1426,7 +1462,6 @@
       if (!log || !log.prayers) return 0;
       return PRAYERS_DEF.filter(p => !!log.prayers[p.id]).length;
     }
-
     function countRawatibRakahs(log) {
       const r = log?.sunnah?.rawatib || {};
       return RAWATIB_DEF.reduce((sum, item) => sum + (item.rakahs > 0 && r[item.id] ? item.rakahs : 0), 0);
@@ -1769,7 +1804,7 @@
         const pDone = countPrayersDone(log);
         el.innerHTML = `
           <span><strong>${done}/${total}</strong> مفتّحة</span>
-          <span class="status-prayer-pill">🕌 ${pDone} من 5 صلوات</span>
+          <span class="status-prayer-pill" onclick="switchTab('prayers')">🕌 ${pDone} من 5 صلوات</span>
           <span>${countdown}</span>
         `;
       }
@@ -1887,12 +1922,15 @@
       showToast('مبروك! انزرعت جنينتك 🌱');
     }
 
-    // ===== Prayers Rendering & Interactions =====
-    function renderPrayersSection() {
+    // ===== Dedicated Prayers Page Rendering & Interactions =====
+    function renderPrayersTab() {
       const log = getDayLog();
       const doneCount = countPrayersDone(log);
+      const isToday = activeDateStr === getTodayStr();
 
       document.getElementById('prayers-count-label').textContent = `${doneCount} من 5`;
+      document.getElementById('prayers-date-badge').textContent = isToday ? 'صلوات اليوم' : `عرض يوم ${activeDateStr}`;
+      document.getElementById('btn-back-today-prayers').style.display = isToday ? 'none' : 'inline-block';
       document.getElementById('prayers-progress-fill').style.width = `${(doneCount / 5) * 100}%`;
 
       document.getElementById('prayers-list').innerHTML = PRAYERS_DEF.map(p => {
@@ -1927,7 +1965,7 @@
         const cnt = countPrayersDone(state.logs[ds]);
         const dotCls = cnt === 5 ? 'full' : (cnt > 0 ? 'partial' : '');
         return `
-          <div class="week-day ${ds === activeDateStr ? 'active-day' : ''}" onclick="selectDate('${ds}')" title="${ds}: ${cnt}/5">
+          <div class="week-day ${ds === activeDateStr ? 'active-day' : ''}" onclick="selectDate('${ds}', true)" title="${ds}: ${cnt}/5">
             <span class="week-day-letter">${letter}</span>
             <span class="week-dot ${dotCls}">${cnt === 5 ? '✓' : ''}</span>
           </div>`;
@@ -1957,6 +1995,27 @@
           <span>${afterAdhkar ? '✓' : '○'}</span>
         </button>
       `;
+
+      // Overall Prayer Stats
+      let totalPrayers = 0, fullDays = 0, jamaahCount = 0;
+      Object.values(state.logs).forEach(l => {
+        if (!l || !l.prayers) return;
+        let dayCnt = 0;
+        PRAYERS_DEF.forEach(p => {
+          if (l.prayers[p.id]) {
+            dayCnt++;
+            totalPrayers++;
+            if (l.prayers[p.id] === 'jamaah') jamaahCount++;
+          }
+        });
+        if (dayCnt === 5) fullDays++;
+      });
+
+      document.getElementById('prayers-stats-grid').innerHTML = `
+        <div class="stats-mini"><strong>${totalPrayers}</strong><span>إجمالي الصلوات</span></div>
+        <div class="stats-mini"><strong>${fullDays}</strong><span>أيام كاملة 5/5</span></div>
+        <div class="stats-mini"><strong>${jamaahCount}</strong><span>صلاة جماعة</span></div>
+      `;
     }
 
     function togglePrayer(id) {
@@ -1971,7 +2030,8 @@
       }
       saveState();
       renderStatus();
-      renderPrayersSection();
+      renderTodayTab();
+      renderPrayersTab();
       renderCalendarTab();
       renderYearTab();
     }
@@ -1983,7 +2043,7 @@
       const next = PRAYER_STATUS_CYCLE[(idx + 1) % PRAYER_STATUS_CYCLE.length];
       log.prayers[id] = next;
       saveState();
-      renderPrayersSection();
+      renderPrayersTab();
       showToast(`حالة الصلاة: ${PRAYER_STATUS_LABELS[next]}`);
     }
 
@@ -1991,7 +2051,7 @@
       const log = getDayLog();
       log.sunnah[key] = !log.sunnah[key];
       saveState();
-      renderPrayersSection();
+      renderPrayersTab();
     }
 
     function openRawatibModal() {
@@ -2020,7 +2080,7 @@
       log.sunnah.rawatib[id] = !log.sunnah.rawatib[id];
       saveState();
       renderRawatibModal();
-      renderPrayersSection();
+      renderPrayersTab();
       if (countRawatibRakahs(log) === 12) showToast('أتممت الـ 12 ركعة من السنن الرواتب ✨');
     }
 
@@ -2039,6 +2099,7 @@
       renderHeroFlowers();
       renderStatus();
       renderTodayTab();
+      renderPrayersTab();
       renderGoalsTab();
       renderCalendarTab();
       renderYearTab();
@@ -2046,11 +2107,22 @@
 
     function renderTodayTab() {
       const log = getDayLog();
-      document.getElementById('active-date-badge').textContent =
-        activeDateStr === getTodayStr() ? 'اليوم' : activeDateStr;
+      const isToday = activeDateStr === getTodayStr();
+      document.getElementById('active-date-badge').textContent = isToday ? 'اليوم' : activeDateStr;
+      document.getElementById('btn-back-today-main').style.display = isToday ? 'none' : 'inline-block';
 
-      renderPrayersSection();
+      // Compact Prayer Summary Card linking to separate Prayers Tab
+      const pDone = countPrayersDone(log);
+      const dotsHtml = PRAYERS_DEF.map(p => `<span class="prayer-mini-dot ${log.prayers[p.id] ? 'done' : ''}"></span>`).join('');
+      document.getElementById('today-prayer-summary').innerHTML = `
+        <div>
+          <div style="font-size:15px;font-weight:800;color:#fff;">🕌 الصلوات الخمس <span style="color:var(--gold);font-size:14px;margin-inline-start:6px;">${pDone} من 5</span></div>
+          <div class="prayer-mini-dots">${dotsHtml}</div>
+        </div>
+        <span class="prayer-go-chip">فتح الصفحة ←</span>
+      `;
 
+      // Habits Grid
       const grid = document.getElementById('habits-grid');
       const cardsHtml = state.habits.map(h => {
         const done = !!log.habits[h.id];
@@ -2071,6 +2143,7 @@
         </button>` : '';
       grid.innerHTML = cardsHtml + addBtn;
 
+      // Water
       const cups = Math.max(0, Math.min(8, log.water || 0));
       document.getElementById('water-label').textContent = `${cups} من 8 أكواب`;
       const fillH = Math.round((cups / 8) * 108);
@@ -2081,6 +2154,7 @@
         `<span class="water-dot ${i < cups ? 'filled' : ''}"></span>`
       ).join('');
 
+      // Adhkar
       const mDone = ADHKAR_MORNING.filter((item, i) => (log.adhkarMorning[i] || 0) >= item.count).length;
       const eDone = ADHKAR_EVENING.filter((item, i) => (log.adhkarEvening[i] || 0) >= item.count).length;
       document.getElementById('dhikr-morning-count').textContent = `${mDone} من ${ADHKAR_MORNING.length}`;
@@ -2088,6 +2162,7 @@
       document.getElementById('dhikr-morning-ring').innerHTML = progressRingSVG(mDone / ADHKAR_MORNING.length);
       document.getElementById('dhikr-evening-ring').innerHTML = progressRingSVG(eDone / ADHKAR_EVENING.length);
 
+      // Top 3 Tasks
       const placeholders = ['شو أهم شي اليوم؟', 'وبعدها؟', 'وإذا بقي وقت؟'];
       document.getElementById('top3-list').innerHTML = log.tasks.map((t, idx) => `
         <div class="task-row">
@@ -2095,6 +2170,7 @@
           <input class="task-input ${t.done ? 'done' : ''}" value="${escapeAttr(t.text)}" placeholder="${placeholders[idx]}" oninput="updateTopTask(${idx}, this.value)" />
         </div>`).join('');
 
+      // Stats
       const total = state.habits.length || 1;
       const doneCount = state.habits.filter(h => log.habits[h.id]).length;
       document.getElementById('today-pct').textContent = Math.round((doneCount / total) * 100) + '%';
@@ -2113,6 +2189,7 @@
         stepEl.innerHTML = `<span style="font-size:13px;color:var(--muted);">أضف أول هدف لـ 2027 من تبويب الأهداف.</span>`;
       }
 
+      // Mood & Gratitude
       document.getElementById('mood-row').innerHTML = MOODS.map(m => `
         <button class="mood-btn ${log.mood === m.id ? 'active' : ''}" onclick="setMood(${m.id})">
           <span class="mood-face" style="background:${m.bg};">${m.face}</span>
@@ -2121,6 +2198,7 @@
       const gInp = document.getElementById('gratitude-input');
       if (gInp.value !== (log.gratitude || '')) gInp.value = log.gratitude || '';
 
+      // Events
       const evEl = document.getElementById('events-list');
       if (!state.events.length) {
         evEl.innerHTML = `<p class="card-sub" style="margin:6px 0 0;">ما في مواعيد. أضف أول موعد مهم.</p>`;
@@ -2389,20 +2467,22 @@
         const ratio = Math.max(done / totalH, pDone / 5);
         const dotColor = ratio >= 0.8 ? '#f5c84c' : (ratio > 0 ? '#4cd495' : 'transparent');
         html += `
-          <div class="cal-cell ${ds === today ? 'today' : ''} ${ds === activeDateStr ? 'selected' : ''}" onclick="selectDate('${ds}')">
+          <div class="cal-cell ${ds === today ? 'today' : ''} ${ds === activeDateStr ? 'selected' : ''}" onclick="selectDate('${ds}', false)">
             <span>${d}</span>
             <span class="cal-dot" style="background:${dotColor};"></span>
           </div>`;
       }
       document.getElementById('cal-grid').innerHTML = html;
     }
-    function selectDate(ds) {
+
+    function selectDate(ds, stayOnTab = false) {
       activeDateStr = ds;
       renderHeroFlowers();
       renderStatus();
       renderTodayTab();
+      renderPrayersTab();
       renderCalendarTab();
-      switchTab('today');
+      if (!stayOnTab) switchTab('today');
       showToast(ds === getTodayStr() ? 'رجعت لليوم' : `عرض يوم ${ds}`);
     }
 
