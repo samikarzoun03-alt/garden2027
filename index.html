@@ -3726,5 +3726,1153 @@
       img.src = 'icon.svg';
     })();
   </script>
+  <!-- ==================== إضافات جنينة 2027 (التحويلات، الديون، المتكررة، الخصوصية، المواقيت، المشاركة) ==================== -->
+<div id="jnineh-addons-root">
+
+  <!-- 1. شاشة قفل PIN -->
+  <div id="addon-pin-overlay" class="pin-overlay">
+    <div class="pin-box">
+      <div style="font-size:34px;margin-bottom:6px;">🔒</div>
+      <h2 style="margin:0 0 4px;font-size:20px;font-weight:800;color:var(--gold);">جنينة 2027</h2>
+      <p id="pin-overlay-sub" style="margin:0 0 18px;font-size:13px;color:var(--muted);">أدخل رمز القفل المكوّن من 4 أرقام</p>
+      <div class="pin-dots" id="pin-dots">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <div id="pin-err-msg" style="min-height:20px;font-size:12px;font-weight:700;color:#ff8a93;margin-bottom:10px;"></div>
+      <div class="pin-pad">
+        <button type="button" onclick="pinTap('1')">1</button>
+        <button type="button" onclick="pinTap('2')">2</button>
+        <button type="button" onclick="pinTap('3')">3</button>
+        <button type="button" onclick="pinTap('4')">4</button>
+        <button type="button" onclick="pinTap('5')">5</button>
+        <button type="button" onclick="pinTap('6')">6</button>
+        <button type="button" onclick="pinTap('7')">7</button>
+        <button type="button" onclick="pinTap('8')">8</button>
+        <button type="button" onclick="pinTap('9')">9</button>
+        <button type="button" class="pin-pad-fn" onclick="pinClear()">مسح</button>
+        <button type="button" onclick="pinTap('0')">0</button>
+        <button type="button" class="pin-pad-fn" onclick="pinBackspace()">⌫</button>
+      </div>
+      <button type="button" class="btn-link" onclick="pinForgotReset()">نسيت الرمز؟ تسجيل الخروج لإلغاء القفل</button>
+    </div>
+  </div>
+
+  <!-- 2. نافذة إعداد رمز PIN -->
+  <div class="modal-backdrop" id="modal-pin-settings" onclick="closeModalOnBg(event,'modal-pin-settings')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>قفل التطبيق برمز PIN</h3>
+        <button class="close-x" onclick="closeModal('modal-pin-settings')">×</button>
+      </div>
+      <p class="card-sub" id="pin-settings-status">احمِ مصاريفك ويومياتك برمز سري من 4 أرقام عند فتح التطبيق.</p>
+      <input type="password" id="pin-new-input" class="field" inputmode="numeric" maxlength="4" placeholder="أدخل 4 أرقام جديدة (مثال: 1234)" style="text-align:center;letter-spacing:8px;font-size:20px;font-weight:800;direction:ltr;" />
+      <input type="password" id="pin-confirm-input" class="field" inputmode="numeric" maxlength="4" placeholder="أعد إدخال الرمز للتأكيد" style="text-align:center;letter-spacing:8px;font-size:20px;font-weight:800;direction:ltr;" />
+      <button type="button" class="btn btn-gold" onclick="savePinSettings()">حفظ وتفعيل القفل</button>
+      <button type="button" class="btn btn-danger" id="btn-disable-pin" style="display:none;" onclick="disablePinLock()">إلغاء القفل</button>
+    </div>
+  </div>
+
+  <!-- 3. نافذة التحويل بين المحافظ بسعر الصرف -->
+  <div class="modal-backdrop" id="modal-transfer" onclick="closeModalOnBg(event,'modal-transfer')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>تحويل بين المحافظ</h3>
+        <button class="close-x" onclick="closeModal('modal-transfer')">×</button>
+      </div>
+      <p class="card-sub">ينقل المبلغ بين محفظتين دون احتسابه كمصروف أو دخل في إحصائيات الشهر.</p>
+
+      <label class="addon-lbl">من محفظة</label>
+      <select id="tr-from-wallet" class="field" onchange="onTransferWalletChange()"></select>
+
+      <label class="addon-lbl">إلى محفظة</label>
+      <select id="tr-to-wallet" class="field" onchange="onTransferWalletChange()"></select>
+
+      <label class="addon-lbl">المبلغ المحوَّل (<span id="tr-from-cur"></span>)</label>
+      <input type="number" step="any" min="0" inputmode="decimal" id="tr-from-amount" class="field" placeholder="مثال: 100" oninput="onTransferFromOrRateInput()" />
+
+      <div id="tr-rate-wrap">
+        <label class="addon-lbl" id="tr-rate-label">سعر الصرف</label>
+        <input type="number" step="any" min="0" inputmode="decimal" id="tr-rate-input" class="field" placeholder="مثال: 11500" oninput="onTransferFromOrRateInput()" />
+      </div>
+
+      <label class="addon-lbl">المبلغ المستلَم (<span id="tr-to-cur"></span>)</label>
+      <input type="number" step="any" min="0" inputmode="decimal" id="tr-to-amount" class="field" placeholder="0" oninput="onTransferToInput()" />
+
+      <input type="text" id="tr-note-input" class="field" placeholder="ملاحظة اختيارية (مثال: تصريف دولار)" />
+      <input type="date" id="tr-date-input" class="field" />
+
+      <button type="button" class="btn btn-gold" onclick="saveTransferModal()">تنفيذ التحويل ⇄</button>
+    </div>
+  </div>
+
+  <!-- 4. نافذة إضافة / تعديل دين -->
+  <div class="modal-backdrop" id="modal-debt" onclick="closeModalOnBg(event,'modal-debt')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="modal-debt-title">إضافة دين / مستحق</h3>
+        <button class="close-x" onclick="closeModal('modal-debt')">×</button>
+      </div>
+      <div class="type-toggle">
+        <button type="button" class="type-toggle-btn" id="debt-type-to-me" onclick="setDebtType('owed_to_me')">لك عند شخص</button>
+        <button type="button" class="type-toggle-btn" id="debt-type-i-owe" onclick="setDebtType('i_owe')">عليك لشخص</button>
+      </div>
+      <input type="text" id="debt-person-input" class="field" placeholder="اسم الشخص" />
+      <label class="addon-lbl">المحفظة المرتبطة (تحدّد العملة)</label>
+      <select id="debt-wallet-select" class="field" onchange="updateDebtCurHint()"></select>
+      <label class="addon-lbl">المبلغ (<span id="debt-cur-hint">ل.س</span>)</label>
+      <input type="number" step="any" min="0" inputmode="decimal" id="debt-amount-input" class="field" placeholder="0" />
+      <input type="text" id="debt-note-input" class="field" placeholder="ملاحظة أو سبب الدين (اختياري)" />
+      <input type="date" id="debt-date-input" class="field" />
+      <button type="button" class="btn btn-gold" onclick="saveDebtModal()">حفظ</button>
+      <button type="button" class="btn btn-danger" id="btn-delete-debt" style="display:none;" onclick="deleteEditingDebt()">حذف الدين</button>
+    </div>
+  </div>
+
+  <!-- 5. نافذة سداد الدين -->
+  <div class="modal-backdrop" id="modal-debt-settle" onclick="closeModalOnBg(event,'modal-debt-settle')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>تأكيد سداد الدين</h3>
+        <button class="close-x" onclick="closeModal('modal-debt-settle')">×</button>
+      </div>
+      <p class="card-sub" id="debt-settle-desc"></p>
+      <label class="addon-lbl">المحفظة التي سيتم تحديث رصيدها</label>
+      <select id="debt-settle-wallet" class="field"></select>
+      <button type="button" class="btn btn-gold" onclick="confirmSettleDebt(true)">سداد وتحديث رصيد المحفظة ✓</button>
+      <button type="button" class="btn btn-soft" onclick="confirmSettleDebt(false)">إغلاق الدين بدون تعديل المحفظة</button>
+    </div>
+  </div>
+
+  <!-- 6. نافذة إضافة / تعديل مصروف متكرر -->
+  <div class="modal-backdrop" id="modal-recurring" onclick="closeModalOnBg(event,'modal-recurring')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="modal-rec-title">مصروف شهري متكرر</h3>
+        <button class="close-x" onclick="closeModal('modal-recurring')">×</button>
+      </div>
+      <input type="text" id="rec-title-input" class="field" placeholder="الاسم (مثال: اشتراك النادي، إنترنت، إيجار)" />
+      <label class="addon-lbl">المحفظة</label>
+      <select id="rec-wallet-select" class="field" onchange="updateRecCurHint()"></select>
+      <label class="addon-lbl">المبلغ الشهري (<span id="rec-cur-hint">ل.س</span>)</label>
+      <input type="number" step="any" min="0" inputmode="decimal" id="rec-amount-input" class="field" placeholder="0" />
+      <label class="addon-lbl">التصنيف</label>
+      <select id="rec-cat-select" class="field"></select>
+      <label class="addon-lbl">يوم الاستحقاق بالشهر (1 إلى 31)</label>
+      <input type="number" min="1" max="31" id="rec-day-input" class="field" value="1" />
+      <button type="button" class="btn btn-gold" onclick="saveRecurringModal()">حفظ الاشتراك</button>
+      <button type="button" class="btn btn-danger" id="btn-delete-rec" style="display:none;" onclick="deleteEditingRecurring()">حذف</button>
+    </div>
+  </div>
+
+  <!-- 7. نافذة تغيير مدينة مواقيت الصلاة -->
+  <div class="modal-backdrop" id="modal-prayer-city" onclick="closeModalOnBg(event,'modal-prayer-city')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>مدينة مواقيت الصلاة</h3>
+        <button class="close-x" onclick="closeModal('modal-prayer-city')">×</button>
+      </div>
+      <div class="chips" id="pt-preset-cities"></div>
+      <label class="addon-lbl">أو أدخل أي مدينة ودولة بالإنجليزية</label>
+      <div class="input-row">
+        <input type="text" id="pt-custom-city" class="field" placeholder="City (e.g. Aleppo)" />
+        <input type="text" id="pt-custom-country" class="field" placeholder="Country (e.g. Syria)" />
+      </div>
+      <button type="button" class="btn btn-gold" onclick="saveCustomPrayerCity()">حفظ وتحديث المواقيت</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function initJninehAddons() {
+  // ===== 1. حقن تنسيقات الإضافات داخل <head> =====
+  const addonCss = `
+    .addon-lbl { display:block; font-size:13px; color:var(--muted); font-weight:700; margin-bottom:6px; }
+    .fin-eye-btn {
+      width:30px; height:28px; border-radius:999px; border:1px solid var(--border);
+      background:var(--card-inner); color:var(--gold); font-size:14px;
+      display:inline-flex; align-items:center; justify-content:center; cursor:pointer;
+    }
+    .addon-quick-bar { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .addon-qbtn {
+      background:var(--card); border:1px solid var(--border); color:#dbe3ff;
+      border-radius:14px; padding:9px 6px; font-size:12px; font-weight:800; cursor:pointer;
+      display:flex; align-items:center; justify-content:center; gap:5px;
+    }
+    .addon-qbtn:active { transform:scale(0.97); }
+    .addon-qbtn.gold-tint { border-color:rgba(245,200,76,0.35); color:var(--gold); }
+    .addon-item-row {
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      background:var(--card-inner); border:1px solid var(--border);
+      border-radius:14px; padding:10px 12px; margin-bottom:8px;
+    }
+    .addon-item-row:last-child { margin-bottom:0; }
+    .addon-mini-btn {
+      border:none; border-radius:10px; padding:6px 10px; font-size:11px; font-weight:800;
+      cursor:pointer; white-space:nowrap;
+    }
+    .addon-mini-btn.gold { background:var(--gold); color:var(--gold-text); }
+    .addon-mini-btn.ok { background:rgba(76,212,149,0.16); color:var(--success); border:1px solid rgba(76,212,149,0.35); }
+    .addon-mini-btn.muted { background:var(--pill); color:var(--muted); }
+    .debt-tag {
+      display:inline-block; font-size:10px; font-weight:800; padding:2px 8px;
+      border-radius:999px; margin-inline-start:6px;
+    }
+    .debt-tag.to-me { background:rgba(76,212,149,0.16); color:var(--success); }
+    .debt-tag.i-owe { background:rgba(232,93,104,0.18); color:#ff8a93; }
+
+    /* شريط مواقيت الصلاة */
+    .pt-card {
+      border:1px solid rgba(245,200,76,0.28);
+      background:linear-gradient(145deg, rgba(245,200,76,0.08), var(--card) 68%);
+      padding:14px 15px;
+    }
+    .pt-top { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+    .pt-next-title { font-size:13px; color:var(--muted); font-weight:700; }
+    .pt-next-title strong { color:var(--gold); font-size:15px; }
+    .pt-countdown {
+      font-size:22px; font-weight:800; color:#fff; direction:ltr;
+      letter-spacing:1px; text-shadow:0 0 12px rgba(245,200,76,0.25);
+    }
+    .pt-city-btn {
+      background:var(--card-inner); border:1px solid var(--border); color:#dbe3ff;
+      border-radius:999px; padding:4px 10px; font-size:11px; font-weight:700; cursor:pointer;
+    }
+    .pt-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:5px; }
+    .pt-pill {
+      background:var(--card-inner); border:1px solid var(--border); border-radius:12px;
+      padding:7px 2px; text-align:center;
+    }
+    .pt-pill.next { border-color:var(--gold); background:rgba(245,200,76,0.14); }
+    .pt-pill span { display:block; font-size:11px; color:var(--muted); font-weight:700; }
+    .pt-pill strong { display:block; font-size:11px; color:#fff; font-weight:800; direction:ltr; margin-top:2px; }
+    .pt-pill.next span, .pt-pill.next strong { color:var(--gold); }
+
+    /* شاشة قفل PIN */
+    .pin-overlay {
+      position:fixed; inset:0; z-index:9999; display:none;
+      align-items:center; justify-content:center; padding:20px;
+      background:radial-gradient(circle at top, #1b2454 0%, #0c1026 70%);
+    }
+    .pin-overlay.open { display:flex; }
+    .pin-box { width:100%; max-width:340px; text-align:center; }
+    .pin-dots { display:flex; justify-content:center; gap:14px; margin-bottom:10px; }
+    .pin-dots span {
+      width:15px; height:15px; border-radius:50%;
+      border:2px solid #596794; background:transparent; transition:0.15s;
+    }
+    .pin-dots span.filled { background:var(--gold); border-color:var(--gold); box-shadow:0 0 10px rgba(245,200,76,0.6); }
+    .pin-pad { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; direction:ltr; }
+    .pin-pad button {
+      height:58px; border-radius:16px; border:1px solid var(--border);
+      background:var(--card); color:#fff; font-size:22px; font-weight:800; cursor:pointer;
+    }
+    .pin-pad button:active { background:var(--gold); color:var(--gold-text); }
+    .pin-pad button.pin-pad-fn { font-size:15px; color:var(--gold); background:var(--card-inner); }
+  `;
+  const styleEl = document.createElement('style');
+  styleEl.textContent = addonCss;
+  document.head.appendChild(styleEl);
+
+  // ===== 2. متغيرات الإضافات =====
+  const PIN_LOCAL_KEY = 'jnineh2027_pin_code';
+  let pinEntered = '';
+  let editingDebtId = null;
+  let debtModalType = 'owed_to_me';
+  let settlingDebtId = null;
+  let showSettledDebts = false;
+  let editingRecId = null;
+  let cachedPrayerTimings = null;
+  let ptTimer = null;
+
+  const PRESET_CITIES = [
+    { label: 'حلب، سوريا', city: 'Aleppo', country: 'Syria' },
+    { label: 'دمشق، سوريا', city: 'Damascus', country: 'Syria' },
+    { label: 'حمص، سوريا', city: 'Homs', country: 'Syria' },
+    { label: 'اللاذقية، سوريا', city: 'Latakia', country: 'Syria' },
+    { label: 'عمّان، الأردن', city: 'Amman', country: 'Jordan' },
+    { label: 'الرياض، السعودية', city: 'Riyadh', country: 'Saudi Arabia' },
+    { label: 'دبي، الإمارات', city: 'Dubai', country: 'UAE' },
+    { label: 'إسطنبول، تركيا', city: 'Istanbul', country: 'Turkey' },
+    { label: 'القاهرة، مصر', city: 'Cairo', country: 'Egypt' }
+  ];
+
+  // ===== 3. حقن عناصر الواجهة في الصفحات الموجودة =====
+  function injectAddonElements() {
+    // زر إخفاء الرصيد بجانب تعديل الرصيد
+    const balHead = document.querySelector('#tab-finance .fin-balance-head');
+    if (balHead && !document.getElementById('addon-eye-btn')) {
+      const rightBtns = document.createElement('div');
+      rightBtns.style.cssText = 'display:flex;align-items:center;gap:6px;';
+      const editBtn = balHead.querySelector('.fin-edit-bal-btn');
+      const eyeBtn = document.createElement('button');
+      eyeBtn.type = 'button';
+      eyeBtn.id = 'addon-eye-btn';
+      eyeBtn.className = 'fin-eye-btn';
+      eyeBtn.title = 'إخفاء أو إظهار الأرصدة';
+      eyeBtn.onclick = toggleHideBalances;
+      eyeBtn.textContent = '👁️';
+      if (editBtn) {
+        balHead.appendChild(rightBtns);
+        rightBtns.appendChild(eyeBtn);
+        rightBtns.appendChild(editBtn);
+      }
+    }
+
+    // شريط الأزرار السريعة (تحويل / ديون / متكررة) + بطاقات الإضافات في صفحة المصاريف
+    const finContainer = document.querySelector('#tab-finance .container');
+    const actionRow = finContainer?.querySelector('.fin-action-row');
+    if (finContainer && actionRow && !document.getElementById('addon-fin-quickbar')) {
+      const bar = document.createElement('div');
+      bar.id = 'addon-fin-quickbar';
+      bar.className = 'addon-quick-bar';
+      bar.innerHTML = `
+        <button type="button" class="addon-qbtn gold-tint" onclick="openTransferModal()">⇄ تحويل</button>
+        <button type="button" class="addon-qbtn" onclick="openDebtModal(null)">🤝 + دين</button>
+        <button type="button" class="addon-qbtn" onclick="openRecurringModal(null)">🔁 + اشتراك</button>
+      `;
+      actionRow.insertAdjacentElement('afterend', bar);
+
+      // بطاقة المصاريف المتكررة
+      const recCard = document.createElement('div');
+      recCard.id = 'addon-recurring-card';
+      recCard.className = 'card';
+      recCard.innerHTML = `
+        <div class="card-title" style="font-size:16px;margin-bottom:10px;">
+          <span>🔁 المصاريف المتكررة</span>
+          <button type="button" class="date-pill-btn" onclick="openRecurringModal(null)">+ إضافة</button>
+        </div>
+        <div id="addon-recurring-list"></div>
+      `;
+      finContainer.appendChild(recCard);
+
+      // بطاقة الديون والمستحقات
+      const debtCard = document.createElement('div');
+      debtCard.id = 'addon-debts-card';
+      debtCard.className = 'card';
+      debtCard.innerHTML = `
+        <div class="card-title" style="font-size:16px;margin-bottom:10px;">
+          <span>🤝 الديون والمستحقات</span>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button type="button" class="date-pill-btn" id="addon-toggle-settled-btn" onclick="toggleShowSettledDebts()">المسدّدة</button>
+            <button type="button" class="date-pill-btn" onclick="openDebtModal(null)">+ إضافة</button>
+          </div>
+        </div>
+        <div id="addon-debts-list"></div>
+      `;
+      finContainer.appendChild(debtCard);
+
+      // بطاقة التحويلات بين المحافظ
+      const trCard = document.createElement('div');
+      trCard.id = 'addon-transfers-card';
+      trCard.className = 'card';
+      trCard.style.display = 'none';
+      trCard.innerHTML = `
+        <div class="card-title" style="font-size:16px;margin-bottom:10px;">
+          <span>⇄ التحويلات بين المحافظ</span>
+          <button type="button" class="date-pill-btn" onclick="openTransferModal()">تحويل جديد</button>
+        </div>
+        <div id="addon-transfers-list"></div>
+      `;
+      finContainer.appendChild(trCard);
+    }
+
+    // بطاقة مواقيت الصلاة والعد التنازلي في صفحة الصلوات
+    const prayersDateNav = document.getElementById('prayers-date-nav');
+    if (prayersDateNav && !document.getElementById('addon-prayer-times-card')) {
+      const ptCard = document.createElement('div');
+      ptCard.id = 'addon-prayer-times-card';
+      ptCard.className = 'card pt-card';
+      ptCard.innerHTML = `
+        <div class="pt-top">
+          <div>
+            <div class="pt-next-title" id="pt-next-label">الصلاة القادمة: <strong>--</strong></div>
+            <div class="pt-countdown" id="pt-countdown">--:--:--</div>
+          </div>
+          <button type="button" class="pt-city-btn" id="pt-city-btn" onclick="openPrayerCityModal()">📍 حلب، سوريا</button>
+        </div>
+        <div class="pt-grid" id="pt-times-grid"></div>
+      `;
+      prayersDateNav.insertAdjacentElement('afterend', ptCard);
+    }
+
+    // زر قفل PIN داخل نافذة الإعدادات
+    const settingsSheet = document.querySelector('#modal-settings .modal-sheet');
+    if (settingsSheet && !document.getElementById('addon-pin-settings-btn')) {
+      const logoutBtn = settingsSheet.querySelector('.btn-danger');
+      const pinBtn = document.createElement('button');
+      pinBtn.type = 'button';
+      pinBtn.id = 'addon-pin-settings-btn';
+      pinBtn.className = 'btn btn-soft';
+      pinBtn.onclick = openPinSettingsModal;
+      pinBtn.textContent = '🔒 قفل التطبيق برمز PIN';
+      if (logoutBtn) settingsSheet.insertBefore(pinBtn, logoutBtn);
+      else settingsSheet.appendChild(pinBtn);
+    }
+
+    // زر مشاركة الملف (للـ APK) داخل نافذة تصدير Excel
+    const exportSheet = document.querySelector('#modal-export-excel .modal-sheet');
+    if (exportSheet && !document.getElementById('addon-share-excel-btn')) {
+      const shareBtn = document.createElement('button');
+      shareBtn.type = 'button';
+      shareBtn.id = 'addon-share-excel-btn';
+      shareBtn.className = 'btn btn-outline-gold';
+      shareBtn.style.marginTop = '10px';
+      shareBtn.textContent = '📤 مشاركة الملف مباشرة (للـ APK / واتساب / Drive)';
+      shareBtn.onclick = () => shareFinanceFile('xlsx');
+      exportSheet.appendChild(shareBtn);
+    }
+  }
+
+  // ===== 4. ربط الدوال الأساسية تلقائياً (Hooks) =====
+  const _baseEnsureFinance = ensureFinanceState;
+  ensureFinanceState = function() {
+    const fin = _baseEnsureFinance();
+    if (!Array.isArray(fin.transfers)) fin.transfers = [];
+    if (!Array.isArray(fin.debts)) fin.debts = [];
+    if (!Array.isArray(fin.recurring)) fin.recurring = [];
+    if (typeof fin.hideBalances !== 'boolean') fin.hideBalances = false;
+    if (!state.prayerCity) state.prayerCity = { label: 'حلب، سوريا', city: 'Aleppo', country: 'Syria' };
+    return fin;
+  };
+
+  // إدخال التحويلات في الرصيد التراكمي للمحفظة بدون التأثير على مصاريف/دخل الشهر
+  const _baseGetWalletNet = getWalletTransactionsNet;
+  getWalletTransactionsNet = function(walletId) {
+    let net = _baseGetWalletNet(walletId);
+    const fin = ensureFinanceState();
+    fin.transfers.forEach(tr => {
+      if (tr.fromWalletId === walletId) net -= (Number(tr.fromAmount) || 0);
+      if (tr.toWalletId === walletId) net += (Number(tr.toAmount) || 0);
+    });
+    return net;
+  };
+
+  // الحفاظ على رصيد المحافظ الأخرى عند حذف محفظة فيها تحويلات
+  const _baseConfirmDelWallet = confirmDeleteWalletModal;
+  confirmDeleteWalletModal = function() {
+    const fin = ensureFinanceState();
+    const delId = fin.activeWalletId;
+    if (fin.wallets.length > 1) {
+      fin.transfers.forEach(tr => {
+        if (tr.fromWalletId === delId && tr.toWalletId !== delId) {
+          const other = fin.wallets.find(w => w.id === tr.toWalletId);
+          if (other) other.openingBalance = (Number(other.openingBalance) || 0) + (Number(tr.toAmount) || 0);
+        } else if (tr.toWalletId === delId && tr.fromWalletId !== delId) {
+          const other = fin.wallets.find(w => w.id === tr.fromWalletId);
+          if (other) other.openingBalance = (Number(other.openingBalance) || 0) - (Number(tr.fromAmount) || 0);
+        }
+      });
+      fin.transfers = fin.transfers.filter(tr => tr.fromWalletId !== delId && tr.toWalletId !== delId);
+      fin.recurring = fin.recurring.filter(r => r.walletId !== delId);
+    }
+    _baseConfirmDelWallet();
+  };
+
+  const _baseRenderFinance = renderFinanceTab;
+  renderFinanceTab = function() {
+    injectAddonElements();
+    _baseRenderFinance();
+    applyPrivacyMaskOnFinance();
+    renderRecurringCard();
+    renderDebtsCard();
+    renderTransfersCard();
+  };
+
+  const _baseRenderToday = renderTodayTab;
+  renderTodayTab = function() {
+    _baseRenderToday();
+    const fin = ensureFinanceState();
+    if (fin.hideBalances) {
+      const valEl = document.querySelector('#today-shortcuts .shortcut-val');
+      if (valEl) valEl.textContent = '••••••';
+    }
+  };
+
+  const _baseRenderPrayers = renderPrayersTab;
+  renderPrayersTab = function() {
+    injectAddonElements();
+    _baseRenderPrayers();
+    loadAndRenderPrayerTimes();
+  };
+
+  const _baseOpenSettings = openSettings;
+  openSettings = function() {
+    injectAddonElements();
+    _baseOpenSettings();
+    const hasPin = !!localStorage.getItem(PIN_LOCAL_KEY);
+    const btn = document.getElementById('addon-pin-settings-btn');
+    if (btn) btn.textContent = hasPin ? '🔒 قفل التطبيق برمز PIN (مفعّل ✓)' : '🔓 قفل التطبيق برمز PIN (غير مفعّل)';
+  };
+
+  // ===== 5. ميزة إخفاء الأرصدة (👁️) =====
+  window.toggleHideBalances = function() {
+    const fin = ensureFinanceState();
+    fin.hideBalances = !fin.hideBalances;
+    saveState();
+    renderFinanceTab();
+    renderTodayTab();
+    showToast(fin.hideBalances ? 'تم إخفاء الأرصدة 🙈' : 'تم إظهار الأرصدة 👁️');
+  };
+
+  function applyPrivacyMaskOnFinance() {
+    const fin = ensureFinanceState();
+    const eyeBtn = document.getElementById('addon-eye-btn');
+    if (eyeBtn) eyeBtn.textContent = fin.hideBalances ? '🙈' : '👁️';
+    if (!fin.hideBalances) return;
+
+    const balEl = document.getElementById('fin-balance-value');
+    const netEl = document.getElementById('fin-month-net');
+    const incEl = document.getElementById('fin-total-income');
+    const expEl = document.getElementById('fin-total-expense');
+    if (balEl) balEl.innerHTML = '••••••';
+    if (netEl) netEl.textContent = 'الأرصدة مخفية';
+    if (incEl) incEl.textContent = '+••••';
+    if (expEl) expEl.textContent = '-••••';
+  }
+
+  // ===== 6. ميزة قفل PIN =====
+  function checkPinOnStart() {
+    const savedPin = localStorage.getItem(PIN_LOCAL_KEY);
+    if (savedPin && savedPin.length === 4) {
+      pinEntered = '';
+      updatePinDots();
+      document.getElementById('addon-pin-overlay').classList.add('open');
+    }
+  }
+
+  function updatePinDots() {
+    const dots = document.querySelectorAll('#pin-dots span');
+    dots.forEach((d, i) => d.classList.toggle('filled', i < pinEntered.length));
+  }
+
+  window.pinTap = function(digit) {
+    if (pinEntered.length >= 4) return;
+    pinEntered += digit;
+    document.getElementById('pin-err-msg').textContent = '';
+    updatePinDots();
+    if (pinEntered.length === 4) {
+      const savedPin = localStorage.getItem(PIN_LOCAL_KEY);
+      if (pinEntered === savedPin) {
+        document.getElementById('addon-pin-overlay').classList.remove('open');
+        pinEntered = '';
+        updatePinDots();
+      } else {
+        document.getElementById('pin-err-msg').textContent = 'الرمز غير صحيح، حاول مجدداً';
+        setTimeout(() => { pinEntered = ''; updatePinDots(); }, 350);
+      }
+    }
+  };
+  window.pinBackspace = function() { pinEntered = pinEntered.slice(0, -1); updatePinDots(); };
+  window.pinClear = function() { pinEntered = ''; updatePinDots(); };
+  window.pinForgotReset = function() {
+    localStorage.removeItem(PIN_LOCAL_KEY);
+    document.getElementById('addon-pin-overlay').classList.remove('open');
+    if (typeof logout === 'function') logout();
+  };
+
+  window.openPinSettingsModal = function() {
+    closeModal('modal-settings');
+    const hasPin = !!localStorage.getItem(PIN_LOCAL_KEY);
+    document.getElementById('pin-new-input').value = '';
+    document.getElementById('pin-confirm-input').value = '';
+    document.getElementById('btn-disable-pin').style.display = hasPin ? 'block' : 'none';
+    document.getElementById('pin-settings-status').textContent = hasPin
+      ? 'القفل مفعّل حالياً. يمكنك إدخال رمز جديد لتغييره أو الضغط على إلغاء القفل.'
+      : 'أدخل رمزاً من 4 أرقام لقفل التطبيق عند فتحه.';
+    openModal('modal-pin-settings');
+  };
+
+  window.savePinSettings = function() {
+    const p1 = document.getElementById('pin-new-input').value.trim();
+    const p2 = document.getElementById('pin-confirm-input').value.trim();
+    if (!/^\d{4}$/.test(p1)) return showToast('أدخل 4 أرقام بالضبط');
+    if (p1 !== p2) return showToast('الرمزان غير متطابقين');
+    localStorage.setItem(PIN_LOCAL_KEY, p1);
+    closeModal('modal-pin-settings');
+    showToast('تم تفعيل قفل التطبيق بنجاح 🔒');
+  };
+
+  window.disablePinLock = function() {
+    localStorage.removeItem(PIN_LOCAL_KEY);
+    closeModal('modal-pin-settings');
+    showToast('تم إلغاء قفل التطبيق 🔓');
+  };
+
+  // ===== 7. ميزة التحويل بين المحافظ بسعر الصرف =====
+  window.openTransferModal = function() {
+    const fin = ensureFinanceState();
+    if (fin.wallets.length < 2) {
+      return showToast('أضف محفظة ثانية أولاً لتتمكن من التحويل بينهما');
+    }
+    const opts = fin.wallets.map(w => `<option value="${w.id}">${escapeHtml(w.name)} (${escapeHtml(w.currency)})</option>`).join('');
+    const fromSel = document.getElementById('tr-from-wallet');
+    const toSel = document.getElementById('tr-to-wallet');
+    fromSel.innerHTML = opts;
+    toSel.innerHTML = opts;
+    fromSel.value = fin.activeWalletId;
+    const other = fin.wallets.find(w => w.id !== fin.activeWalletId) || fin.wallets[0];
+    toSel.value = other.id;
+
+    document.getElementById('tr-from-amount').value = '';
+    document.getElementById('tr-to-amount').value = '';
+    document.getElementById('tr-note-input').value = '';
+    document.getElementById('tr-date-input').value = getTodayStr();
+    onTransferWalletChange();
+    openModal('modal-transfer');
+  };
+
+  window.onTransferWalletChange = function() {
+    const wFrom = getWalletById(document.getElementById('tr-from-wallet').value);
+    const wTo = getWalletById(document.getElementById('tr-to-wallet').value);
+    document.getElementById('tr-from-cur').textContent = wFrom.currency;
+    document.getElementById('tr-to-cur').textContent = wTo.currency;
+    const sameCur = wFrom.currency === wTo.currency;
+    document.getElementById('tr-rate-wrap').style.display = sameCur ? 'none' : 'block';
+    document.getElementById('tr-rate-label').textContent = `سعر الصرف (كم ${wTo.currency} لكل 1 ${wFrom.currency})`;
+    document.getElementById('tr-rate-input').value = sameCur ? '1' : '';
+    onTransferFromOrRateInput();
+  };
+
+  window.onTransferFromOrRateInput = function() {
+    const fromAmt = Number(document.getElementById('tr-from-amount').value) || 0;
+    const rate = Number(document.getElementById('tr-rate-input').value) || 0;
+    if (fromAmt > 0 && rate > 0) {
+      document.getElementById('tr-to-amount').value = Number((fromAmt * rate).toFixed(2));
+    }
+  };
+
+  window.onTransferToInput = function() {
+    const fromAmt = Number(document.getElementById('tr-from-amount').value) || 0;
+    const toAmt = Number(document.getElementById('tr-to-amount').value) || 0;
+    if (fromAmt > 0 && toAmt > 0) {
+      document.getElementById('tr-rate-input').value = Number((toAmt / fromAmt).toFixed(4));
+    }
+  };
+
+  window.saveTransferModal = function() {
+    const fin = ensureFinanceState();
+    const fromWalletId = document.getElementById('tr-from-wallet').value;
+    const toWalletId = document.getElementById('tr-to-wallet').value;
+    const fromAmount = Number(document.getElementById('tr-from-amount').value);
+    const toAmount = Number(document.getElementById('tr-to-amount').value);
+    const rate = Number(document.getElementById('tr-rate-input').value) || (fromAmount > 0 ? toAmount / fromAmount : 1);
+    const note = document.getElementById('tr-note-input').value.trim();
+    const date = document.getElementById('tr-date-input').value || getTodayStr();
+
+    if (fromWalletId === toWalletId) return showToast('اختر محفظتين مختلفتين');
+    if (!fromAmount || fromAmount <= 0 || !toAmount || toAmount <= 0) return showToast('أدخل مبالغ صحيحة');
+
+    fin.transfers.push({
+      id: 'tr_' + Date.now(),
+      fromWalletId, toWalletId, fromAmount, toAmount, rate, note, date,
+      createdAt: Date.now()
+    });
+    saveState();
+    closeModal('modal-transfer');
+    renderFinanceTab();
+    renderTodayTab();
+    showToast('تم التحويل بين المحفظتين بنجاح ⇄');
+  };
+
+  window.deleteTransferItem = function(id) {
+    const fin = ensureFinanceState();
+    fin.transfers = fin.transfers.filter(t => t.id !== id);
+    saveState();
+    renderFinanceTab();
+    renderTodayTab();
+    showToast('تم إلغاء التحويل');
+  };
+
+  function renderTransfersCard() {
+    const fin = ensureFinanceState();
+    const card = document.getElementById('addon-transfers-card');
+    const listEl = document.getElementById('addon-transfers-list');
+    if (!card || !listEl) return;
+
+    const prefix = getMonthPrefix(finYear, finMonth);
+    const activeId = getActiveWallet().id;
+    const items = fin.transfers
+      .filter(t => (t.fromWalletId === activeId || t.toWalletId === activeId) && (t.date || '').startsWith(prefix))
+      .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+    if (!items.length) {
+      card.style.display = 'none';
+      return;
+    }
+    card.style.display = 'block';
+    listEl.innerHTML = items.map(t => {
+      const wf = getWalletById(t.fromWalletId);
+      const wt = getWalletById(t.toWalletId);
+      const hidden = fin.hideBalances;
+      const amtTxt = hidden ? '•••• ⇄ ••••' : `${formatMoney(t.fromAmount)} ${escapeHtml(wf.currency)} ← ${formatMoney(t.toAmount)} ${escapeHtml(wt.currency)}`;
+      return `
+        <div class="addon-item-row">
+          <div style="min-width:0;">
+            <div style="font-size:13px;font-weight:800;color:#fff;">${escapeHtml(wf.name)} ⟵ ${escapeHtml(wt.name)}</div>
+            <div style="font-size:11px;color:var(--gold);direction:ltr;text-align:start;">${amtTxt}</div>
+            <div style="font-size:11px;color:var(--muted);">${t.note ? escapeHtml(t.note) + ' • ' : ''}${t.date}</div>
+          </div>
+          <button type="button" class="habit-edit" onclick="deleteTransferItem('${t.id}')" title="حذف التحويل">×</button>
+        </div>`;
+    }).join('');
+  }
+
+  // ===== 8. ميزة الديون والمستحقات (لك وعليك) =====
+  window.openDebtModal = function(debtId) {
+    const fin = ensureFinanceState();
+    editingDebtId = debtId;
+    const existing = debtId ? fin.debts.find(d => d.id === debtId) : null;
+    debtModalType = existing ? existing.type : 'owed_to_me';
+
+    const sel = document.getElementById('debt-wallet-select');
+    sel.innerHTML = fin.wallets.map(w => `<option value="${w.id}">${escapeHtml(w.name)} (${escapeHtml(w.currency)})</option>`).join('');
+    sel.value = existing ? existing.walletId : fin.activeWalletId;
+
+    document.getElementById('modal-debt-title').textContent = existing ? 'تعديل الدين' : 'إضافة دين / مستحق';
+    document.getElementById('debt-person-input').value = existing ? existing.person : '';
+    document.getElementById('debt-amount-input').value = existing ? existing.amount : '';
+    document.getElementById('debt-note-input').value = existing ? (existing.note || '') : '';
+    document.getElementById('debt-date-input').value = existing ? existing.date : getTodayStr();
+    document.getElementById('btn-delete-debt').style.display = existing ? 'block' : 'none';
+    setDebtType(debtModalType);
+    updateDebtCurHint();
+    openModal('modal-debt');
+  };
+
+  window.setDebtType = function(t) {
+    debtModalType = t;
+    document.getElementById('debt-type-to-me').className = `type-toggle-btn ${t === 'owed_to_me' ? 'active-inc' : ''}`;
+    document.getElementById('debt-type-i-owe').className = `type-toggle-btn ${t === 'i_owe' ? 'active-exp' : ''}`;
+  };
+
+  window.updateDebtCurHint = function() {
+    const w = getWalletById(document.getElementById('debt-wallet-select').value);
+    document.getElementById('debt-cur-hint').textContent = w.currency;
+  };
+
+  window.saveDebtModal = function() {
+    const fin = ensureFinanceState();
+    const person = document.getElementById('debt-person-input').value.trim();
+    const amount = Number(document.getElementById('debt-amount-input').value);
+    const walletId = document.getElementById('debt-wallet-select').value;
+    const note = document.getElementById('debt-note-input').value.trim();
+    const date = document.getElementById('debt-date-input').value || getTodayStr();
+    if (!person) return showToast('اكتب اسم الشخص');
+    if (!amount || amount <= 0) return showToast('أدخل مبلغاً صحيحاً');
+
+    const w = getWalletById(walletId);
+    if (editingDebtId) {
+      const d = fin.debts.find(x => x.id === editingDebtId);
+      if (d) Object.assign(d, { type: debtModalType, person, amount, walletId, currency: w.currency, note, date });
+    } else {
+      fin.debts.push({
+        id: 'debt_' + Date.now(), type: debtModalType, person, amount,
+        walletId, currency: w.currency, note, date, settled: false, createdAt: Date.now()
+      });
+    }
+    saveState();
+    closeModal('modal-debt');
+    renderFinanceTab();
+    showToast('تم حفظ الدين ✓');
+  };
+
+  window.deleteEditingDebt = function() {
+    if (!editingDebtId) return;
+    const fin = ensureFinanceState();
+    fin.debts = fin.debts.filter(d => d.id !== editingDebtId);
+    saveState();
+    closeModal('modal-debt');
+    renderFinanceTab();
+    showToast('تم حذف الدين');
+  };
+
+  window.openSettleDebtModal = function(debtId) {
+    const fin = ensureFinanceState();
+    const d = fin.debts.find(x => x.id === debtId);
+    if (!d) return;
+    settlingDebtId = debtId;
+    const cur = d.currency || getWalletById(d.walletId).currency;
+    document.getElementById('debt-settle-desc').textContent = d.type === 'owed_to_me'
+      ? `استلام ${formatMoney(d.amount)} ${cur} من «${d.person}» وإضافتها للمحفظة؟`
+      : `دفع ${formatMoney(d.amount)} ${cur} إلى «${d.person}» وخصمها من المحفظة؟`;
+
+    const sel = document.getElementById('debt-settle-wallet');
+    sel.innerHTML = fin.wallets.map(w => `<option value="${w.id}">${escapeHtml(w.name)} (${escapeHtml(w.currency)})</option>`).join('');
+    sel.value = fin.wallets.some(w => w.id === d.walletId) ? d.walletId : fin.activeWalletId;
+    openModal('modal-debt-settle');
+  };
+
+  window.confirmSettleDebt = function(updateWallet) {
+    const fin = ensureFinanceState();
+    const d = fin.debts.find(x => x.id === settlingDebtId);
+    if (!d) return closeModal('modal-debt-settle');
+
+    d.settled = true;
+    d.settledAt = getTodayStr();
+    if (updateWallet) {
+      const walletId = document.getElementById('debt-settle-wallet').value || fin.activeWalletId;
+      fin.transactions.push({
+        id: 'tx_' + Date.now(),
+        walletId,
+        type: d.type === 'owed_to_me' ? 'income' : 'expense',
+        amount: d.amount,
+        category: d.type === 'owed_to_me' ? 'other_inc' : 'other_exp',
+        note: (d.type === 'owed_to_me' ? 'سداد دين من ' : 'سداد دين لـ ') + d.person,
+        date: getTodayStr(),
+        createdAt: Date.now()
+      });
+    }
+    saveState();
+    closeModal('modal-debt-settle');
+    renderFinanceTab();
+    renderTodayTab();
+    showToast('تم إغلاق الدين بنجاح ✓');
+  };
+
+  window.toggleShowSettledDebts = function() {
+    showSettledDebts = !showSettledDebts;
+    renderDebtsCard();
+  };
+
+  function renderDebtsCard() {
+    const fin = ensureFinanceState();
+    const el = document.getElementById('addon-debts-list');
+    const togBtn = document.getElementById('addon-toggle-settled-btn');
+    if (!el) return;
+    if (togBtn) togBtn.textContent = showSettledDebts ? 'إخفاء المسدّدة' : 'المسدّدة';
+
+    const list = fin.debts.filter(d => showSettledDebts ? true : !d.settled);
+    if (!list.length) {
+      el.innerHTML = `<p class="card-sub" style="margin:0;text-align:center;">لا توجد ديون مسجّلة حالياً.</p>`;
+      return;
+    }
+
+    el.innerHTML = list.map(d => {
+      const cur = escapeHtml(d.currency || getWalletById(d.walletId).currency);
+      const isToMe = d.type === 'owed_to_me';
+      const amtStr = fin.hideBalances ? '••••' : `${formatMoney(d.amount)} ${cur}`;
+      return `
+        <div class="addon-item-row" style="${d.settled ? 'opacity:0.55;' : ''}">
+          <div style="min-width:0;cursor:pointer;flex:1;" onclick="openDebtModal('${d.id}')">
+            <div style="font-size:14px;font-weight:800;color:#fff;">
+              ${escapeHtml(d.person)}
+              <span class="debt-tag ${isToMe ? 'to-me' : 'i-owe'}">${isToMe ? 'لك' : 'عليك'}</span>
+            </div>
+            <div style="font-size:12px;font-weight:800;color:${isToMe ? 'var(--success)' : '#ff8a93'};direction:ltr;text-align:start;">${amtStr}</div>
+            <div style="font-size:11px;color:var(--muted);">${d.note ? escapeHtml(d.note) + ' • ' : ''}${d.date}</div>
+          </div>
+          ${d.settled
+            ? `<span class="addon-mini-btn ok">مسدّد ✓</span>`
+            : `<button type="button" class="addon-mini-btn gold" onclick="openSettleDebtModal('${d.id}')">سداد ✓</button>`}
+        </div>`;
+    }).join('');
+  }
+
+  // ===== 9. ميزة المصاريف المتكررة (الاشتراكات والفواتير) =====
+  window.openRecurringModal = function(recId) {
+    const fin = ensureFinanceState();
+    editingRecId = recId;
+    const existing = recId ? fin.recurring.find(r => r.id === recId) : null;
+
+    const wSel = document.getElementById('rec-wallet-select');
+    wSel.innerHTML = fin.wallets.map(w => `<option value="${w.id}">${escapeHtml(w.name)} (${escapeHtml(w.currency)})</option>`).join('');
+    wSel.value = existing ? existing.walletId : fin.activeWalletId;
+
+    const cSel = document.getElementById('rec-cat-select');
+    cSel.innerHTML = EXPENSE_CATEGORIES.map(c => `<option value="${c.id}">${c.icon} ${c.label}</option>`).join('');
+    cSel.value = existing ? existing.category : 'bills';
+
+    document.getElementById('modal-rec-title').textContent = existing ? 'تعديل مصروف متكرر' : 'مصروف شهري متكرر';
+    document.getElementById('rec-title-input').value = existing ? existing.title : '';
+    document.getElementById('rec-amount-input').value = existing ? existing.amount : '';
+    document.getElementById('rec-day-input').value = existing ? (existing.dayOfMonth || 1) : 1;
+    document.getElementById('btn-delete-rec').style.display = existing ? 'block' : 'none';
+    updateRecCurHint();
+    openModal('modal-recurring');
+  };
+
+  window.updateRecCurHint = function() {
+    const w = getWalletById(document.getElementById('rec-wallet-select').value);
+    document.getElementById('rec-cur-hint').textContent = w.currency;
+  };
+
+  window.saveRecurringModal = function() {
+    const fin = ensureFinanceState();
+    const title = document.getElementById('rec-title-input').value.trim();
+    const amount = Number(document.getElementById('rec-amount-input').value);
+    const walletId = document.getElementById('rec-wallet-select').value;
+    const category = document.getElementById('rec-cat-select').value;
+    const dayOfMonth = Math.max(1, Math.min(31, Number(document.getElementById('rec-day-input').value) || 1));
+    if (!title) return showToast('اكتب اسم المصروف المتكرر');
+    if (!amount || amount <= 0) return showToast('أدخل مبلغاً صحيحاً');
+
+    if (editingRecId) {
+      const r = fin.recurring.find(x => x.id === editingRecId);
+      if (r) Object.assign(r, { title, amount, walletId, category, dayOfMonth });
+    } else {
+      fin.recurring.push({
+        id: 'rec_' + Date.now(), title, amount, walletId, category, dayOfMonth, paidMonths: []
+      });
+    }
+    saveState();
+    closeModal('modal-recurring');
+    renderFinanceTab();
+    showToast('تم حفظ المصروف المتكرر ✓');
+  };
+
+  window.deleteEditingRecurring = function() {
+    if (!editingRecId) return;
+    const fin = ensureFinanceState();
+    fin.recurring = fin.recurring.filter(r => r.id !== editingRecId);
+    saveState();
+    closeModal('modal-recurring');
+    renderFinanceTab();
+    showToast('تم حذف الاشتراك');
+  };
+
+  window.payRecurringForMonth = function(recId) {
+    const fin = ensureFinanceState();
+    const r = fin.recurring.find(x => x.id === recId);
+    if (!r) return;
+    const prefix = getMonthPrefix(finYear, finMonth);
+    if (!Array.isArray(r.paidMonths)) r.paidMonths = [];
+    if (r.paidMonths.includes(prefix)) return showToast('مسجّل مسبقاً لهذا الشهر');
+
+    const dayStr = String(Math.min(28, r.dayOfMonth || 1)).padStart(2, '0');
+    fin.transactions.push({
+      id: 'tx_' + Date.now(),
+      walletId: r.walletId,
+      type: 'expense',
+      amount: r.amount,
+      category: r.category || 'bills',
+      note: r.title,
+      date: `${prefix}-${dayStr}`,
+      createdAt: Date.now()
+    });
+    r.paidMonths.push(prefix);
+    saveState();
+    renderFinanceTab();
+    renderTodayTab();
+    showToast(`تم تسجيل «${r.title}» لشهر ${MONTHS_AR[finMonth]} ✓`);
+  };
+
+  function renderRecurringCard() {
+    const fin = ensureFinanceState();
+    const el = document.getElementById('addon-recurring-list');
+    if (!el) return;
+    const activeId = getActiveWallet().id;
+    const prefix = getMonthPrefix(finYear, finMonth);
+    const items = fin.recurring.filter(r => r.walletId === activeId);
+
+    if (!items.length) {
+      el.innerHTML = `<p class="card-sub" style="margin:0;text-align:center;">أضف فواتيرك واشتراكاتك الثابتة لتأكيدها بضغطة زر كل شهر.</p>`;
+      return;
+    }
+
+    el.innerHTML = items.map(r => {
+      const w = getWalletById(r.walletId);
+      const cat = getCategoryInfo('expense', r.category);
+      const paid = Array.isArray(r.paidMonths) && r.paidMonths.includes(prefix);
+      const amtStr = fin.hideBalances ? '••••' : `${formatMoney(r.amount)} ${escapeHtml(w.currency)}`;
+      return `
+        <div class="addon-item-row">
+          <div style="min-width:0;cursor:pointer;flex:1;" onclick="openRecurringModal('${r.id}')">
+            <div style="font-size:13px;font-weight:800;color:#fff;">${cat.icon} ${escapeHtml(r.title)}</div>
+            <div style="font-size:11px;color:var(--muted);">كل يوم ${r.dayOfMonth || 1} • <span style="color:var(--gold);direction:ltr;">${amtStr}</span></div>
+          </div>
+          ${paid
+            ? `<span class="addon-mini-btn ok">مدفوع ✓</span>`
+            : `<button type="button" class="addon-mini-btn gold" onclick="payRecurringForMonth('${r.id}')">تسجيل الآن</button>`}
+        </div>`;
+    }).join('');
+  }
+
+  // ===== 10. ميزة مواقيت الصلاة والعد التنازلي =====
+  window.openPrayerCityModal = function() {
+    const curCity = state.prayerCity || PRESET_CITIES[0];
+    document.getElementById('pt-preset-cities').innerHTML = PRESET_CITIES.map((c, i) => `
+      <button type="button" class="chip ${curCity.city === c.city ? 'selected' : ''}" onclick="pickPresetPrayerCity(${i})">${c.label}</button>
+    `).join('');
+    document.getElementById('pt-custom-city').value = curCity.city || '';
+    document.getElementById('pt-custom-country').value = curCity.country || '';
+    openModal('modal-prayer-city');
+  };
+
+  window.pickPresetPrayerCity = function(idx) {
+    state.prayerCity = { ...PRESET_CITIES[idx] };
+    cachedPrayerTimings = null;
+    saveState();
+    closeModal('modal-prayer-city');
+    loadAndRenderPrayerTimes();
+    showToast(`تم ضبط المدينة: ${state.prayerCity.label}`);
+  };
+
+  window.saveCustomPrayerCity = function() {
+    const city = document.getElementById('pt-custom-city').value.trim();
+    const country = document.getElementById('pt-custom-country').value.trim();
+    if (!city || !country) return showToast('أدخل اسم المدينة والدولة');
+    state.prayerCity = { label: `${city}, ${country}`, city, country };
+    cachedPrayerTimings = null;
+    saveState();
+    closeModal('modal-prayer-city');
+    loadAndRenderPrayerTimes();
+    showToast('جاري تحديث المواقيت...');
+  };
+
+  function formatTime12Ar(hhmm) {
+    const [h, m] = hhmm.split(':').map(Number);
+    const suffix = h >= 12 ? 'م' : 'ص';
+    const h12 = h % 12 || 12;
+    return `${h12}:${String(m).padStart(2, '0')} ${suffix}`;
+  }
+
+  async function loadAndRenderPrayerTimes() {
+    const cfg = state?.prayerCity || { label: 'حلب، سوريا', city: 'Aleppo', country: 'Syria' };
+    const cityBtn = document.getElementById('pt-city-btn');
+    if (cityBtn) cityBtn.textContent = `📍 ${cfg.label}`;
+
+    const cacheKey = `jnineh_pt_${getTodayStr()}_${cfg.city}_${cfg.country}`;
+    if (!cachedPrayerTimings || cachedPrayerTimings._key !== cacheKey) {
+      try {
+        const local = localStorage.getItem(cacheKey);
+        if (local) cachedPrayerTimings = JSON.parse(local);
+      } catch {}
+    }
+
+    if (!cachedPrayerTimings || cachedPrayerTimings._key !== cacheKey) {
+      try {
+        const url = `https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(cfg.city)}&country=${encodeURIComponent(cfg.country)}&method=3`;
+        const res = await fetch(url);
+        const json = await res.json();
+        if (json?.data?.timings) {
+          const t = json.data.timings;
+          cachedPrayerTimings = {
+            _key: cacheKey,
+            fajr: t.Fajr.split(' ')[0],
+            dhuhr: t.Dhuhr.split(' ')[0],
+            asr: t.Asr.split(' ')[0],
+            maghrib: t.Maghrib.split(' ')[0],
+            isha: t.Isha.split(' ')[0]
+          };
+          try { localStorage.setItem(cacheKey, JSON.stringify(cachedPrayerTimings)); } catch {}
+        }
+      } catch {
+        const grid = document.getElementById('pt-times-grid');
+        if (grid && !cachedPrayerTimings) {
+          grid.innerHTML = `<div style="grid-column:1/-1;font-size:12px;color:var(--muted);text-align:center;">تعذّر جلب المواقيت الآن — تأكد من اتصال الإنترنت</div>`;
+        }
+        return;
+      }
+    }
+
+    if (cachedPrayerTimings) {
+      updatePrayerCountdownUI();
+      clearInterval(ptTimer);
+      ptTimer = setInterval(updatePrayerCountdownUI, 1000);
+    }
+  }
+
+  function updatePrayerCountdownUI() {
+    if (!cachedPrayerTimings) return;
+    const now = new Date();
+    const list = [
+      { id: 'fajr', name: 'الفجر', time: cachedPrayerTimings.fajr },
+      { id: 'dhuhr', name: 'الظهر', time: cachedPrayerTimings.dhuhr },
+      { id: 'asr', name: 'العصر', time: cachedPrayerTimings.asr },
+      { id: 'maghrib', name: 'المغرب', time: cachedPrayerTimings.maghrib },
+      { id: 'isha', name: 'العشاء', time: cachedPrayerTimings.isha }
+    ];
+
+    let nextPrayer = null;
+    let nextDate = null;
+    for (const p of list) {
+      const [h, m] = p.time.split(':').map(Number);
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0);
+      if (d > now) { nextPrayer = p; nextDate = d; break; }
+    }
+    if (!nextPrayer) {
+      nextPrayer = list[0];
+      const [h, m] = nextPrayer.time.split(':').map(Number);
+      nextDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, h, m, 0);
+    }
+
+    const diffSec = Math.max(0, Math.floor((nextDate - now) / 1000));
+    const hrs = String(Math.floor(diffSec / 3600)).padStart(2, '0');
+    const mins = String(Math.floor((diffSec % 3600) / 60)).padStart(2, '0');
+    const secs = String(diffSec % 60).padStart(2, '0');
+
+    const lbl = document.getElementById('pt-next-label');
+    const cd = document.getElementById('pt-countdown');
+    const grid = document.getElementById('pt-times-grid');
+    if (lbl) lbl.innerHTML = `الصلاة القادمة: <strong>${nextPrayer.name}</strong>`;
+    if (cd) cd.textContent = `${hrs}:${mins}:${secs}`;
+    if (grid) {
+      grid.innerHTML = list.map(p => `
+        <div class="pt-pill ${p.id === nextPrayer.id ? 'next' : ''}">
+          <span>${p.name}</span>
+          <strong>${formatTime12Ar(p.time)}</strong>
+        </div>`).join('');
+    }
+  }
+
+  // ===== 11. ميزة مشاركة ملف Excel/CSV داخل الـ APK =====
+  window.shareFinanceFile = async function(format) {
+    const fin = ensureFinanceState();
+    const wallet = getActiveWallet();
+    let txs = [];
+    if (exportScope === 'month') txs = getMonthTransactions(finYear, finMonth, wallet.id);
+    else if (exportScope === 'wallet') txs = fin.transactions.filter(t => t.walletId === wallet.id);
+    else txs = [...fin.transactions];
+
+    const headers = ['التاريخ', 'المحفظة', 'النوع', 'التصنيف', 'الوصف', 'المبلغ', 'العملة'];
+    const rows = txs.map(tx => {
+      const w = getWalletById(tx.walletId);
+      const cat = getCategoryInfo(tx.type, tx.category);
+      return [tx.date || '', w.name || '', tx.type === 'income' ? 'دخل' : 'مصروف', cat.label, tx.note || cat.label, tx.type === 'income' ? Number(tx.amount) : -Number(tx.amount), w.currency];
+    });
+
+    let blob, filename, mime;
+    if (format === 'xlsx' && typeof window.XLSX !== 'undefined') {
+      const wb = XLSX.utils.book_new();
+      wb.Workbook = { Views: [{ RTL: true }] };
+      const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+      ws['!views'] = [{ rightToLeft: true }];
+      XLSX.utils.book_append_sheet(wb, ws, 'سجل العمليات');
+      const wbOut = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+      mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+      blob = new Blob([wbOut], { type: mime });
+      filename = `jnineh2027-finance-${getTodayStr()}.xlsx`;
+    } else {
+      const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csv = '\uFEFF' + [headers.map(esc).join(','), ...rows.map(r => r.map(esc).join(','))].join('\r\n');
+      mime = 'text/csv;charset=utf-8;';
+      blob = new Blob([csv], { type: mime });
+      filename = `jnineh2027-finance-${getTodayStr()}.csv`;
+    }
+
+    try {
+      const file = new File([blob], filename, { type: mime });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: 'تقرير مصاريف جنينة 2027' });
+        closeModal('modal-export-excel');
+        showToast('تمت مشاركة الملف بنجاح 📤');
+        return;
+      }
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+    }
+
+    // بديل احتياطي إذا لم يدعم الـ WebView واجهة المشاركة
+    triggerFileDownload(blob, filename);
+    closeModal('modal-export-excel');
+    showToast('تم بدء تحميل الملف 📄');
+  };
+
+  // تشغيل التهيئة فور تحميل الكود
+  injectAddonElements();
+  checkPinOnStart();
+})();
+</script>
 </body>
 </html>
