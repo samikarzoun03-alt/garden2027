@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="جنينة 2027" />
-  <title>جنينة 2027 — متابعة العادات والأهداف</title>
+  <title>جنينة 2027 — متابعة العادات والصلوات والمصاريف</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" id="apple-icon-link" href="icon.svg" />
@@ -154,6 +154,10 @@
       background: var(--pill); color: var(--text); border: 1px solid var(--border);
       margin-top: 10px;
     }
+    .btn-outline-gold {
+      background: var(--card); color: #fff;
+      border: 1.5px solid rgba(245, 200, 76, 0.55);
+    }
     .btn-link {
       background: none; border: none; color: var(--muted); font-size: 13px;
       font-weight: 600; margin-top: 12px; cursor: pointer; text-decoration: underline;
@@ -168,6 +172,19 @@
     .app-wrap {
       max-width: 480px; margin: 0 auto; min-height: 100vh;
       background: var(--bg-main); padding-bottom: 92px; position: relative;
+    }
+
+    /* Compact Top Bar for Standalone Sub-Pages */
+    .compact-topbar {
+      display: none;
+      align-items: center; justify-content: space-between;
+      padding: 14px 16px 8px;
+      background: linear-gradient(180deg, var(--bg-deep), var(--bg-main));
+    }
+    .compact-topbar.show { display: flex; }
+    .compact-brand {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 16px; font-weight: 800; color: var(--gold);
     }
 
     /* ===== Scenic Garden Header ===== */
@@ -311,41 +328,32 @@
       background: var(--gold); color: var(--gold-text); font-weight: 800;
     }
 
-    /* Compact Prayer Summary Banner on Today Tab */
-    .prayer-summary-card {
-      background: linear-gradient(135deg, rgba(245, 200, 76, 0.1), var(--card) 60%);
-      border: 1px solid rgba(245, 200, 76, 0.28);
-      border-radius: 20px; padding: 14px 16px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      cursor: pointer; transition: transform 0.14s, border-color 0.2s;
+    /* Today Dual Quick Shortcuts (Prayers + Finance) */
+    .shortcuts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .shortcut-card {
+      background: linear-gradient(145deg, rgba(245, 200, 76, 0.09), var(--card) 65%);
+      border: 1px solid rgba(245, 200, 76, 0.25);
+      border-radius: 18px; padding: 13px 12px; cursor: pointer;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+      transition: transform 0.14s;
     }
-    .prayer-summary-card:active { transform: scale(0.985); }
-    .prayer-mini-dots { display: flex; align-items: center; gap: 5px; margin-top: 6px; }
+    .shortcut-card:active { transform: scale(0.98); }
+    .shortcut-top { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 800; color: #fff; }
+    .shortcut-val { font-size: 15px; font-weight: 800; color: var(--gold); direction: ltr; text-align: end; }
+    .prayer-mini-dots { display: flex; align-items: center; gap: 4px; margin-top: 2px; }
     .prayer-mini-dot {
-      width: 22px; height: 6px; border-radius: 999px; background: var(--card-inner);
-      border: 1px solid var(--border); transition: 0.2s;
+      flex: 1; height: 5px; border-radius: 999px; background: var(--card-inner);
+      border: 1px solid var(--border);
     }
-    .prayer-mini-dot.done {
-      background: var(--gold); border-color: var(--gold);
-      box-shadow: 0 0 8px rgba(245, 200, 76, 0.45);
-    }
-    .prayer-go-chip {
-      background: var(--gold); color: var(--gold-text);
-      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 800;
-      white-space: nowrap; flex-shrink: 0;
-    }
+    .prayer-mini-dot.done { background: var(--gold); border-color: var(--gold); }
 
     /* ===== Dedicated Prayers Page ===== */
     .prayer-card {
       border: 1px solid rgba(245, 200, 76, 0.22);
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
     }
-    .prayer-header-left {
-      display: flex; align-items: center; gap: 8px;
-    }
-    .prayer-count-badge {
-      color: var(--gold); font-size: 15px; font-weight: 800;
-    }
+    .prayer-header-left { display: flex; align-items: center; gap: 8px; }
+    .prayer-count-badge { color: var(--gold); font-size: 15px; font-weight: 800; }
     .prayer-progress-track {
       width: 100%; height: 7px; background: var(--card-inner);
       border-radius: 999px; overflow: hidden; margin: 10px 0 14px;
@@ -361,41 +369,26 @@
     .prayer-list { display: flex; flex-direction: column; gap: 9px; }
     .prayer-row {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      background: var(--card-inner);
-      border: 1px solid var(--border);
-      border-radius: 15px; padding: 12px 13px;
-      cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      background: var(--card-inner); border: 1px solid var(--border);
+      border-radius: 15px; padding: 12px 13px; cursor: pointer;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
     }
     .prayer-row.done {
       border-color: rgba(245, 200, 76, 0.62);
       background: linear-gradient(90deg, rgba(245, 200, 76, 0.09), var(--card-inner) 70%);
       box-shadow: 0 0 14px rgba(245, 200, 76, 0.12);
     }
-    .prayer-right {
-      display: flex; align-items: center; gap: 10px; min-width: 0;
-    }
-    .prayer-icon {
-      width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
-      color: var(--gold); flex-shrink: 0;
-    }
+    .prayer-right { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .prayer-icon { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; color: var(--gold); flex-shrink: 0; }
     .prayer-row:not(.done) .prayer-icon { color: #9aa7d1; }
     .prayer-name { font-size: 15px; font-weight: 800; color: #fff; }
     .prayer-status-tag {
       border: none; font-size: 12px; font-weight: 700;
       padding: 3px 10px; border-radius: 999px; cursor: pointer; transition: 0.15s;
     }
-    .prayer-status-tag.ontime {
-      background: rgba(245, 200, 76, 0.16); color: var(--gold);
-      border: 1px solid rgba(245, 200, 76, 0.35);
-    }
-    .prayer-status-tag.jamaah {
-      background: rgba(76, 212, 149, 0.16); color: #6be8ad;
-      border: 1px solid rgba(76, 212, 149, 0.38);
-    }
-    .prayer-status-tag.qada {
-      background: rgba(142, 155, 194, 0.18); color: #c9d3f2;
-      border: 1px solid rgba(142, 155, 194, 0.35);
-    }
+    .prayer-status-tag.ontime { background: rgba(245, 200, 76, 0.16); color: var(--gold); border: 1px solid rgba(245, 200, 76, 0.35); }
+    .prayer-status-tag.jamaah { background: rgba(76, 212, 149, 0.16); color: #6be8ad; border: 1px solid rgba(76, 212, 149, 0.38); }
+    .prayer-status-tag.qada { background: rgba(142, 155, 194, 0.18); color: #c9d3f2; border: 1px solid rgba(142, 155, 194, 0.35); }
     .prayer-status-muted { font-size: 12px; color: var(--muted); font-weight: 600; }
     .prayer-check {
       width: 26px; height: 26px; border-radius: 50%;
@@ -410,7 +403,6 @@
     }
     .prayer-tip { margin: 10px 2px 0; font-size: 11px; color: var(--muted); text-align: start; }
 
-    /* Weekly Commitment Strip */
     .week-strip {
       margin-top: 14px; padding: 12px;
       background: var(--card-inner); border: 1px solid var(--border);
@@ -434,11 +426,8 @@
     .week-dot.partial { background: rgba(245, 200, 76, 0.55); }
     .week-dot.full { background: var(--gold); box-shadow: 0 0 8px rgba(245, 200, 76, 0.45); }
 
-    /* Sunnah & Nawafil Card */
     .sunnah-card { padding: 15px 16px; }
-    .sunnah-items {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px;
-    }
+    .sunnah-items { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
     .sunnah-pill {
       flex: 1 1 auto; min-width: 110px;
       background: var(--card-inner); border: 1px solid var(--border);
@@ -447,15 +436,177 @@
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
       cursor: pointer; transition: 0.18s;
     }
-    .sunnah-pill.done {
-      border-color: rgba(245, 200, 76, 0.5); color: var(--gold);
-      background: rgba(245, 200, 76, 0.08);
-    }
-    .sunnah-mini-bar {
-      width: 100%; height: 4px; background: var(--pill); border-radius: 999px;
-      overflow: hidden; margin-top: 5px;
-    }
+    .sunnah-pill.done { border-color: rgba(245, 200, 76, 0.5); color: var(--gold); background: rgba(245, 200, 76, 0.08); }
+    .sunnah-mini-bar { width: 100%; height: 4px; background: var(--pill); border-radius: 999px; overflow: hidden; margin-top: 5px; }
     .sunnah-mini-fill { height: 100%; background: var(--gold); transition: width 0.25s; }
+
+    /* ===== Dedicated Finance / Expenses Page ===== */
+    .fin-topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 4px 2px 2px;
+    }
+    .fin-title-group {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 21px; font-weight: 800; color: #fff;
+    }
+    .fin-controls { display: flex; align-items: center; gap: 7px; }
+    .fin-month-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 999px; padding: 5px 10px;
+      font-size: 13px; font-weight: 700; color: #fff;
+    }
+    .fin-month-btn {
+      background: none; border: none; color: var(--gold);
+      font-size: 17px; font-weight: 800; cursor: pointer; padding: 0 3px; line-height: 1;
+    }
+    .fin-currency-btn {
+      min-width: 42px; height: 34px; padding: 0 10px; border-radius: 999px;
+      background: rgba(245, 200, 76, 0.14); border: 1.5px solid rgba(245, 200, 76, 0.45);
+      color: var(--gold); font-size: 13px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    }
+
+    .fin-hero-card {
+      border: 1px solid rgba(245, 200, 76, 0.35);
+      background: radial-gradient(circle at top center, rgba(245, 200, 76, 0.09), var(--card) 68%);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+      text-align: center;
+    }
+    .fin-balance-label { font-size: 13px; color: var(--muted); font-weight: 700; }
+    .fin-balance-value {
+      font-size: 30px; font-weight: 800; color: #fff; margin: 4px 0 12px;
+      text-shadow: 0 0 18px rgba(245, 200, 76, 0.25);
+      direction: ltr; unicode-bidi: isolate;
+    }
+    .fin-balance-value.neg { color: #ff8a93; text-shadow: none; }
+    .fin-balance-cur { color: var(--gold); font-size: 18px; margin-inline-start: 4px; }
+
+    .fin-budget-row {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px;
+      cursor: pointer;
+    }
+    .fin-budget-track {
+      width: 100%; height: 8px; background: var(--card-inner);
+      border-radius: 999px; overflow: hidden; margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+    .fin-budget-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #d9a72b, #f5c84c, #ffe388);
+      border-radius: 999px; transition: width 0.35s ease;
+    }
+    .fin-budget-fill.over { background: linear-gradient(90deg, #c93b47, #ff7b86); }
+
+    .fin-io-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .fin-io-box {
+      background: var(--card-inner); border: 1px solid var(--border);
+      border-radius: 15px; padding: 11px 12px; text-align: start;
+    }
+    .fin-io-label { font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+    .fin-io-val { font-size: 16px; font-weight: 800; direction: ltr; text-align: start; word-break: break-word; }
+    .fin-io-val.inc { color: var(--success); }
+    .fin-io-val.exp { color: var(--danger); }
+
+    .fin-action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .fin-action-row .btn {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 12px 10px; font-size: 14px;
+    }
+
+    .cat-bar-item { margin-bottom: 12px; }
+    .cat-bar-item:last-child { margin-bottom: 0; }
+    .cat-bar-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 13px; font-weight: 700; margin-bottom: 6px;
+    }
+    .cat-bar-amt { color: #fff; font-weight: 800; direction: ltr; }
+    .cat-bar-track {
+      width: 100%; height: 7px; background: var(--card-inner);
+      border-radius: 999px; overflow: hidden;
+    }
+    .cat-bar-fill {
+      height: 100%; background: linear-gradient(90deg, #d9a72b, #f5c84c);
+      border-radius: 999px; transition: width 0.3s;
+    }
+
+    .fin-filter-pills { display: flex; gap: 6px; margin-bottom: 12px; }
+    .fin-filter-pill {
+      background: var(--card-inner); border: 1px solid var(--border);
+      color: var(--muted); font-size: 12px; font-weight: 700;
+      padding: 5px 12px; border-radius: 999px; cursor: pointer;
+    }
+    .fin-filter-pill.active { background: var(--gold); color: var(--gold-text); border-color: var(--gold); }
+
+    .tx-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--card-inner); border: 1px solid var(--border);
+      border-radius: 15px; padding: 11px 12px; margin-bottom: 8px;
+      cursor: pointer; transition: border-color 0.15s;
+    }
+    .tx-row:last-child { margin-bottom: 0; }
+    .tx-row:hover { border-color: rgba(245, 200, 76, 0.35); }
+    .tx-right { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .tx-ico {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: var(--pill); display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+    }
+    .tx-title { font-size: 14px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tx-sub { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .tx-amt { font-size: 14px; font-weight: 800; direction: ltr; white-space: nowrap; flex-shrink: 0; }
+    .tx-amt.exp { color: var(--danger); }
+    .tx-amt.inc { color: var(--success); }
+
+    /* Transaction & Currency Modals */
+    .type-toggle {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px;
+      background: var(--card-inner); padding: 4px; border-radius: 14px; border: 1px solid var(--border);
+    }
+    .type-toggle-btn {
+      border: none; background: transparent; color: var(--muted);
+      padding: 9px; border-radius: 10px; font-size: 14px; font-weight: 800; cursor: pointer;
+    }
+    .type-toggle-btn.active-exp { background: var(--danger); color: #fff; }
+    .type-toggle-btn.active-inc { background: var(--success); color: #0a2419; }
+
+    .cat-picker { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .cat-pick-btn {
+      background: var(--card-inner); border: 1.5px solid var(--border);
+      border-radius: 13px; padding: 9px 4px; color: var(--muted);
+      font-size: 11px; font-weight: 700; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .cat-pick-btn.active { border-color: var(--gold); color: var(--gold); background: rgba(245, 200, 76, 0.1); }
+
+    .currency-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+      max-height: 230px; overflow-y: auto; margin-bottom: 14px; padding: 2px;
+    }
+    .currency-opt {
+      background: var(--card-inner); border: 1.5px solid var(--border);
+      border-radius: 13px; padding: 9px 10px; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      text-align: start;
+    }
+    .currency-opt.active { border-color: var(--gold); background: rgba(245, 200, 76, 0.1); }
+    .currency-sym {
+      background: var(--pill); color: var(--gold); padding: 3px 8px;
+      border-radius: 8px; font-size: 12px; font-weight: 800; flex-shrink: 0;
+    }
+
+    /* Segmented History Toggle (Calendar / Year) */
+    .seg-toggle {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: var(--card); border: 1px solid var(--border);
+      padding: 5px; border-radius: 16px;
+    }
+    .seg-btn {
+      border: none; background: transparent; color: var(--muted);
+      padding: 9px; border-radius: 12px; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .seg-btn.active { background: var(--gold); color: var(--gold-text); }
 
     /* Habits Grid */
     .habits-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
@@ -469,9 +620,7 @@
       border-color: rgba(245, 200, 76, 0.45);
       background: linear-gradient(180deg, rgba(245, 200, 76, 0.08), var(--card-inner));
     }
-    .habit-head {
-      width: 100%; display: flex; align-items: flex-start; justify-content: space-between; gap: 6px;
-    }
+    .habit-head { width: 100%; display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
     .habit-name { font-size: 13px; font-weight: 700; color: #fff; text-align: start; line-height: 1.35; }
     .habit-edit {
       background: rgba(255,255,255,0.06); border: none; color: var(--muted);
@@ -507,8 +656,7 @@
     .dhikr-card {
       border-radius: 18px; padding: 14px; cursor: pointer;
       display: flex; align-items: center; justify-content: space-between;
-      color: #fff; border: 1px solid rgba(255,255,255,0.12); min-height: 82px;
-      transition: transform 0.15s;
+      color: #fff; border: 1px solid rgba(255,255,255,0.12); min-height: 82px; transition: transform 0.15s;
     }
     .dhikr-card:active { transform: scale(0.98); }
     .dhikr-morning { background: linear-gradient(135deg, #df9142 0%, #d46368 100%); }
@@ -531,18 +679,12 @@
       color: var(--gold-text); cursor: pointer; flex-shrink: 0; font-size: 13px; font-weight: 900;
     }
     .check-circle.checked { background: var(--gold); border-color: var(--gold); }
-    .task-input {
-      flex: 1; background: transparent; border: none; color: #fff;
-      font-size: 14px; padding: 8px 2px; outline: none;
-    }
+    .task-input { flex: 1; background: transparent; border: none; color: #fff; font-size: 14px; padding: 8px 2px; outline: none; }
     .task-input.done { text-decoration: line-through; color: var(--muted); }
 
     .stat-big { font-size: 32px; font-weight: 800; color: #fff; line-height: 1.1; }
     .stat-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; }
-    .next-step-box {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding-top: 10px; border-top: 1px solid var(--border);
-    }
+    .next-step-box { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
 
     .mood-row { display: flex; justify-content: space-between; gap: 6px; margin-bottom: 14px; }
     .mood-btn {
@@ -583,9 +725,7 @@
       border-radius: 16px; padding: 14px; margin-bottom: 10px;
     }
     .goal-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
-    .goal-bar {
-      width: 100%; height: 8px; background: var(--pill); border-radius: 999px; overflow: hidden; margin-bottom: 8px;
-    }
+    .goal-bar { width: 100%; height: 8px; background: var(--pill); border-radius: 999px; overflow: hidden; margin-bottom: 8px; }
     .goal-bar-fill { height: 100%; background: var(--gold); border-radius: 999px; transition: width 0.25s; }
     .goal-range { width: 100%; accent-color: var(--gold); cursor: pointer; }
 
@@ -602,10 +742,7 @@
     .cal-cell.selected { background: var(--gold); color: var(--gold-text); }
     .cal-dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 2px; }
 
-    .year-grid {
-      display: grid; grid-template-columns: repeat(19, 1fr); gap: 3px;
-      margin-top: 10px; direction: ltr;
-    }
+    .year-grid { display: grid; grid-template-columns: repeat(19, 1fr); gap: 3px; margin-top: 10px; direction: ltr; }
     .year-cell { aspect-ratio: 1; border-radius: 3px; background: var(--card-inner); }
     .year-cell.l1 { background: #265947; }
     .year-cell.l2 { background: #3b8c6b; }
@@ -623,21 +760,26 @@
     .bottom-nav {
       position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
       width: 100%; max-width: 480px;
-      background: rgba(16, 22, 51, 0.95); border-top: 1px solid var(--border);
+      background: rgba(16, 22, 51, 0.96); border-top: 1px solid var(--border);
       backdrop-filter: blur(12px);
       display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
-      padding: 7px 6px calc(7px + env(safe-area-inset-bottom));
+      padding: 6px 6px calc(7px + env(safe-area-inset-bottom));
       z-index: 40;
     }
     .nav-item {
       background: transparent; border: none; color: var(--muted);
       display: flex; flex-direction: column; align-items: center; gap: 3px;
       font-size: 11px; font-weight: 700; cursor: pointer; padding: 6px 4px;
-      border-radius: 14px; transition: background 0.18s, color 0.18s;
+      border-radius: 14px; position: relative; transition: background 0.18s, color 0.18s;
     }
     .nav-item.active {
       color: var(--gold);
       background: rgba(245, 200, 76, 0.11);
+    }
+    .nav-item.active::before {
+      content: ''; position: absolute; top: -6px; left: 26%; right: 26%;
+      height: 3px; border-radius: 999px; background: var(--gold);
+      box-shadow: 0 0 10px rgba(245, 200, 76, 0.7);
     }
 
     .modal-backdrop {
@@ -647,7 +789,7 @@
     }
     .modal-backdrop.open { display: flex; }
     .modal-sheet {
-      width: 100%; max-width: 480px; max-height: 85vh; overflow-y: auto;
+      width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto;
       background: var(--card); border-top-left-radius: 26px; border-top-right-radius: 26px;
       border-top: 1px solid var(--border); padding: 20px 18px 28px;
       animation: slideUp 0.22s ease;
@@ -656,9 +798,7 @@
       from { transform: translateY(40px); opacity: 0; }
       to { transform: translateY(0); opacity: 1; }
     }
-    .modal-head {
-      display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;
-    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
     .modal-head h3 { margin: 0; font-size: 18px; font-weight: 800; color: #fff; }
     .close-x {
       width: 34px; height: 34px; border-radius: 10px; border: none;
@@ -748,7 +888,23 @@
   <!-- 3. شاشة التطبيق الرئيسي -->
   <section id="view-app" class="view">
     <div class="app-wrap">
-      <header class="hero">
+
+      <!-- شريط علوي مختصر للصفحات المستقلة -->
+      <div class="compact-topbar" id="compact-topbar">
+        <div class="compact-brand">
+          <span id="compact-logo"></span>
+          <span>جنينة 2027</span>
+        </div>
+        <button class="icon-btn" onclick="openSettings()" title="الإعدادات" aria-label="الإعدادات">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7"></line><circle cx="9" cy="7" r="2.2" fill="currentColor"></circle>
+            <line x1="4" y1="17" x2="20" y2="17"></line><circle cx="15" cy="17" r="2.2" fill="currentColor"></circle>
+          </svg>
+        </button>
+      </div>
+
+      <!-- المشهد العلوي للجنينة (يظهر في الرئيسية والتهيئة) -->
+      <header class="hero" id="main-hero">
         <div class="hero-top">
           <div class="lang-switch">
             <button class="lang-btn active" id="lang-ar" onclick="setLang('ar')">عربي</button>
@@ -853,7 +1009,7 @@
         </div>
       </header>
 
-      <div class="status-bar">
+      <div class="status-bar" id="main-status-bar">
         <div class="status-text" id="hero-status"></div>
         <div class="time-pills">
           <button class="time-pill active" data-t="night" onclick="setTimeTheme('night')" title="ليل">🌙</button>
@@ -913,8 +1069,8 @@
           </div>
 
           <div class="container">
-            <!-- بطاقة ملخص سريعة تفتح صفحة الصلوات المنفصلة -->
-            <div class="prayer-summary-card" id="today-prayer-summary" onclick="switchTab('prayers')"></div>
+            <!-- بطاقتا وصول سريع للصلوات والمصاريف -->
+            <div class="shortcuts-grid" id="today-shortcuts"></div>
 
             <!-- عادات اليوم -->
             <div class="card" id="sec-habits">
@@ -1056,7 +1212,6 @@
               </div>
             </div>
 
-            <!-- سنن ونوافل اليوم -->
             <div class="card sunnah-card">
               <div class="card-title" style="font-size:16px;margin-bottom:2px;">
                 <span>سنن ونوافل اليوم</span>
@@ -1065,7 +1220,6 @@
               <div class="sunnah-items" id="sunnah-items"></div>
             </div>
 
-            <!-- إحصائيات الالتزام بالصلاة -->
             <div class="card">
               <h3 class="card-title" style="font-size:16px;margin-bottom:12px;">إحصائيات صلاتك</h3>
               <div class="stats-mini-grid" id="prayers-stats-grid"></div>
@@ -1073,7 +1227,84 @@
           </div>
         </div>
 
-        <!-- تبويب 3: الأهداف -->
+        <!-- تبويب 3: صفحة المصاريف والتتبع المالي المنفصلة -->
+        <div id="tab-finance" class="tab-pane">
+          <div class="container">
+            <div class="fin-topbar">
+              <div class="fin-title-group">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f5c84c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="5" width="20" height="15" rx="3"/>
+                  <path d="M16 12h6v3h-6a1.5 1.5 0 0 1 0-3z" fill="rgba(245,200,76,0.2)"/>
+                </svg>
+                <span>المصاريف</span>
+              </div>
+              <div class="fin-controls">
+                <div class="fin-month-pill">
+                  <button type="button" class="fin-month-btn" onclick="shiftFinMonth(-1)" aria-label="الشهر السابق">‹</button>
+                  <span id="fin-month-label"></span>
+                  <button type="button" class="fin-month-btn" onclick="shiftFinMonth(1)" aria-label="الشهر التالي">›</button>
+                </div>
+                <button type="button" class="fin-currency-btn" id="fin-currency-btn" onclick="openCurrencyModal()" title="تغيير العملة والميزانية">ل.س</button>
+              </div>
+            </div>
+
+            <!-- بطاقة الرصيد والميزانية -->
+            <div class="card fin-hero-card">
+              <div class="fin-balance-label">الرصيد المتبقي للشهر</div>
+              <div class="fin-balance-value" id="fin-balance-value">0 <span class="fin-balance-cur">ل.س</span></div>
+
+              <div class="fin-budget-row" onclick="openCurrencyModal()">
+                <span id="fin-budget-text">الميزانية الشهرية (اضغط للتحديد)</span>
+                <span id="fin-budget-pct" style="color:var(--gold);">0%</span>
+              </div>
+              <div class="fin-budget-track">
+                <div class="fin-budget-fill" id="fin-budget-fill"></div>
+              </div>
+
+              <div class="fin-io-grid">
+                <div class="fin-io-box">
+                  <div class="fin-io-label">↗ الدخل</div>
+                  <div class="fin-io-val inc" id="fin-total-income">+0</div>
+                </div>
+                <div class="fin-io-box">
+                  <div class="fin-io-label">↘ المصاريف</div>
+                  <div class="fin-io-val exp" id="fin-total-expense">-0</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- أزرار الإضافة -->
+            <div class="fin-action-row">
+              <button type="button" class="btn btn-gold" onclick="openTxModal('expense', null)">+ إضافة مصروف</button>
+              <button type="button" class="btn btn-outline-gold" onclick="openTxModal('income', null)">+ إضافة دخل</button>
+            </div>
+
+            <!-- توزيع المصاريف -->
+            <div class="card">
+              <h3 class="card-title" style="font-size:16px;margin-bottom:14px;">
+                <span>توزيع المصاريف</span>
+                <span style="font-size:12px;color:var(--muted);font-weight:700;" id="fin-cat-count"></span>
+              </h3>
+              <div id="fin-categories-breakdown"></div>
+            </div>
+
+            <!-- آخر العمليات -->
+            <div class="card">
+              <h3 class="card-title" style="font-size:16px;margin-bottom:10px;">
+                <span>آخر العمليات</span>
+                <span style="font-size:12px;color:var(--muted);font-weight:700;" id="fin-tx-count"></span>
+              </h3>
+              <div class="fin-filter-pills">
+                <button type="button" class="fin-filter-pill active" data-f="all" onclick="setFinFilter('all')">الكل</button>
+                <button type="button" class="fin-filter-pill" data-f="expense" onclick="setFinFilter('expense')">مصاريف</button>
+                <button type="button" class="fin-filter-pill" data-f="income" onclick="setFinFilter('income')">دخل</button>
+              </div>
+              <div id="fin-tx-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- تبويب 4: الأهداف -->
         <div id="tab-goals" class="tab-pane">
           <div class="container">
             <div class="card">
@@ -1087,10 +1318,15 @@
           </div>
         </div>
 
-        <!-- تبويب 4: الرزنامة -->
-        <div id="tab-calendar" class="tab-pane">
+        <!-- تبويب 5: السجل (الرزنامة + حديقة السنة) -->
+        <div id="tab-history" class="tab-pane">
           <div class="container">
-            <div class="card">
+            <div class="seg-toggle">
+              <button type="button" class="seg-btn active" id="seg-cal" onclick="switchHistorySub('calendar')">📅 الرزنامة</button>
+              <button type="button" class="seg-btn" id="seg-year" onclick="switchHistorySub('year')">🌷 حديقة السنة</button>
+            </div>
+
+            <div class="card" id="history-calendar-box">
               <div class="cal-head">
                 <button class="icon-btn" onclick="shiftMonth(-1)">‹</button>
                 <strong id="cal-month-label" style="font-size:16px;"></strong>
@@ -1099,22 +1335,17 @@
               <div class="cal-grid" id="cal-grid"></div>
               <p class="card-sub" style="margin:14px 0 0;text-align:center;">اضغط على أي يوم لتشوف أو تعدّل إنجازك وصلواتك فيه.</p>
             </div>
-          </div>
-        </div>
 
-        <!-- تبويب 5: حديقة السنة -->
-        <div id="tab-year" class="tab-pane">
-          <div class="container">
-            <div class="card">
+            <div class="card" id="history-year-box" style="display:none;">
               <h3 class="card-title">حديقة سنة 2027</h3>
-              <p class="card-sub">كل مربع بمثّل يوم بالسنة — كل ما فتّحت ورود أكتر بصير لونه أزهى.</p>
+              <p class="card-sub">كل مربع بمثّل يوم بالسنة — كل ما فتّحت ورود أو أتممت صلواتك بصير لونه أزهى.</p>
               <div class="stats-mini-grid" id="year-stats"></div>
               <div class="year-grid" id="year-grid"></div>
             </div>
           </div>
         </div>
 
-        <!-- شريط التنقل السفلي (5 صفحات منفصلة) -->
+        <!-- شريط التنقل السفلي (5 صفحات مستقلة) -->
         <nav class="bottom-nav">
           <button class="nav-item active" data-tab="today" onclick="switchTab('today')">
             <span style="font-size:19px;">🏠</span><span>اليوم</span>
@@ -1122,21 +1353,76 @@
           <button class="nav-item" data-tab="prayers" onclick="switchTab('prayers')">
             <span style="font-size:19px;">🕌</span><span>الصلوات</span>
           </button>
+          <button class="nav-item" data-tab="finance" onclick="switchTab('finance')">
+            <span style="font-size:19px;">💳</span><span>المصاريف</span>
+          </button>
           <button class="nav-item" data-tab="goals" onclick="switchTab('goals')">
             <span style="font-size:19px;">🚩</span><span>الأهداف</span>
           </button>
-          <button class="nav-item" data-tab="calendar" onclick="switchTab('calendar')">
-            <span style="font-size:19px;">📅</span><span>الرزنامة</span>
-          </button>
-          <button class="nav-item" data-tab="year" onclick="switchTab('year')">
-            <span style="font-size:19px;">🌷</span><span>السنة</span>
+          <button class="nav-item" data-tab="history" onclick="switchTab('history')">
+            <span style="font-size:19px;">📅</span><span>السجل</span>
           </button>
         </nav>
       </div>
     </div>
   </section>
 
-  <!-- Modals -->
+  <!-- ===== Modals ===== -->
+
+  <!-- نافذة إضافة / تعديل عملية مالية -->
+  <div class="modal-backdrop" id="modal-tx" onclick="closeModalOnBg(event,'modal-tx')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="modal-tx-title">إضافة مصروف</h3>
+        <button class="close-x" onclick="closeModal('modal-tx')">×</button>
+      </div>
+      <div class="type-toggle">
+        <button type="button" class="type-toggle-btn" id="tx-type-exp" onclick="setTxModalType('expense')">مصروف</button>
+        <button type="button" class="type-toggle-btn" id="tx-type-inc" onclick="setTxModalType('income')">دخل</button>
+      </div>
+
+      <label style="font-size:13px;color:var(--muted);font-weight:700;display:flex;justify-content:space-between;margin-bottom:6px;">
+        <span>المبلغ (<span id="tx-currency-hint">ل.س</span>)</span>
+        <span id="tx-amount-preview" style="color:var(--gold);direction:ltr;"></span>
+      </label>
+      <input type="number" step="any" min="0" inputmode="decimal" id="tx-amount-input" class="field" placeholder="مثال: 25000" oninput="updateTxPreview()" />
+
+      <label style="font-size:13px;color:var(--muted);font-weight:700;display:block;margin-bottom:8px;">التصنيف</label>
+      <div class="cat-picker" id="tx-cat-picker"></div>
+
+      <input type="text" id="tx-note-input" class="field" placeholder="وصف مختصر (مثال: قهوة الصباح، مواصلات...)" />
+      <input type="date" id="tx-date-input" class="field" />
+
+      <button type="button" class="btn btn-gold" onclick="saveTxModal()">حفظ العملية</button>
+      <button type="button" class="btn btn-danger" id="btn-delete-tx" style="display:none;" onclick="deleteEditingTx()">حذف العملية</button>
+    </div>
+  </div>
+
+  <!-- نافذة إعدادات العملة والميزانية -->
+  <div class="modal-backdrop" id="modal-currency" onclick="closeModalOnBg(event,'modal-currency')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>العملة والميزانية الشهرية</h3>
+        <button class="close-x" onclick="closeModal('modal-currency')">×</button>
+      </div>
+
+      <label style="font-size:13px;color:var(--muted);font-weight:700;display:block;margin-bottom:6px;">الميزانية الشهرية (اختياري)</label>
+      <input type="number" step="any" min="0" inputmode="decimal" id="fin-budget-input" class="field" placeholder="مثال: 2000000 (اتركه 0 بدون حد)" />
+
+      <label style="font-size:13px;color:var(--muted);font-weight:700;display:block;margin-bottom:6px;">اختر العملة (ابحث من أي عملة بالعالم)</label>
+      <input type="text" id="currency-search-input" class="field" placeholder="ابحث باسم العملة أو رمزها (سوري، دولار، يورو، SAR...)" oninput="renderCurrencyList()" />
+      <div class="currency-grid" id="currency-grid"></div>
+
+      <label style="font-size:13px;color:var(--muted);font-weight:700;display:block;margin-bottom:6px;">أو اكتب رمز أي عملة مخصصة</label>
+      <div class="input-row">
+        <input type="text" id="custom-currency-input" class="field" placeholder="مثال: ل.س أو USD أو CHF" maxlength="10" />
+        <button type="button" class="btn-add-sm" onclick="applyCustomCurrency()">اعتماد</button>
+      </div>
+
+      <button type="button" class="btn btn-gold" onclick="saveFinanceSettings()">حفظ الإعدادات</button>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="modal-rawatib" onclick="closeModalOnBg(event,'modal-rawatib')">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -1243,14 +1529,84 @@
     let pendingEmail = '';
     let isLoggingOut = false;
     let state = null;
+    let currentTab = 'today';
     let activeDateStr = getTodayStr();
     let calYear = new Date().getFullYear();
     let calMonth = new Date().getMonth();
+    let finYear = new Date().getFullYear();
+    let finMonth = new Date().getMonth();
+    let finFilter = 'all';
     let editingHabitId = null;
     let selectedFlowerType = 'daisy';
     let selectedFlowerColor = '#f47b64';
     let activeAdhkarMode = 'morning';
+    let editingTxId = null;
+    let txModalType = 'expense';
+    let txSelectedCat = 'food';
+    let tempSelectedCurrency = 'ل.س';
     let syncTimer = null;
+
+    const MONTHS_AR = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+
+    // ===== World Currencies (Default: SYP ل.س) =====
+    const WORLD_CURRENCIES = [
+      { sym: 'ل.س', code: 'SYP', name: 'ليرة سورية' },
+      { sym: '$', code: 'USD', name: 'دولار أمريكي' },
+      { sym: '€', code: 'EUR', name: 'يورو أوروبي' },
+      { sym: 'ر.س', code: 'SAR', name: 'ريال سعودي' },
+      { sym: 'د.إ', code: 'AED', name: 'درهم إماراتي' },
+      { sym: '₺', code: 'TRY', name: 'ليرة تركية' },
+      { sym: 'د.أ', code: 'JOD', name: 'دينار أردني' },
+      { sym: 'ج.م', code: 'EGP', name: 'جنيه مصري' },
+      { sym: 'د.ك', code: 'KWD', name: 'دينار كويتي' },
+      { sym: 'ر.ق', code: 'QAR', name: 'ريال قطري' },
+      { sym: 'د.ب', code: 'BHD', name: 'دينار بحريني' },
+      { sym: 'ر.ع', code: 'OMR', name: 'ريال عماني' },
+      { sym: 'ل.ل', code: 'LBP', name: 'ليرة لبنانية' },
+      { sym: 'د.ع', code: 'IQD', name: 'دينار عراقي' },
+      { sym: 'د.م', code: 'MAD', name: 'درهم مغربي' },
+      { sym: 'د.ج', code: 'DZD', name: 'دينار جزائري' },
+      { sym: 'د.ت', code: 'TND', name: 'دينار تونسي' },
+      { sym: 'د.ل', code: 'LYD', name: 'دينار ليبي' },
+      { sym: 'ج.س', code: 'SDG', name: 'جنيه سوداني' },
+      { sym: 'ر.ي', code: 'YER', name: 'ريال يمني' },
+      { sym: '£', code: 'GBP', name: 'جنيه إسترليني' },
+      { sym: 'C$', code: 'CAD', name: 'دولار كندي' },
+      { sym: 'A$', code: 'AUD', name: 'دولار أسترالي' },
+      { sym: 'CHF', code: 'CHF', name: 'فرنك سويسري' },
+      { sym: 'kr', code: 'SEK', name: 'كرونة سويدية' },
+      { sym: '¥', code: 'JPY', name: 'ين ياباني' },
+      { sym: 'CN¥', code: 'CNY', name: 'يوان صيني' },
+      { sym: '₹', code: 'INR', name: 'روبية هندية' },
+      { sym: 'RM', code: 'MYR', name: 'رينغيت ماليزي' },
+      { sym: '₽', code: 'RUB', name: 'روبل روسي' },
+      { sym: 'R$', code: 'BRL', name: 'ريال برازيلي' },
+      { sym: '₩', code: 'KRW', name: 'وون كوري' }
+    ];
+
+    const EXPENSE_CATEGORIES = [
+      { id: 'food', label: 'طعام ومقاهي', icon: '🍔' },
+      { id: 'transport', label: 'مواصلات', icon: '🚗' },
+      { id: 'bills', label: 'فواتير ونت', icon: '⚡' },
+      { id: 'shopping', label: 'تسوّق', icon: '🛍️' },
+      { id: 'sport', label: 'رياضة وصحة', icon: '🏋️' },
+      { id: 'edu', label: 'دراسة وتطوير', icon: '📚' },
+      { id: 'family', label: 'عائلة وبيت', icon: '🏡' },
+      { id: 'fun', label: 'ترفيه', icon: '☕' },
+      { id: 'other_exp', label: 'أخرى', icon: '📦' }
+    ];
+    const INCOME_CATEGORIES = [
+      { id: 'salary', label: 'راتب', icon: '💼' },
+      { id: 'freelance', label: 'عمل حر', icon: '💻' },
+      { id: 'business', label: 'مشروع ومبيعات', icon: '🏪' },
+      { id: 'gift', label: 'مكافأة / هدية', icon: '🎁' },
+      { id: 'other_inc', label: 'دخل آخر', icon: '💰' }
+    ];
+
+    function getCategoryInfo(type, catId) {
+      const list = type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+      return list.find(c => c.id === catId) || list[list.length - 1];
+    }
 
     // ===== Prayers & Sunnah Definitions =====
     const PRAYERS_DEF = [
@@ -1334,18 +1690,10 @@
     let obExtraHabits = [];
 
     function prayerIconSVG(kind) {
-      if (kind === 'dawn') {
-        return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M4.93 10.93l2.12 2.12M19.07 10.93l-2.12 2.12M2 18h20M7 18a5 5 0 0 1 10 0"/><path d="M12 9l-2 2h4l-2-2z" fill="currentColor" stroke="none"/></svg>`;
-      }
-      if (kind === 'noon') {
-        return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="currentColor" fill-opacity="0.22"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>`;
-      }
-      if (kind === 'afternoon') {
-        return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="13" r="4" fill="currentColor" fill-opacity="0.18"/><path d="M12 4v2M5.6 7.6l1.4 1.4M18.4 7.6l-1.4 1.4M3 13h2M19 13h2M6 20h12"/></svg>`;
-      }
-      if (kind === 'sunset') {
-        return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v2.5M5.2 10.2l1.8 1.8M18.8 10.2l-1.8 1.8M2 17h20M7 17a5 5 0 0 1 10 0"/><path d="M6 20.5h12" stroke-opacity="0.65"/></svg>`;
-      }
+      if (kind === 'dawn') return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M4.93 10.93l2.12 2.12M19.07 10.93l-2.12 2.12M2 18h20M7 18a5 5 0 0 1 10 0"/><path d="M12 9l-2 2h4l-2-2z" fill="currentColor" stroke="none"/></svg>`;
+      if (kind === 'noon') return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="currentColor" fill-opacity="0.22"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>`;
+      if (kind === 'afternoon') return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="13" r="4" fill="currentColor" fill-opacity="0.18"/><path d="M12 4v2M5.6 7.6l1.4 1.4M18.4 7.6l-1.4 1.4M3 13h2M19 13h2M6 20h12"/></svg>`;
+      if (kind === 'sunset') return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v2.5M5.2 10.2l1.8 1.8M18.8 10.2l-1.8 1.8M2 17h20M7 17a5 5 0 0 1 10 0"/><path d="M6 20.5h12" stroke-opacity="0.65"/></svg>`;
       return `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z" fill="currentColor" fill-opacity="0.18"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>`;
     }
 
@@ -1382,38 +1730,18 @@
         <path d="M32 55 Q46 48 47 41 Q38 43 32 51 Z" fill="#2e965c"/>
       `;
       if (!bloomed) {
-        return `
-          <svg viewBox="0 0 64 74" width="100%" height="100%">
-            ${stem}
-            <path d="M32 16 C25 22 25 32 32 36 C39 32 39 22 32 16 Z" fill="${color}" opacity="0.92"/>
-            <path d="M26 30 Q32 38 38 30 Q34 36 32 37 Q30 36 26 30 Z" fill="#36a868"/>
-          </svg>`;
+        return `<svg viewBox="0 0 64 74" width="100%" height="100%">${stem}<path d="M32 16 C25 22 25 32 32 36 C39 32 39 22 32 16 Z" fill="${color}" opacity="0.92"/><path d="M26 30 Q32 38 38 30 Q34 36 32 37 Q30 36 26 30 Z" fill="#36a868"/></svg>`;
       }
       let head = '';
       if (type === 'rose') {
-        head = `
-          <g transform="translate(32,24)">
-            <circle r="15" fill="${color}"/>
-            <circle cx="-5" cy="-4" r="7" fill="rgba(255,255,255,0.16)"/>
-            <circle cx="5" cy="4" r="6" fill="rgba(0,0,0,0.12)"/>
-            <path d="M-6,-2 C-6,-8 6,-8 6,0 C6,7 -5,8 -7,1 C-8,-4 2,-5 2,0 C2,3 -2,3 -2,0"
-                  fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2" stroke-linecap="round"/>
-          </g>`;
+        head = `<g transform="translate(32,24)"><circle r="15" fill="${color}"/><circle cx="-5" cy="-4" r="7" fill="rgba(255,255,255,0.16)"/><circle cx="5" cy="4" r="6" fill="rgba(0,0,0,0.12)"/><path d="M-6,-2 C-6,-8 6,-8 6,0 C6,7 -5,8 -7,1 C-8,-4 2,-5 2,0 C2,3 -2,3 -2,0" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2" stroke-linecap="round"/></g>`;
       } else if (type === 'sunflower') {
-        const petals = Array.from({length: 10}, (_, i) =>
-          `<ellipse cx="0" cy="-12" rx="4.2" ry="8" fill="${color}" transform="rotate(${i*36})"/>`
-        ).join('');
+        const petals = Array.from({length: 10}, (_, i) => `<ellipse cx="0" cy="-12" rx="4.2" ry="8" fill="${color}" transform="rotate(${i*36})"/>`).join('');
         head = `<g transform="translate(32,24)">${petals}<circle r="7.5" fill="#7a4c25"/><circle r="4" fill="#f5c84c" opacity="0.35"/></g>`;
       } else if (type === 'tulip') {
-        head = `
-          <g transform="translate(32,25)">
-            <path d="M-13,-12 C-15,5 -7,12 0,12 C7,12 15,5 13,-12 L6,-3 L0,-14 L-6,-3 Z" fill="${color}"/>
-            <path d="M-5,-2 L0,-14 L5,-2 C4,6 -4,6 -5,-2 Z" fill="rgba(255,255,255,0.2)"/>
-          </g>`;
+        head = `<g transform="translate(32,25)"><path d="M-13,-12 C-15,5 -7,12 0,12 C7,12 15,5 13,-12 L6,-3 L0,-14 L-6,-3 Z" fill="${color}"/><path d="M-5,-2 L0,-14 L5,-2 C4,6 -4,6 -5,-2 Z" fill="rgba(255,255,255,0.2)"/></g>`;
       } else {
-        const petals = Array.from({length: 6}, (_, i) =>
-          `<ellipse cx="0" cy="-10" rx="5.5" ry="7.5" fill="${color}" transform="rotate(${i*60})"/>`
-        ).join('');
+        const petals = Array.from({length: 6}, (_, i) => `<ellipse cx="0" cy="-10" rx="5.5" ry="7.5" fill="${color}" transform="rotate(${i*60})"/>`).join('');
         head = `<g transform="translate(32,24)">${petals}<circle r="6" fill="#ffe066"/><circle r="2.5" fill="#fff"/></g>`;
       }
       return `<svg viewBox="0 0 64 74" width="100%" height="100%">${stem}${head}</svg>`;
@@ -1423,6 +1751,10 @@
       return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
     }
     function getTodayStr() { return formatDateStr(new Date()); }
+    function formatMoney(num) {
+      const n = Number(num) || 0;
+      return n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+    }
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
@@ -1440,6 +1772,17 @@
       const el = document.getElementById(id);
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
+
+    function ensureFinanceState() {
+      if (!state.finance) {
+        state.finance = { currency: 'ل.س', monthlyBudget: 0, transactions: [] };
+      }
+      if (!state.finance.currency) state.finance.currency = 'ل.س';
+      if (typeof state.finance.monthlyBudget !== 'number') state.finance.monthlyBudget = Number(state.finance.monthlyBudget) || 0;
+      if (!Array.isArray(state.finance.transactions)) state.finance.transactions = [];
+      return state.finance;
+    }
+
     function getDayLog(dateStr = activeDateStr) {
       if (!state.logs[dateStr]) {
         state.logs[dateStr] = {
@@ -1471,9 +1814,7 @@
       if (!user || !user.id) return;
       try {
         localStorage.setItem(SAVED_USER_KEY, JSON.stringify({
-          id: user.id,
-          email: user.email || '',
-          user_metadata: user.user_metadata || {}
+          id: user.id, email: user.email || '', user_metadata: user.user_metadata || {}
         }));
       } catch {}
     }
@@ -1525,16 +1866,12 @@
       e.preventDefault();
       const email = document.getElementById('auth-email-input').value.trim();
       if (!email) return setAuthMsg('الرجاء إدخال البريد الإلكتروني.', true);
-
       const btn = document.getElementById('btn-send-otp');
       btn.disabled = true; btn.textContent = 'جاري الإرسال...';
       setAuthMsg('');
-
       const { error } = await sb.auth.signInWithOtp({ email });
       btn.disabled = false; btn.textContent = 'إرسال رمز التحقق';
-
       if (error) return setAuthMsg(error.message, true);
-
       savePendingEmail(email);
       document.getElementById('auth-email-badge').textContent = email;
       document.getElementById('auth-otp-input').value = '';
@@ -1548,10 +1885,8 @@
       const btn = document.getElementById('btn-resend-otp');
       btn.disabled = true; btn.textContent = 'جاري إعادة الإرسال...';
       setAuthMsg('');
-
       const { error } = await sb.auth.signInWithOtp({ email: pendingEmail });
       btn.disabled = false; btn.textContent = 'إعادة إرسال الرمز';
-
       if (error) return setAuthMsg(error.message, true);
       savePendingEmail(pendingEmail);
       setAuthMsg('تم إرسال رمز جديد إلى بريدك الإلكتروني.');
@@ -1562,16 +1897,12 @@
       const token = document.getElementById('auth-otp-input').value.trim();
       if (!pendingEmail) return goBackToEmail();
       if (!token) return setAuthMsg('أدخل الرمز المرسل لبريدك.', true);
-
       const btn = document.getElementById('btn-verify-otp');
       btn.disabled = true; btn.textContent = 'جاري التحقق...';
       setAuthMsg('');
-
       const { data, error } = await sb.auth.verifyOtp({ email: pendingEmail, token, type: 'email' });
       btn.disabled = false; btn.textContent = 'تأكيد الرمز والدخول';
-
       if (error) return setAuthMsg('الرمز غير صحيح أو منتهي الصلاحية.', true);
-
       clearPendingEmail();
       setAuthMsg('');
       if (data && data.user) enterApp(data.user);
@@ -1612,6 +1943,7 @@
         habits: [],
         events: [],
         logs: {},
+        finance: { currency: 'ل.س', monthlyBudget: 0, transactions: [] },
         updatedAt: 0
       };
     }
@@ -1623,7 +1955,6 @@
         const raw = localStorage.getItem(storageKey(user.id));
         if (raw) local = JSON.parse(raw);
       } catch {}
-
       const remote = user.user_metadata?.jnineh_state || null;
       if (local) {
         state = Object.assign(defaultState(), local);
@@ -1633,6 +1964,7 @@
       } else {
         state = defaultState();
       }
+      ensureFinanceState();
     }
 
     function computeGardenStats(st) {
@@ -1641,7 +1973,6 @@
       const logs = st.logs || {};
       let totalBlooms = 0;
       let activeDays = 0;
-
       Object.values(logs).forEach(log => {
         if (!log) return;
         const doneH = log.habits ? habits.filter(h => log.habits[h.id]).length : 0;
@@ -1649,13 +1980,9 @@
         totalBlooms += doneH;
         if (doneH > 0 || doneP > 0) activeDays++;
       });
-
       const todayLog = logs[getTodayStr()];
-      const todayDone = todayLog && todayLog.habits
-        ? habits.filter(h => todayLog.habits[h.id]).length
-        : 0;
+      const todayDone = todayLog && todayLog.habits ? habits.filter(h => todayLog.habits[h.id]).length : 0;
       const todayProgress = habits.length > 0 ? Math.round((todayDone / habits.length) * 100) : 0;
-
       return {
         habits_count: habits.length,
         goals_count: goals.length,
@@ -1670,7 +1997,6 @@
       try {
         const { data: { session } } = await sb.auth.getSession();
         if (!session || !session.user) return false;
-
         const stats = computeGardenStats(state);
         const { error } = await sb.from('user_gardens').upsert({
           user_id: session.user.id,
@@ -1684,11 +2010,8 @@
           last_active_at: new Date().toISOString(),
           state: state
         }, { onConflict: 'user_id' });
-
         return !error;
-      } catch {
-        return false;
-      }
+      } catch { return false; }
     }
 
     async function syncFromCloud(user) {
@@ -1696,21 +2019,14 @@
       try {
         const { data: { session } } = await sb.auth.getSession();
         if (!session || !session.user) return;
-
-        const { data, error } = await sb
-          .from('user_gardens')
-          .select('state')
-          .eq('user_id', session.user.id)
-          .maybeSingle();
-
+        const { data, error } = await sb.from('user_gardens').select('state').eq('user_id', session.user.id).maybeSingle();
         if (error) return;
-
         const cloudState = data && data.state && Object.keys(data.state).length > 0 ? data.state : null;
         const localUpdated = state?.updatedAt || 0;
         const cloudUpdated = cloudState?.updatedAt || 0;
-
         if (cloudState && (cloudUpdated > localUpdated || (!state.planted && cloudState.planted))) {
           state = Object.assign(defaultState(), cloudState);
+          ensureFinanceState();
           try { localStorage.setItem(storageKey(user.id), JSON.stringify(state)); } catch {}
           renderApp();
         } else {
@@ -1723,7 +2039,6 @@
       if (!currentUser || !state) return;
       state.updatedAt = Date.now();
       try { localStorage.setItem(storageKey(currentUser.id), JSON.stringify(state)); } catch {}
-
       clearTimeout(syncTimer);
       syncTimer = setTimeout(() => { pushStateToCloud(); }, 1000);
     }
@@ -1734,17 +2049,21 @@
       showToast(ok ? 'تمت المزامنة مع السحابة بنجاح ☁️' : 'تأكد من اتصال الإنترنت وجرّب مجدداً');
     }
 
-    // ===== Header, Dates & Theme =====
+    // ===== Header Visibility & Themes =====
+    function updateHeaderChrome() {
+      const showFullHero = !state?.planted || currentTab === 'today';
+      document.getElementById('main-hero').style.display = showFullHero ? 'block' : 'none';
+      document.getElementById('main-status-bar').style.display = showFullHero ? 'flex' : 'none';
+      document.getElementById('compact-topbar').classList.toggle('show', !showFullHero);
+    }
+
     function setTimeTheme(t) {
       document.body.setAttribute('data-time', t);
       document.querySelectorAll('.time-pill').forEach(b => b.classList.toggle('active', b.dataset.t === t));
       document.getElementById('scene-stars').style.display = (t === 'night' || t === 'sunset') ? 'block' : 'none';
       document.getElementById('scene-moon').style.display = (t === 'night') ? 'block' : 'none';
       document.getElementById('scene-sun').style.display = (t !== 'night') ? 'block' : 'none';
-      if (state && state.timeTheme !== t) {
-        state.timeTheme = t;
-        saveState();
-      }
+      if (state && state.timeTheme !== t) { state.timeTheme = t; saveState(); }
       updateGreeting();
     }
 
@@ -1766,15 +2085,10 @@
       const base = isEn ? mapEn[t] : mapAr[t];
       const name = state?.name ? (isEn ? `, ${state.name}` : `، ${state.name}`) : '';
       document.getElementById('hero-greeting').textContent = base + name;
-
       const now = new Date();
       try {
-        const greg = new Intl.DateTimeFormat(isEn ? 'en-US' : 'ar-EG', {
-          weekday: 'long', day: 'numeric', month: 'long'
-        }).format(now);
-        const hijri = new Intl.DateTimeFormat(isEn ? 'en-u-ca-islamic-umalqura' : 'ar-SA-u-ca-islamic-umalqura', {
-          day: 'numeric', month: 'long'
-        }).format(now);
+        const greg = new Intl.DateTimeFormat(isEn ? 'en-US' : 'ar-EG', { weekday: 'long', day: 'numeric', month: 'long' }).format(now);
+        const hijri = new Intl.DateTimeFormat(isEn ? 'en-u-ca-islamic-umalqura' : 'ar-SA-u-ca-islamic-umalqura', { day: 'numeric', month: 'long' }).format(now);
         document.getElementById('hero-date').textContent = `${greg}، ${hijri}`;
       } catch {
         document.getElementById('hero-date').textContent = now.toDateString();
@@ -1785,9 +2099,7 @@
       const now = new Date();
       const target = new Date('2027-01-01T00:00:00');
       const diffDays = Math.ceil((target - now) / 86400000);
-      if (diffDays > 0) {
-        return diffDays === 1 ? 'باقي يوم على 2027' : `باقي ${diffDays} يوم على 2027`;
-      }
+      if (diffDays > 0) return diffDays === 1 ? 'باقي يوم على 2027' : `باقي ${diffDays} يوم على 2027`;
       const dayOfYear = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
       return `اليوم ${dayOfYear} من 2027`;
     }
@@ -1814,14 +2126,10 @@
       const wrap = document.getElementById('hero-flowers');
       if (!state?.planted) {
         const preview = [
-          { type: 'daisy', color: '#f47b64' },
-          { type: 'rose', color: '#9e80e8' },
-          { type: 'sunflower', color: '#f5c84c' },
-          { type: 'tulip', color: '#e86888' }
+          { type: 'daisy', color: '#f47b64' }, { type: 'rose', color: '#9e80e8' },
+          { type: 'sunflower', color: '#f5c84c' }, { type: 'tulip', color: '#e86888' }
         ];
-        wrap.innerHTML = preview.map(f =>
-          `<div class="garden-flower-item bloomed">${flowerSVG(f.type, f.color, true)}</div>`
-        ).join('');
+        wrap.innerHTML = preview.map(f => `<div class="garden-flower-item bloomed">${flowerSVG(f.type, f.color, true)}</div>`).join('');
       } else {
         const log = getDayLog();
         wrap.innerHTML = state.habits.map(h => {
@@ -1835,18 +2143,16 @@
     function renderOnboarding() {
       document.getElementById('screen-onboarding').style.display = 'block';
       document.getElementById('screen-main').style.display = 'none';
+      updateHeaderChrome();
       document.getElementById('ob-name').value = state.name || '';
-
       const allGoals = [...PRESET_GOALS, ...obExtraGoals];
       document.getElementById('ob-goals-chips').innerHTML = allGoals.map((g, idx) =>
         `<button type="button" class="chip ${obSelectedGoals.has(g) ? 'selected' : ''}" onclick="toggleObGoal(${idx})">${escapeHtml(g)}</button>`
       ).join('');
-
       const allHabits = [...PRESET_HABITS, ...obExtraHabits];
       document.getElementById('ob-habits-chips').innerHTML = allHabits.map((h, idx) =>
         `<button type="button" class="chip ${obSelectedHabits.has(h) ? 'selected' : ''}" onclick="toggleObHabit(${idx})">${escapeHtml(h)}</button>`
       ).join('');
-
       renderHeroFlowers();
       renderStatus();
     }
@@ -1897,8 +2203,7 @@
         ];
         const sampleH = ['صلاة الفجر على وقتها', 'ورد القرآن', 'رياضة', 'قراءة 10 صفحات', 'نوم بدري', 'تعلّم لغة', 'كتابة يوميات'];
         state.habits = sampleH.map((name, i) => ({
-          id: 'h_' + (i+1),
-          name,
+          id: 'h_' + (i+1), name,
           flower: FLOWER_TYPES[i % FLOWER_TYPES.length].id,
           color: FLOWER_COLORS[i % FLOWER_COLORS.length]
         }));
@@ -1906,12 +2211,9 @@
         const name = document.getElementById('ob-name').value.trim();
         if (obSelectedHabits.size === 0) return showToast('اختر عادة واحدة على الأقل');
         state.name = name || 'صديقي';
-        state.goals = [...obSelectedGoals].map((title, i) => ({
-          id: 'g_' + Date.now() + '_' + i, title, progress: 0, nextStep: ''
-        }));
+        state.goals = [...obSelectedGoals].map((title, i) => ({ id: 'g_' + Date.now() + '_' + i, title, progress: 0, nextStep: '' }));
         state.habits = [...obSelectedHabits].map((title, i) => ({
-          id: 'h_' + Date.now() + '_' + i,
-          name: title,
+          id: 'h_' + Date.now() + '_' + i, name: title,
           flower: FLOWER_TYPES[i % FLOWER_TYPES.length].id,
           color: FLOWER_COLORS[i % FLOWER_COLORS.length]
         }));
@@ -1920,6 +2222,298 @@
       saveState();
       renderApp();
       showToast('مبروك! انزرعت جنينتك 🌱');
+    }
+
+    // ===== Dedicated Finance / Expenses Page =====
+    function getMonthPrefix(y, m) {
+      return `${y}-${String(m + 1).padStart(2, '0')}`;
+    }
+
+    function shiftFinMonth(delta) {
+      finMonth += delta;
+      if (finMonth < 0) { finMonth = 11; finYear--; }
+      if (finMonth > 11) { finMonth = 0; finYear++; }
+      renderFinanceTab();
+    }
+
+    function setFinFilter(f) {
+      finFilter = f;
+      document.querySelectorAll('.fin-filter-pill').forEach(b => b.classList.toggle('active', b.dataset.f === f));
+      renderFinanceTab();
+    }
+
+    function getMonthTransactions(y = finYear, m = finMonth) {
+      const fin = ensureFinanceState();
+      const prefix = getMonthPrefix(y, m);
+      return fin.transactions
+        .filter(tx => tx.date && tx.date.startsWith(prefix))
+        .sort((a, b) => (b.date.localeCompare(a.date)) || (b.createdAt || 0) - (a.createdAt || 0));
+    }
+
+    function renderFinanceTab() {
+      const fin = ensureFinanceState();
+      const cur = escapeHtml(fin.currency || 'ل.س');
+      document.getElementById('fin-month-label').textContent = `${MONTHS_AR[finMonth]} ${finYear}`;
+      document.getElementById('fin-currency-btn').textContent = fin.currency || 'ل.س';
+
+      const monthTxs = getMonthTransactions(finYear, finMonth);
+      let totalIncome = 0;
+      let totalExpense = 0;
+      const catTotals = {};
+
+      monthTxs.forEach(tx => {
+        const amt = Number(tx.amount) || 0;
+        if (tx.type === 'income') {
+          totalIncome += amt;
+        } else {
+          totalExpense += amt;
+          catTotals[tx.category] = (catTotals[tx.category] || 0) + amt;
+        }
+      });
+
+      const balance = totalIncome - totalExpense;
+      const balEl = document.getElementById('fin-balance-value');
+      balEl.className = `fin-balance-value ${balance < 0 ? 'neg' : ''}`;
+      balEl.innerHTML = `${balance < 0 ? '-' : ''}${formatMoney(Math.abs(balance))} <span class="fin-balance-cur">${cur}</span>`;
+
+      document.getElementById('fin-total-income').textContent = `+${formatMoney(totalIncome)} ${fin.currency}`;
+      document.getElementById('fin-total-expense').textContent = `-${formatMoney(totalExpense)} ${fin.currency}`;
+
+      // Budget bar
+      const budget = fin.monthlyBudget || 0;
+      const fillEl = document.getElementById('fin-budget-fill');
+      if (budget > 0) {
+        const pct = Math.round((totalExpense / budget) * 100);
+        document.getElementById('fin-budget-text').textContent = `الميزانية: ${formatMoney(budget)} ${fin.currency}`;
+        document.getElementById('fin-budget-pct').textContent = `${pct}%`;
+        fillEl.style.width = `${Math.min(100, pct)}%`;
+        fillEl.classList.toggle('over', pct >= 90);
+      } else if (totalIncome > 0) {
+        const pct = Math.round((totalExpense / totalIncome) * 100);
+        document.getElementById('fin-budget-text').textContent = 'المصروف من الدخل (اضغط لتحديد ميزانية)';
+        document.getElementById('fin-budget-pct').textContent = `${pct}%`;
+        fillEl.style.width = `${Math.min(100, pct)}%`;
+        fillEl.classList.toggle('over', pct >= 90);
+      } else {
+        document.getElementById('fin-budget-text').textContent = 'الميزانية الشهرية (اضغط للتحديد)';
+        document.getElementById('fin-budget-pct').textContent = '0%';
+        fillEl.style.width = '0%';
+        fillEl.classList.remove('over');
+      }
+
+      // Expense Categories Breakdown
+      const breakdownEl = document.getElementById('fin-categories-breakdown');
+      const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+      document.getElementById('fin-cat-count').textContent = sortedCats.length ? `${sortedCats.length} تصنيفات` : '';
+      if (!sortedCats.length) {
+        breakdownEl.innerHTML = `<p class="card-sub" style="margin:0;text-align:center;">لا توجد مصاريف مسجّلة في هذا الشهر بعد.</p>`;
+      } else {
+        breakdownEl.innerHTML = sortedCats.map(([catId, amt]) => {
+          const info = getCategoryInfo('expense', catId);
+          const pct = totalExpense > 0 ? Math.round((amt / totalExpense) * 100) : 0;
+          return `
+            <div class="cat-bar-item">
+              <div class="cat-bar-head">
+                <span>${info.icon} ${info.label} <span style="color:var(--muted);font-size:11px;">(${pct}%)</span></span>
+                <span class="cat-bar-amt">${formatMoney(amt)} ${cur}</span>
+              </div>
+              <div class="cat-bar-track">
+                <div class="cat-bar-fill" style="width:${pct}%;"></div>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      // Transactions List
+      const filteredTxs = monthTxs.filter(tx => finFilter === 'all' || tx.type === finFilter);
+      document.getElementById('fin-tx-count').textContent = `${filteredTxs.length} عملية`;
+      const listEl = document.getElementById('fin-tx-list');
+      if (!filteredTxs.length) {
+        listEl.innerHTML = `<p class="card-sub" style="margin:4px 0 0;text-align:center;">ما في عمليات بهذا الشهر. اضغط «+ إضافة مصروف» أو «+ إضافة دخل».</p>`;
+      } else {
+        const today = getTodayStr();
+        const yest = formatDateStr(new Date(Date.now() - 86400000));
+        listEl.innerHTML = filteredTxs.map(tx => {
+          const info = getCategoryInfo(tx.type, tx.category);
+          const dateLabel = tx.date === today ? 'اليوم' : (tx.date === yest ? 'أمس' : tx.date);
+          const title = tx.note ? escapeHtml(tx.note) : info.label;
+          const sign = tx.type === 'income' ? '+' : '-';
+          return `
+            <div class="tx-row" onclick="openTxModal('${tx.type}', '${tx.id}')">
+              <div class="tx-right">
+                <span class="tx-ico">${info.icon}</span>
+                <div style="min-width:0;">
+                  <div class="tx-title">${title}</div>
+                  <div class="tx-sub">${info.label} • ${dateLabel}</div>
+                </div>
+              </div>
+              <div class="tx-amt ${tx.type === 'income' ? 'inc' : 'exp'}">${sign}${formatMoney(tx.amount)} ${cur}</div>
+            </div>`;
+        }).join('');
+      }
+    }
+
+    function openTxModal(type, txId) {
+      const fin = ensureFinanceState();
+      editingTxId = txId;
+      const existing = txId ? fin.transactions.find(x => x.id === txId) : null;
+      txModalType = existing ? existing.type : (type || 'expense');
+      txSelectedCat = existing ? existing.category : (txModalType === 'income' ? 'salary' : 'food');
+
+      document.getElementById('modal-tx-title').textContent = existing
+        ? 'تعديل العملية'
+        : (txModalType === 'income' ? 'إضافة دخل جديد' : 'إضافة مصروف جديد');
+      document.getElementById('tx-currency-hint').textContent = fin.currency || 'ل.س';
+      document.getElementById('tx-amount-input').value = existing ? existing.amount : '';
+      document.getElementById('tx-note-input').value = existing ? (existing.note || '') : '';
+      document.getElementById('tx-date-input').value = existing
+        ? existing.date
+        : (finYear === new Date().getFullYear() && finMonth === new Date().getMonth()
+            ? getTodayStr()
+            : `${getMonthPrefix(finYear, finMonth)}-01`);
+      document.getElementById('btn-delete-tx').style.display = existing ? 'block' : 'none';
+
+      renderTxModalControls();
+      updateTxPreview();
+      openModal('modal-tx');
+      setTimeout(() => document.getElementById('tx-amount-input').focus(), 120);
+    }
+
+    function setTxModalType(type) {
+      txModalType = type;
+      const validList = type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+      if (!validList.some(c => c.id === txSelectedCat)) txSelectedCat = validList[0].id;
+      if (!editingTxId) {
+        document.getElementById('modal-tx-title').textContent = type === 'income' ? 'إضافة دخل جديد' : 'إضافة مصروف جديد';
+      }
+      renderTxModalControls();
+    }
+
+    function renderTxModalControls() {
+      document.getElementById('tx-type-exp').className = `type-toggle-btn ${txModalType === 'expense' ? 'active-exp' : ''}`;
+      document.getElementById('tx-type-inc').className = `type-toggle-btn ${txModalType === 'income' ? 'active-inc' : ''}`;
+      const list = txModalType === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+      document.getElementById('tx-cat-picker').innerHTML = list.map(c => `
+        <button type="button" class="cat-pick-btn ${txSelectedCat === c.id ? 'active' : ''}" onclick="pickTxCategory('${c.id}')">
+          <span style="font-size:19px;">${c.icon}</span>
+          <span>${c.label}</span>
+        </button>`).join('');
+    }
+
+    function pickTxCategory(catId) {
+      txSelectedCat = catId;
+      renderTxModalControls();
+    }
+
+    function updateTxPreview() {
+      const val = Number(document.getElementById('tx-amount-input').value);
+      const cur = ensureFinanceState().currency || 'ل.س';
+      document.getElementById('tx-amount-preview').textContent = val > 0 ? `${formatMoney(val)} ${cur}` : '';
+    }
+
+    function saveTxModal() {
+      const fin = ensureFinanceState();
+      const amount = Number(document.getElementById('tx-amount-input').value);
+      const note = document.getElementById('tx-note-input').value.trim();
+      const date = document.getElementById('tx-date-input').value || getTodayStr();
+      if (!amount || amount <= 0) return showToast('أدخل مبلغاً صحيحاً أكبر من صفر');
+
+      if (editingTxId) {
+        const tx = fin.transactions.find(x => x.id === editingTxId);
+        if (tx) {
+          tx.type = txModalType;
+          tx.amount = amount;
+          tx.category = txSelectedCat;
+          tx.note = note;
+          tx.date = date;
+        }
+      } else {
+        fin.transactions.push({
+          id: 'tx_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+          type: txModalType,
+          amount,
+          category: txSelectedCat,
+          note,
+          date,
+          createdAt: Date.now()
+        });
+      }
+
+      // Jump view to transaction's month
+      const parts = date.split('-');
+      if (parts.length === 3) {
+        finYear = Number(parts[0]);
+        finMonth = Number(parts[1]) - 1;
+      }
+
+      saveState();
+      closeModal('modal-tx');
+      renderFinanceTab();
+      renderTodayTab();
+      showToast(editingTxId ? 'تم تعديل العملية ✓' : (txModalType === 'income' ? 'تم تسجيل الدخل 💵' : 'تم تسجيل المصروف ✓'));
+    }
+
+    function deleteEditingTx() {
+      if (!editingTxId) return;
+      const fin = ensureFinanceState();
+      fin.transactions = fin.transactions.filter(x => x.id !== editingTxId);
+      saveState();
+      closeModal('modal-tx');
+      renderFinanceTab();
+      renderTodayTab();
+      showToast('تم حذف العملية');
+    }
+
+    // ===== Currency & Budget Modal =====
+    function openCurrencyModal() {
+      const fin = ensureFinanceState();
+      tempSelectedCurrency = fin.currency || 'ل.س';
+      document.getElementById('fin-budget-input').value = fin.monthlyBudget > 0 ? fin.monthlyBudget : '';
+      document.getElementById('currency-search-input').value = '';
+      document.getElementById('custom-currency-input').value = '';
+      renderCurrencyList();
+      openModal('modal-currency');
+    }
+
+    function renderCurrencyList() {
+      const q = document.getElementById('currency-search-input').value.trim().toLowerCase();
+      const filtered = WORLD_CURRENCIES.filter(c =>
+        !q || c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q) || c.sym.toLowerCase().includes(q)
+      );
+      document.getElementById('currency-grid').innerHTML = filtered.map(c => `
+        <button type="button" class="currency-opt ${tempSelectedCurrency === c.sym ? 'active' : ''}" onclick="selectCurrencyOption('${escapeAttr(c.sym)}')">
+          <div style="min-width:0;">
+            <div style="font-size:12px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.name}</div>
+            <div style="font-size:10px;color:var(--muted);">${c.code}</div>
+          </div>
+          <span class="currency-sym">${c.sym}</span>
+        </button>`).join('') || `<p class="card-sub" style="grid-column:1/-1;text-align:center;margin:8px 0;">استخدم خانة «عملة مخصصة» بالأسفل لكتابة أي رمز تريده.</p>`;
+    }
+
+    function selectCurrencyOption(sym) {
+      tempSelectedCurrency = sym;
+      renderCurrencyList();
+    }
+
+    function applyCustomCurrency() {
+      const custom = document.getElementById('custom-currency-input').value.trim();
+      if (!custom) return showToast('اكتب رمز العملة أولاً');
+      tempSelectedCurrency = custom;
+      showToast(`تم اختيار العملة: ${custom}`);
+      renderCurrencyList();
+    }
+
+    function saveFinanceSettings() {
+      const fin = ensureFinanceState();
+      const custom = document.getElementById('custom-currency-input').value.trim();
+      fin.currency = custom || tempSelectedCurrency || 'ل.س';
+      const bVal = Number(document.getElementById('fin-budget-input').value);
+      fin.monthlyBudget = bVal > 0 ? bVal : 0;
+      saveState();
+      closeModal('modal-currency');
+      renderFinanceTab();
+      renderTodayTab();
+      showToast(`تم حفظ العملة (${fin.currency}) والإعدادات ✓`);
     }
 
     // ===== Dedicated Prayers Page Rendering & Interactions =====
@@ -1939,7 +2533,6 @@
         const statusHtml = isDone
           ? `<button type="button" class="prayer-status-tag ${status}" onclick="event.stopPropagation(); cyclePrayerStatus('${p.id}')">${PRAYER_STATUS_LABELS[status]}</button>`
           : `<span class="prayer-status-muted">لم تُسجّل بعد</span>`;
-
         return `
           <div class="prayer-row ${isDone ? 'done' : ''}" onclick="togglePrayer('${p.id}')">
             <div class="prayer-right">
@@ -1953,7 +2546,6 @@
           </div>`;
       }).join('');
 
-      // Weekly Commitment Strip (Sat -> Fri)
       const base = new Date(activeDateStr + 'T12:00:00');
       const offsetFromSat = (base.getDay() + 1) % 7;
       const satDate = new Date(base.getTime() - offsetFromSat * 86400000);
@@ -1971,7 +2563,6 @@
           </div>`;
       }).join('');
 
-      // Sunnah & Nawafil Card
       const duha = !!log.sunnah.duha;
       const afterAdhkar = !!log.sunnah.afterPrayerAdhkar;
       const rakahs = countRawatibRakahs(log);
@@ -1980,31 +2571,26 @@
 
       document.getElementById('sunnah-items').innerHTML = `
         <button type="button" class="sunnah-pill ${duha ? 'done' : ''}" onclick="toggleSunnahFlag('duha')">
-          <span>صلاة الضحى</span>
-          <span>${duha ? '✓' : '○'}</span>
+          <span>صلاة الضحى</span><span>${duha ? '✓' : '○'}</span>
         </button>
         <button type="button" class="sunnah-pill ${rakahs >= 12 ? 'done' : ''}" onclick="openRawatibModal()" style="flex-direction:column;align-items:stretch;gap:2px;">
           <div style="display:flex;justify-content:space-between;width:100%;">
-            <span>السنن الرواتب</span>
-            <span style="color:var(--gold);">${rakahs} من 12</span>
+            <span>السنن الرواتب</span><span style="color:var(--gold);">${rakahs} من 12</span>
           </div>
           <div class="sunnah-mini-bar"><div class="sunnah-mini-fill" style="width:${Math.min(100, (rakahs/12)*100)}%;"></div></div>
         </button>
         <button type="button" class="sunnah-pill ${afterAdhkar ? 'done' : ''}" onclick="toggleSunnahFlag('afterPrayerAdhkar')">
-          <span>الأذكار بعد الصلاة</span>
-          <span>${afterAdhkar ? '✓' : '○'}</span>
+          <span>الأذكار بعد الصلاة</span><span>${afterAdhkar ? '✓' : '○'}</span>
         </button>
       `;
 
-      // Overall Prayer Stats
       let totalPrayers = 0, fullDays = 0, jamaahCount = 0;
       Object.values(state.logs).forEach(l => {
         if (!l || !l.prayers) return;
         let dayCnt = 0;
         PRAYERS_DEF.forEach(p => {
           if (l.prayers[p.id]) {
-            dayCnt++;
-            totalPrayers++;
+            dayCnt++; totalPrayers++;
             if (l.prayers[p.id] === 'jamaah') jamaahCount++;
           }
         });
@@ -2024,9 +2610,7 @@
         log.prayers[id] = null;
       } else {
         log.prayers[id] = 'ontime';
-        if (countPrayersDone(log) === 5) {
-          showToast('ما شاء الله! أتممت الصلوات الخمس اليوم 🕌');
-        }
+        if (countPrayersDone(log) === 5) showToast('ما شاء الله! أتممت الصلوات الخمس اليوم 🕌');
       }
       saveState();
       renderStatus();
@@ -2054,11 +2638,7 @@
       renderPrayersTab();
     }
 
-    function openRawatibModal() {
-      renderRawatibModal();
-      openModal('modal-rawatib');
-    }
-
+    function openRawatibModal() { renderRawatibModal(); openModal('modal-rawatib'); }
     function renderRawatibModal() {
       const log = getDayLog();
       const r = log.sunnah.rawatib;
@@ -2074,7 +2654,6 @@
           </div>`;
       }).join('');
     }
-
     function toggleRawatib(id) {
       const log = getDayLog();
       log.sunnah.rawatib[id] = !log.sunnah.rawatib[id];
@@ -2086,6 +2665,7 @@
 
     // ===== Main Dashboard Rendering =====
     function renderApp() {
+      ensureFinanceState();
       setTimeTheme(state.timeTheme || 'night');
       setLang(state.lang || 'ar');
 
@@ -2095,11 +2675,13 @@
       }
       document.getElementById('screen-onboarding').style.display = 'none';
       document.getElementById('screen-main').style.display = 'block';
+      updateHeaderChrome();
 
       renderHeroFlowers();
       renderStatus();
       renderTodayTab();
       renderPrayersTab();
+      renderFinanceTab();
       renderGoalsTab();
       renderCalendarTab();
       renderYearTab();
@@ -2111,15 +2693,24 @@
       document.getElementById('active-date-badge').textContent = isToday ? 'اليوم' : activeDateStr;
       document.getElementById('btn-back-today-main').style.display = isToday ? 'none' : 'inline-block';
 
-      // Compact Prayer Summary Card linking to separate Prayers Tab
+      // Quick Shortcut Cards for Prayers & Expenses
       const pDone = countPrayersDone(log);
       const dotsHtml = PRAYERS_DEF.map(p => `<span class="prayer-mini-dot ${log.prayers[p.id] ? 'done' : ''}"></span>`).join('');
-      document.getElementById('today-prayer-summary').innerHTML = `
-        <div>
-          <div style="font-size:15px;font-weight:800;color:#fff;">🕌 الصلوات الخمس <span style="color:var(--gold);font-size:14px;margin-inline-start:6px;">${pDone} من 5</span></div>
+      const fin = ensureFinanceState();
+      const now = new Date();
+      const curMonthExp = getMonthTransactions(now.getFullYear(), now.getMonth())
+        .filter(t => t.type === 'expense')
+        .reduce((s, t) => s + (Number(t.amount) || 0), 0);
+
+      document.getElementById('today-shortcuts').innerHTML = `
+        <div class="shortcut-card" onclick="switchTab('prayers')">
+          <div class="shortcut-top"><span>🕌 الصلوات</span><span style="color:var(--gold);">${pDone}/5</span></div>
           <div class="prayer-mini-dots">${dotsHtml}</div>
         </div>
-        <span class="prayer-go-chip">فتح الصفحة ←</span>
+        <div class="shortcut-card" onclick="switchTab('finance')">
+          <div class="shortcut-top"><span>💳 مصاريف الشهر</span><span style="font-size:11px;color:var(--muted);">فتح ←</span></div>
+          <div class="shortcut-val">${formatMoney(curMonthExp)} ${escapeHtml(fin.currency)}</div>
+        </div>
       `;
 
       // Habits Grid
@@ -2138,8 +2729,7 @@
       }).join('');
       const addBtn = state.habits.length < 12 ? `
         <button class="habit-add-card" onclick="openHabitModal(null)">
-          <span style="font-size:26px;">+</span>
-          <span>عادة جديدة</span>
+          <span style="font-size:26px;">+</span><span>عادة جديدة</span>
         </button>` : '';
       grid.innerHTML = cardsHtml + addBtn;
 
@@ -2225,63 +2815,30 @@
     function progressRingSVG(ratio) {
       const r = 15, c = 2 * Math.PI * r;
       const off = c * (1 - Math.max(0, Math.min(1, ratio)));
-      return `
-        <svg width="38" height="38" viewBox="0 0 38 38">
-          <circle cx="19" cy="19" r="${r}" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="3.5"/>
-          <circle cx="19" cy="19" r="${r}" fill="none" stroke="#fff" stroke-width="3.5"
-                  stroke-dasharray="${c}" stroke-dashoffset="${off}" stroke-linecap="round"
-                  transform="rotate(-90 19 19)"/>
-        </svg>`;
+      return `<svg width="38" height="38" viewBox="0 0 38 38"><circle cx="19" cy="19" r="${r}" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="3.5"/><circle cx="19" cy="19" r="${r}" fill="none" stroke="#fff" stroke-width="3.5" stroke-dasharray="${c}" stroke-dashoffset="${off}" stroke-linecap="round" transform="rotate(-90 19 19)"/></svg>`;
     }
 
     function toggleHabit(id) {
       const log = getDayLog();
       log.habits[id] = !log.habits[id];
       saveState();
-      renderHeroFlowers();
-      renderStatus();
-      renderTodayTab();
-      renderCalendarTab();
-      renderYearTab();
+      renderHeroFlowers(); renderStatus(); renderTodayTab(); renderCalendarTab(); renderYearTab();
     }
-
     function changeWater(delta) {
       const log = getDayLog();
       log.water = Math.max(0, Math.min(8, (log.water || 0) + delta));
-      saveState();
-      renderTodayTab();
+      saveState(); renderTodayTab();
       if (delta > 0 && log.water === 8) showToast('أحسنت! أتممت 8 أكواب ماء 💧');
     }
-
-    function toggleTopTask(idx) {
-      const log = getDayLog();
-      log.tasks[idx].done = !log.tasks[idx].done;
-      saveState();
-      renderTodayTab();
-    }
-    function updateTopTask(idx, val) {
-      const log = getDayLog();
-      log.tasks[idx].text = val;
-      saveState();
-    }
-
-    function setMood(m) {
-      const log = getDayLog();
-      log.mood = m;
-      saveState();
-      renderTodayTab();
-    }
-    function saveGratitude(val) {
-      const log = getDayLog();
-      log.gratitude = val;
-      saveState();
-    }
+    function toggleTopTask(idx) { const log = getDayLog(); log.tasks[idx].done = !log.tasks[idx].done; saveState(); renderTodayTab(); }
+    function updateTopTask(idx, val) { const log = getDayLog(); log.tasks[idx].text = val; saveState(); }
+    function setMood(m) { const log = getDayLog(); log.mood = m; saveState(); renderTodayTab(); }
+    function saveGratitude(val) { const log = getDayLog(); log.gratitude = val; saveState(); }
 
     function openAdhkar(mode) {
       activeAdhkarMode = mode;
       document.getElementById('modal-adhkar-title').textContent = mode === 'morning' ? 'أذكار الصباح' : 'أذكار المساء';
-      renderAdhkarModal();
-      openModal('modal-adhkar');
+      renderAdhkarModal(); openModal('modal-adhkar');
     }
     function renderAdhkarModal() {
       const list = activeAdhkarMode === 'morning' ? ADHKAR_MORNING : ADHKAR_EVENING;
@@ -2290,14 +2847,7 @@
       document.getElementById('adhkar-list').innerHTML = list.map((item, i) => {
         const cur = map[i] || 0;
         const done = cur >= item.count;
-        return `
-          <div class="dhikr-item ${done ? 'done' : ''}" onclick="tapDhikr(${i})">
-            <p class="dhikr-text">${item.text}</p>
-            <div class="dhikr-foot">
-              <span>${done ? 'تم بحمد الله ✓' : 'اضغط للعدّ'}</span>
-              <span class="dhikr-count-badge">${cur} / ${item.count}</span>
-            </div>
-          </div>`;
+        return `<div class="dhikr-item ${done ? 'done' : ''}" onclick="tapDhikr(${i})"><p class="dhikr-text">${item.text}</p><div class="dhikr-foot"><span>${done ? 'تم بحمد الله ✓' : 'اضغط للعدّ'}</span><span class="dhikr-count-badge">${cur} / ${item.count}</span></div></div>`;
       }).join('');
     }
     function tapDhikr(idx) {
@@ -2305,20 +2855,12 @@
       const log = getDayLog();
       const map = activeAdhkarMode === 'morning' ? log.adhkarMorning : log.adhkarEvening;
       const cur = map[idx] || 0;
-      if (cur < list[idx].count) {
-        map[idx] = cur + 1;
-        saveState();
-        renderAdhkarModal();
-        renderTodayTab();
-      }
+      if (cur < list[idx].count) { map[idx] = cur + 1; saveState(); renderAdhkarModal(); renderTodayTab(); }
     }
     function resetCurrentAdhkar() {
       const log = getDayLog();
-      if (activeAdhkarMode === 'morning') log.adhkarMorning = {};
-      else log.adhkarEvening = {};
-      saveState();
-      renderAdhkarModal();
-      renderTodayTab();
+      if (activeAdhkarMode === 'morning') log.adhkarMorning = {}; else log.adhkarEvening = {};
+      saveState(); renderAdhkarModal(); renderTodayTab();
     }
 
     function openHabitModal(habitId) {
@@ -2329,17 +2871,15 @@
       selectedFlowerType = existing ? existing.flower : FLOWER_TYPES[state.habits.length % FLOWER_TYPES.length].id;
       selectedFlowerColor = existing ? existing.color : FLOWER_COLORS[state.habits.length % FLOWER_COLORS.length];
       document.getElementById('btn-delete-habit').style.display = existing ? 'block' : 'none';
-      renderHabitModalPickers();
-      openModal('modal-habit');
+      renderHabitModalPickers(); openModal('modal-habit');
     }
     function renderHabitModalPickers() {
       document.getElementById('edit-flower-types').innerHTML = FLOWER_TYPES.map(f => `
         <button type="button" class="flower-type-btn ${selectedFlowerType === f.id ? 'active' : ''}" onclick="pickFlowerType('${f.id}')">
-          <div style="width:36px;height:42px;">${flowerSVG(f.id, selectedFlowerColor, true)}</div>
-          <span>${f.label}</span>
+          <div style="width:36px;height:42px;">${flowerSVG(f.id, selectedFlowerColor, true)}</div><span>${f.label}</span>
         </button>`).join('');
-      document.getElementById('edit-flower-colors').innerHTML = FLOWER_COLORS.map(c => `
-        <div class="color-dot ${selectedFlowerColor === c ? 'active' : ''}" style="background:${c};" onclick="pickFlowerColor('${c}')"></div>`
+      document.getElementById('edit-flower-colors').innerHTML = FLOWER_COLORS.map(c =>
+        `<div class="color-dot ${selectedFlowerColor === c ? 'active' : ''}" style="background:${c};" onclick="pickFlowerColor('${c}')"></div>`
       ).join('');
     }
     function pickFlowerType(t) { selectedFlowerType = t; renderHabitModalPickers(); }
@@ -2352,24 +2892,14 @@
         if (h) { h.name = name; h.flower = selectedFlowerType; h.color = selectedFlowerColor; }
       } else {
         if (state.habits.length >= 12) return showToast('الحد الأقصى 12 عادة');
-        state.habits.push({
-          id: 'h_' + Date.now(), name, flower: selectedFlowerType, color: selectedFlowerColor
-        });
+        state.habits.push({ id: 'h_' + Date.now(), name, flower: selectedFlowerType, color: selectedFlowerColor });
       }
-      saveState();
-      closeModal('modal-habit');
-      renderHeroFlowers();
-      renderStatus();
-      renderTodayTab();
+      saveState(); closeModal('modal-habit'); renderHeroFlowers(); renderStatus(); renderTodayTab();
     }
     function deleteEditingHabit() {
       if (!editingHabitId) return;
       state.habits = state.habits.filter(h => h.id !== editingHabitId);
-      saveState();
-      closeModal('modal-habit');
-      renderHeroFlowers();
-      renderStatus();
-      renderTodayTab();
+      saveState(); closeModal('modal-habit'); renderHeroFlowers(); renderStatus(); renderTodayTab();
     }
 
     function renderGoalsTab() {
@@ -2392,54 +2922,34 @@
           <input type="text" class="field" style="margin:8px 0 0;padding:9px 12px;font-size:13px;" value="${escapeAttr(g.nextStep || '')}" placeholder="الخطوة العملية الجاية..." oninput="updateGoalStep('${g.id}', this.value)" />
         </div>`).join('');
     }
-    function openGoalModal() {
-      document.getElementById('goal-title-input').value = '';
-      document.getElementById('goal-step-input').value = '';
-      openModal('modal-goal');
-    }
+    function openGoalModal() { document.getElementById('goal-title-input').value = ''; document.getElementById('goal-step-input').value = ''; openModal('modal-goal'); }
     function saveGoalModal() {
       const title = document.getElementById('goal-title-input').value.trim();
       if (!title) return showToast('اكتب عنوان الهدف');
       const nextStep = document.getElementById('goal-step-input').value.trim();
       state.goals.push({ id: 'g_' + Date.now(), title, progress: 0, nextStep });
-      saveState();
-      closeModal('modal-goal');
-      renderGoalsTab();
-      renderTodayTab();
+      saveState(); closeModal('modal-goal'); renderGoalsTab(); renderTodayTab();
     }
-    function updateGoalProgress(id, val) {
-      const g = state.goals.find(x => x.id === id);
-      if (g) { g.progress = Number(val); saveState(); renderGoalsTab(); renderTodayTab(); }
-    }
-    function updateGoalStep(id, val) {
-      const g = state.goals.find(x => x.id === id);
-      if (g) { g.nextStep = val; saveState(); renderTodayTab(); }
-    }
-    function deleteGoal(id) {
-      state.goals = state.goals.filter(x => x.id !== id);
-      saveState();
-      renderGoalsTab();
-      renderTodayTab();
-    }
+    function updateGoalProgress(id, val) { const g = state.goals.find(x => x.id === id); if (g) { g.progress = Number(val); saveState(); renderGoalsTab(); renderTodayTab(); } }
+    function updateGoalStep(id, val) { const g = state.goals.find(x => x.id === id); if (g) { g.nextStep = val; saveState(); renderTodayTab(); } }
+    function deleteGoal(id) { state.goals = state.goals.filter(x => x.id !== id); saveState(); renderGoalsTab(); renderTodayTab(); }
 
-    function openEventModal() {
-      document.getElementById('event-title-input').value = '';
-      document.getElementById('event-date-input').value = getTodayStr();
-      openModal('modal-event');
-    }
+    function openEventModal() { document.getElementById('event-title-input').value = ''; document.getElementById('event-date-input').value = getTodayStr(); openModal('modal-event'); }
     function saveEventModal() {
       const title = document.getElementById('event-title-input').value.trim();
       const date = document.getElementById('event-date-input').value;
       if (!title || !date) return showToast('أدخل اسم وتاريخ الموعد');
       state.events.push({ id: 'ev_' + Date.now(), title, date });
-      saveState();
-      closeModal('modal-event');
-      renderTodayTab();
+      saveState(); closeModal('modal-event'); renderTodayTab();
     }
-    function deleteEvent(id) {
-      state.events = state.events.filter(e => e.id !== id);
-      saveState();
-      renderTodayTab();
+    function deleteEvent(id) { state.events = state.events.filter(e => e.id !== id); saveState(); renderTodayTab(); }
+
+    // ===== History Tab (Calendar + Year Garden) =====
+    function switchHistorySub(sub) {
+      document.getElementById('seg-cal').classList.toggle('active', sub === 'calendar');
+      document.getElementById('seg-year').classList.toggle('active', sub === 'year');
+      document.getElementById('history-calendar-box').style.display = sub === 'calendar' ? 'block' : 'none';
+      document.getElementById('history-year-box').style.display = sub === 'year' ? 'block' : 'none';
     }
 
     function shiftMonth(delta) {
@@ -2449,14 +2959,12 @@
       renderCalendarTab();
     }
     function renderCalendarTab() {
-      const monthsAr = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-      document.getElementById('cal-month-label').textContent = `${monthsAr[calMonth]} ${calYear}`;
+      document.getElementById('cal-month-label').textContent = `${MONTHS_AR[calMonth]} ${calYear}`;
       const dows = ['ح','ن','ث','ر','خ','ج','س'];
       const firstDay = new Date(calYear, calMonth, 1).getDay();
       const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
       const today = getTodayStr();
       const totalH = state.habits.length || 1;
-
       let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join('');
       for (let i = 0; i < firstDay; i++) html += `<div></div>`;
       for (let d = 1; d <= daysInMonth; d++) {
@@ -2466,22 +2974,14 @@
         const pDone = countPrayersDone(log);
         const ratio = Math.max(done / totalH, pDone / 5);
         const dotColor = ratio >= 0.8 ? '#f5c84c' : (ratio > 0 ? '#4cd495' : 'transparent');
-        html += `
-          <div class="cal-cell ${ds === today ? 'today' : ''} ${ds === activeDateStr ? 'selected' : ''}" onclick="selectDate('${ds}', false)">
-            <span>${d}</span>
-            <span class="cal-dot" style="background:${dotColor};"></span>
-          </div>`;
+        html += `<div class="cal-cell ${ds === today ? 'today' : ''} ${ds === activeDateStr ? 'selected' : ''}" onclick="selectDate('${ds}', false)"><span>${d}</span><span class="cal-dot" style="background:${dotColor};"></span></div>`;
       }
       document.getElementById('cal-grid').innerHTML = html;
     }
 
     function selectDate(ds, stayOnTab = false) {
       activeDateStr = ds;
-      renderHeroFlowers();
-      renderStatus();
-      renderTodayTab();
-      renderPrayersTab();
-      renderCalendarTab();
+      renderHeroFlowers(); renderStatus(); renderTodayTab(); renderPrayersTab(); renderCalendarTab();
       if (!stayOnTab) switchTab('today');
       showToast(ds === getTodayStr() ? 'رجعت لليوم' : `عرض يوم ${ds}`);
     }
@@ -2491,7 +2991,6 @@
       const totalH = state.habits.length || 1;
       let totalBlooms = 0, totalPrayers = 0, activeDays = 0;
       const cells = [];
-
       const start = new Date(year, 0, 1);
       for (let i = 0; i < 365; i++) {
         const d = new Date(start.getTime() + i * 86400000);
@@ -2499,24 +2998,20 @@
         const log = state.logs[ds];
         const done = log ? state.habits.filter(h => log.habits?.[h.id]).length : 0;
         const pDone = countPrayersDone(log);
-        totalBlooms += done;
-        totalPrayers += pDone;
+        totalBlooms += done; totalPrayers += pDone;
         if (done > 0 || pDone > 0) activeDays++;
         const ratio = Math.max(done / totalH, pDone / 5);
         const cls = ratio === 0 ? '' : (ratio < 0.35 ? 'l1' : ratio < 0.7 ? 'l2' : ratio < 1 ? 'l3' : 'l4');
         cells.push(`<div class="year-cell ${cls}" title="${ds}: ${done}/${state.habits.length} عادات • ${pDone}/5 صلوات"></div>`);
       }
-
       Object.entries(state.logs).forEach(([ds, log]) => {
         if (!ds.startsWith('2027-')) {
           const done = state.habits.filter(h => log.habits?.[h.id]).length;
           const pDone = countPrayersDone(log);
-          totalBlooms += done;
-          totalPrayers += pDone;
+          totalBlooms += done; totalPrayers += pDone;
           if (done > 0 || pDone > 0) activeDays++;
         }
       });
-
       document.getElementById('year-stats').innerHTML = `
         <div class="stats-mini"><strong>${totalPrayers}</strong><span>صلاة مسجّلة</span></div>
         <div class="stats-mini"><strong>${totalBlooms}</strong><span>وردة مفتّحة</span></div>
@@ -2526,9 +3021,11 @@
     }
 
     function switchTab(tab) {
+      currentTab = tab;
       document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
       document.getElementById('tab-' + tab).classList.add('active');
       document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.tab === tab));
+      updateHeaderChrome();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     function openModal(id) { document.getElementById(id).classList.add('open'); }
@@ -2543,17 +3040,9 @@
     function updateProfileName() {
       const v = document.getElementById('settings-name-input').value.trim();
       if (!v) return;
-      state.name = v;
-      saveState();
-      updateGreeting();
-      showToast('تم حفظ الاسم');
+      state.name = v; saveState(); updateGreeting(); showToast('تم حفظ الاسم');
     }
-    function reopenOnboarding() {
-      closeModal('modal-settings');
-      state.planted = false;
-      saveState();
-      renderApp();
-    }
+    function reopenOnboarding() { closeModal('modal-settings'); state.planted = false; saveState(); renderApp(); }
     function exportBackup() {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
@@ -2570,13 +3059,10 @@
         try {
           const parsed = JSON.parse(reader.result);
           state = Object.assign(defaultState(), parsed);
-          saveState();
-          closeModal('modal-settings');
-          renderApp();
+          ensureFinanceState();
+          saveState(); closeModal('modal-settings'); renderApp();
           showToast('تم استيراد النسخة الاحتياطية بنجاح');
-        } catch {
-          showToast('ملف غير صالح');
-        }
+        } catch { showToast('ملف غير صالح'); }
       };
       reader.readAsText(file);
     }
@@ -2589,6 +3075,7 @@
     // ===== Bootstrap & Auto-Login =====
     document.getElementById('splash-logo').innerHTML = renderBrandLogoSVG(46);
     document.getElementById('auth-logo').innerHTML = renderBrandLogoSVG(46);
+    document.getElementById('compact-logo').innerHTML = renderBrandLogoSVG(26);
 
     function enterApp(user) {
       const alreadyActive = currentUser && currentUser.id === user.id &&
@@ -2632,18 +3119,9 @@
         const { data } = await sb.auth.getSession();
         session = data?.session || null;
       } catch {}
-
-      if (session && session.user) {
-        enterApp(session.user);
-        return;
-      }
-
+      if (session && session.user) { enterApp(session.user); return; }
       const remembered = getRememberedUser();
-      if (remembered && remembered.id) {
-        enterApp(remembered);
-        return;
-      }
-
+      if (remembered && remembered.id) { enterApp(remembered); return; }
       showLoginScreen();
     }
 
