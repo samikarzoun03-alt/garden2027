@@ -7,7 +7,11 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="جنينة 2027" />
   <title>جنينة 2027 — متابعة العادات والأهداف</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" id="apple-icon-link" href="icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -74,7 +78,6 @@
     }
     button, input, textarea, select { font-family: inherit; }
 
-    /* Views */
     .view { display: none; min-height: 100vh; }
     .view.active { display: block; }
 
@@ -224,15 +227,22 @@
       100% { transform: scale(1); }
     }
 
-    /* Status + Time Switcher Bar */
     .status-bar {
       margin: 12px 14px 10px;
       background: var(--card); border: 1px solid var(--border);
       border-radius: 20px; padding: 12px 14px;
       display: flex; flex-direction: column; align-items: center; gap: 10px;
     }
-    .status-text { font-size: 13px; color: var(--muted); font-weight: 700; }
-    .status-text strong { color: #fff; font-size: 15px; }
+    .status-text {
+      font-size: 13px; color: var(--muted); font-weight: 700;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px;
+    }
+    .status-text strong { color: #fff; font-size: 14px; }
+    .status-prayer-pill {
+      color: var(--gold); background: rgba(245, 200, 76, 0.12);
+      border: 1px solid rgba(245, 200, 76, 0.28);
+      padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 800;
+    }
     .time-pills {
       display: inline-flex; align-items: center; gap: 6px;
       background: var(--card-inner); padding: 4px; border-radius: 999px;
@@ -246,7 +256,6 @@
     }
     .time-pill.active { background: var(--gold); color: var(--gold-text); }
 
-    /* ===== Cards & Sections ===== */
     .container { padding: 4px 14px 16px; display: flex; flex-direction: column; gap: 14px; }
     .card {
       background: var(--card); border: 1px solid var(--border);
@@ -254,11 +263,10 @@
     }
     .card-title {
       margin: 0 0 6px; font-size: 18px; font-weight: 800; color: #fff;
-      display: flex; align-items: center; justify-content: space-between;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
     .card-sub { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
 
-    /* Onboarding Chips */
     .input-row { display: flex; gap: 8px; margin-bottom: 12px; }
     .input-row .field { margin-bottom: 0; flex: 1; }
     .btn-add-sm {
@@ -284,17 +292,147 @@
     .quick-nav {
       display: flex; align-items: center; justify-content: space-between;
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 999px; padding: 6px 10px; margin: 0 14px 10px;
-      overflow-x: auto; gap: 4px;
+      border-radius: 999px; padding: 5px 7px; margin: 0 14px 10px;
+      overflow-x: auto; gap: 4px; scrollbar-width: none;
     }
+    .quick-nav::-webkit-scrollbar { display: none; }
     .quick-nav button {
       background: transparent; border: none; color: #dbe3ff;
-      font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 999px;
-      cursor: pointer; white-space: nowrap;
+      font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px;
+      cursor: pointer; white-space: nowrap; transition: 0.18s;
     }
-    .quick-nav button:hover, .quick-nav button.active {
+    .quick-nav button.active {
+      background: var(--gold); color: var(--gold-text); font-weight: 800;
+    }
+
+    /* ===== Five Daily Prayers Section ===== */
+    .prayer-card {
+      border: 1px solid rgba(245, 200, 76, 0.2);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+    }
+    .prayer-header-left {
+      display: flex; align-items: center; gap: 8px;
+    }
+    .prayer-count-badge {
+      color: var(--gold); font-size: 15px; font-weight: 800;
+    }
+    .prayer-progress-track {
+      width: 100%; height: 7px; background: var(--card-inner);
+      border-radius: 999px; overflow: hidden; margin: 10px 0 14px;
+      border: 1px solid var(--border);
+    }
+    .prayer-progress-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #d9a72b, #f5c84c, #ffe388);
+      border-radius: 999px;
+      box-shadow: 0 0 10px rgba(245, 200, 76, 0.55);
+      transition: width 0.35s ease;
+    }
+    .prayer-list { display: flex; flex-direction: column; gap: 9px; }
+    .prayer-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 15px; padding: 11px 13px;
+      cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    .prayer-row.done {
+      border-color: rgba(245, 200, 76, 0.62);
+      background: linear-gradient(90deg, rgba(245, 200, 76, 0.09), var(--card-inner) 70%);
+      box-shadow: 0 0 14px rgba(245, 200, 76, 0.12);
+    }
+    .prayer-right {
+      display: flex; align-items: center; gap: 10px; min-width: 0;
+    }
+    .prayer-icon {
+      width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
+      color: var(--gold); flex-shrink: 0;
+    }
+    .prayer-row:not(.done) .prayer-icon { color: #9aa7d1; }
+    .prayer-name {
+      font-size: 15px; font-weight: 800; color: #fff;
+    }
+    .prayer-status-tag {
+      border: none; font-size: 12px; font-weight: 700;
+      padding: 3px 10px; border-radius: 999px; cursor: pointer;
+      transition: 0.15s;
+    }
+    .prayer-status-tag.ontime {
       background: rgba(245, 200, 76, 0.16); color: var(--gold);
+      border: 1px solid rgba(245, 200, 76, 0.35);
     }
+    .prayer-status-tag.jamaah {
+      background: rgba(76, 212, 149, 0.16); color: #6be8ad;
+      border: 1px solid rgba(76, 212, 149, 0.38);
+    }
+    .prayer-status-tag.qada {
+      background: rgba(142, 155, 194, 0.18); color: #c9d3f2;
+      border: 1px solid rgba(142, 155, 194, 0.35);
+    }
+    .prayer-status-muted {
+      font-size: 12px; color: var(--muted); font-weight: 600;
+    }
+    .prayer-check {
+      width: 26px; height: 26px; border-radius: 50%;
+      border: 2px solid #4d5a87; background: transparent;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--gold-text); font-size: 14px; font-weight: 900;
+      cursor: pointer; flex-shrink: 0; transition: 0.2s;
+    }
+    .prayer-row.done .prayer-check {
+      background: var(--gold); border-color: var(--gold);
+      box-shadow: 0 0 12px rgba(245, 200, 76, 0.45);
+    }
+    .prayer-tip {
+      margin: 10px 2px 0; font-size: 11px; color: var(--muted); text-align: start;
+    }
+
+    /* Weekly Commitment Strip */
+    .week-strip {
+      margin-top: 14px; padding: 12px;
+      background: var(--card-inner); border: 1px solid var(--border);
+      border-radius: 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .week-label { font-size: 13px; font-weight: 800; color: var(--gold); white-space: nowrap; }
+    .week-days { display: flex; align-items: center; gap: 5px; }
+    .week-day {
+      width: 29px; padding: 5px 0; border-radius: 10px;
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      cursor: pointer; transition: 0.15s;
+    }
+    .week-day.active-day { border-color: var(--gold); background: rgba(245, 200, 76, 0.12); }
+    .week-day-letter { font-size: 11px; font-weight: 700; color: #dbe3ff; line-height: 1; }
+    .week-dot {
+      width: 12px; height: 12px; border-radius: 50%;
+      background: #2b3563; display: flex; align-items: center; justify-content: center;
+      font-size: 8px; font-weight: 900; color: var(--gold-text);
+    }
+    .week-dot.partial { background: rgba(245, 200, 76, 0.55); }
+    .week-dot.full { background: var(--gold); box-shadow: 0 0 8px rgba(245, 200, 76, 0.45); }
+
+    /* Sunnah & Nawafil Card */
+    .sunnah-card { padding: 14px 16px; }
+    .sunnah-items {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px;
+    }
+    .sunnah-pill {
+      flex: 1 1 auto; min-width: 110px;
+      background: var(--card-inner); border: 1px solid var(--border);
+      border-radius: 13px; padding: 9px 11px;
+      color: var(--muted); font-size: 12px; font-weight: 700;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      cursor: pointer; transition: 0.18s;
+    }
+    .sunnah-pill.done {
+      border-color: rgba(245, 200, 76, 0.5); color: var(--gold);
+      background: rgba(245, 200, 76, 0.08);
+    }
+    .sunnah-mini-bar {
+      width: 100%; height: 4px; background: var(--pill); border-radius: 999px;
+      overflow: hidden; margin-top: 5px;
+    }
+    .sunnah-mini-fill { height: 100%; background: var(--gold); transition: width 0.25s; }
 
     /* Habits Grid */
     .habits-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
@@ -330,7 +468,7 @@
     }
     .habit-add-card:hover { border-color: var(--gold); color: var(--gold); }
 
-    /* Water Tracker */
+    /* Water */
     .water-wrap { text-align: center; }
     .water-glass-box { width: 130px; height: 150px; margin: 8px auto 12px; }
     .water-dots { display: flex; justify-content: center; gap: 6px; margin-bottom: 14px; }
@@ -345,7 +483,7 @@
       background: var(--pill); color: #fff; font-size: 20px; font-weight: 800; cursor: pointer;
     }
 
-    /* Adhkar Cards */
+    /* Adhkar */
     .adhkar-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .dhikr-card {
       border-radius: 18px; padding: 14px; cursor: pointer;
@@ -360,7 +498,7 @@
     .dhikr-info span { font-size: 12px; opacity: 0.9; font-weight: 600; }
     .ring-wrap { width: 38px; height: 38px; position: relative; flex-shrink: 0; }
 
-    /* Top 3 Tasks */
+    /* Tasks */
     .task-row {
       display: flex; align-items: center; gap: 10px;
       background: var(--card-inner); border: 1px solid var(--border);
@@ -380,7 +518,6 @@
     }
     .task-input.done { text-decoration: line-through; color: var(--muted); }
 
-    /* Stats Card */
     .stat-big { font-size: 32px; font-weight: 800; color: #fff; line-height: 1.1; }
     .stat-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; }
     .next-step-box {
@@ -388,7 +525,6 @@
       padding-top: 10px; border-top: 1px solid var(--border);
     }
 
-    /* Mood & Gratitude */
     .mood-row { display: flex; justify-content: space-between; gap: 6px; margin-bottom: 14px; }
     .mood-btn {
       flex: 1; background: transparent; border: 1px solid transparent;
@@ -410,7 +546,6 @@
     }
     .gratitude-box:focus { border-color: var(--gold); }
 
-    /* Events */
     .event-item {
       display: flex; align-items: center; justify-content: space-between;
       background: var(--card-inner); border: 1px solid var(--border);
@@ -421,11 +556,9 @@
       padding: 4px 10px; border-radius: 10px; font-size: 12px; font-weight: 800;
     }
 
-    /* Tabs */
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
 
-    /* Goals Tab */
     .goal-card {
       background: var(--card-inner); border: 1px solid var(--border);
       border-radius: 16px; padding: 14px; margin-bottom: 10px;
@@ -437,7 +570,6 @@
     .goal-bar-fill { height: 100%; background: var(--gold); border-radius: 999px; transition: width 0.25s; }
     .goal-range { width: 100%; accent-color: var(--gold); cursor: pointer; }
 
-    /* Calendar Tab */
     .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
     .cal-dow { font-size: 11px; color: var(--muted); font-weight: 700; padding-bottom: 4px; }
@@ -451,14 +583,11 @@
     .cal-cell.selected { background: var(--gold); color: var(--gold-text); }
     .cal-dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 2px; }
 
-    /* Year Garden Tab */
     .year-grid {
       display: grid; grid-template-columns: repeat(19, 1fr); gap: 3px;
       margin-top: 10px; direction: ltr;
     }
-    .year-cell {
-      aspect-ratio: 1; border-radius: 3px; background: var(--card-inner);
-    }
+    .year-cell { aspect-ratio: 1; border-radius: 3px; background: var(--card-inner); }
     .year-cell.l1 { background: #265947; }
     .year-cell.l2 { background: #3b8c6b; }
     .year-cell.l3 { background: #74c476; }
@@ -471,7 +600,6 @@
     .stats-mini strong { display: block; font-size: 20px; color: var(--gold); }
     .stats-mini span { font-size: 11px; color: var(--muted); font-weight: 600; }
 
-    /* Bottom Navigation */
     .bottom-nav {
       position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
       width: 100%; max-width: 480px;
@@ -495,7 +623,6 @@
       margin-top: -18px; box-shadow: 0 8px 20px rgba(245, 200, 76, 0.35);
     }
 
-    /* Modals */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(6, 9, 22, 0.75);
       display: none; align-items: flex-end; justify-content: center;
@@ -534,6 +661,13 @@
     }
     .dhikr-item.done .dhikr-count-badge { background: var(--success); color: #0b2419; }
 
+    .rawatib-row {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--card-inner); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px 14px; margin-bottom: 9px; cursor: pointer;
+    }
+    .rawatib-row.done { border-color: rgba(245, 200, 76, 0.55); background: rgba(245, 200, 76, 0.08); }
+
     .color-dots { display: flex; gap: 10px; margin: 8px 0 14px; }
     .color-dot {
       width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
@@ -554,7 +688,7 @@
       background: #1c244d; color: var(--gold); border: 1px solid rgba(245, 200, 76, 0.35);
       padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700;
       z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.25s;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4); white-space: nowrap;
     }
     .toast.show { opacity: 1; }
   </style>
@@ -563,18 +697,17 @@
 
   <div id="toast" class="toast"></div>
 
-  <!-- 1. شاشة التحميل (Splash) -->
+  <!-- 1. شاشة التحميل -->
   <section id="view-splash" class="view active">
     <div class="brand-badge" id="splash-logo"></div>
     <div class="splash-text">عم نجهّز جنينة 2027...</div>
   </section>
 
-  <!-- 2. شاشة تسجيل الدخول (بالإيميل + رمز التحقق فقط) -->
+  <!-- 2. شاشة تسجيل الدخول -->
   <section id="view-auth" class="view">
     <div class="auth-card">
       <div class="brand-badge" id="auth-logo"></div>
 
-      <!-- المرحلة 1: مربعين فقط (إدخال الإيميل + إرسال الرمز) -->
       <div id="auth-step-email" class="auth-step active">
         <h1 class="auth-title">جنينة 2027</h1>
         <form onsubmit="handleSendOtp(event)">
@@ -583,7 +716,6 @@
         </form>
       </div>
 
-      <!-- المرحلة 2: صفحة كتابة الرمز -->
       <div id="auth-step-otp" class="auth-step">
         <h1 class="auth-title">تأكيد الرمز</h1>
         <p class="auth-sub">أدخل رمز التحقق المرسل إلى:</p>
@@ -600,10 +732,9 @@
     </div>
   </section>
 
-  <!-- 3. شاشة التطبيق الرئيسي (التهيئة + البستان) -->
+  <!-- 3. شاشة التطبيق الرئيسي -->
   <section id="view-app" class="view">
     <div class="app-wrap">
-      <!-- المشهد العلوي التفاعلي -->
       <header class="hero">
         <div class="hero-top">
           <div class="lang-switch">
@@ -636,7 +767,6 @@
               </linearGradient>
             </defs>
 
-            <!-- نجوم -->
             <g id="scene-stars" fill="#fff">
               <circle cx="52" cy="24" r="1.3" opacity="0.85"/>
               <circle cx="135" cy="18" r="1.6" opacity="0.7"/>
@@ -648,21 +778,17 @@
               <circle cx="280" cy="48" r="1.3" opacity="0.65"/>
             </g>
 
-            <!-- هلال (لليل) -->
             <g id="scene-moon">
               <path d="M84 30 A26 26 0 1 0 105 72 A21 21 0 1 1 84 30 Z" fill="#f7e6a3" />
             </g>
 
-            <!-- شمس (للنهار والغروب والشروق) -->
             <g id="scene-sun" style="display:none;">
               <circle cx="84" cy="52" r="24" fill="#ffd166" opacity="0.95"/>
               <circle cx="84" cy="52" r="34" fill="#ffd166" opacity="0.22"/>
             </g>
 
-            <!-- جبال بعيدة -->
             <path d="M0 112 Q95 86 210 105 T420 96 L420 125 L0 125 Z" fill="#131c42" opacity="0.55"/>
 
-            <!-- ماء -->
             <rect x="0" y="108" width="420" height="44" fill="url(#waterGrad)"/>
             <g stroke="#fff" stroke-opacity="0.16" stroke-width="2" stroke-linecap="round">
               <line x1="36" y1="120" x2="72" y2="120"/>
@@ -671,7 +797,6 @@
               <line x1="280" y1="124" x2="315" y2="124"/>
             </g>
 
-            <!-- نخلة يسار -->
             <g transform="translate(8, 56)">
               <path d="M12 92 Q15 62 18 32" stroke="#805336" stroke-width="8" fill="none" stroke-linecap="round"/>
               <path d="M18 32 Q-8 24 -18 38" stroke="#1f6343" stroke-width="7" fill="none" stroke-linecap="round"/>
@@ -682,7 +807,6 @@
               <circle cx="22" cy="38" r="3.5" fill="#d98b3c"/>
             </g>
 
-            <!-- قارب شراعي -->
             <g transform="translate(76, 56)">
               <line x1="65" y1="8" x2="65" y2="62" stroke="#6b4228" stroke-width="3"/>
               <path d="M62 10 L10 56 L62 56 Z" fill="#f7f1e1"/>
@@ -690,7 +814,6 @@
               <path d="M8 61 L100 61" stroke="#a86a40" stroke-width="2.5"/>
             </g>
 
-            <!-- بيت شامي مضيء يمين -->
             <g transform="translate(310, 62)">
               <rect x="20" y="0" width="32" height="32" rx="3" fill="#464575"/>
               <rect x="28" y="8" width="5" height="14" rx="2" fill="#2c2b4f"/>
@@ -703,7 +826,6 @@
               <path d="M78 72 L78 60 A7 7 0 0 1 92 60 L92 72 Z" fill="#ffe082"/>
             </g>
 
-            <!-- أرض الجنينة الخضراء -->
             <path d="M0 140 Q120 128 240 138 T420 134 L420 190 L0 190 Z" fill="url(#grassGrad)"/>
             <rect x="0" y="168" width="420" height="22" fill="#102b22" opacity="0.7"/>
             <g fill="#ffe082" opacity="0.85">
@@ -714,12 +836,10 @@
             </g>
           </svg>
 
-          <!-- صف الورود التفاعلي فوق العشب -->
           <div class="garden-flowers" id="hero-flowers"></div>
         </div>
       </header>
 
-      <!-- شريط العدّاد وتبديل وقت اليوم -->
       <div class="status-bar">
         <div class="status-text" id="hero-status"></div>
         <div class="time-pills">
@@ -730,7 +850,7 @@
         </div>
       </div>
 
-      <!-- ===== شاشة التهيئة الأولى (خلنا نزرع جنينتك) ===== -->
+      <!-- شاشة التهيئة الأولى -->
       <div id="screen-onboarding" style="display:none;">
         <div class="container">
           <div class="card">
@@ -761,25 +881,61 @@
               <button type="button" class="btn btn-soft" onclick="finishOnboarding(true)">شوف مثال جاهز</button>
             </div>
 
-            <p class="onboard-note">بياناتك محفوظة بحسابك ومحمية، وتقدر تاخد نسخة احتياطية منها بأي وقت من الإعدادات.</p>
+            <p class="onboard-note">بياناتك محفوظة بحسابك ومتزامنة تلقائياً على جميع أجهزتك.</p>
           </div>
         </div>
       </div>
 
-      <!-- ===== الواجهة الرئيسية (بعد الزراعة) ===== -->
+      <!-- الواجهة الرئيسية -->
       <div id="screen-main" style="display:none;">
-
-        <!-- تبويب 1: اليوم -->
         <div id="tab-today" class="tab-pane active">
-          <div class="quick-nav">
-            <button class="active" onclick="scrollToEl('sec-habits')">العادات</button>
-            <button onclick="scrollToEl('sec-water')">المي</button>
-            <button onclick="scrollToEl('sec-adhkar')">الأذكار</button>
-            <button onclick="scrollToEl('sec-tasks')">المهام</button>
-            <button onclick="scrollToEl('sec-mood')">المزاج</button>
+          <div class="quick-nav" id="quick-nav">
+            <button class="active" onclick="jumpSection(this, 'sec-prayers')">الصلوات</button>
+            <button onclick="jumpSection(this, 'sec-habits')">العادات</button>
+            <button onclick="jumpSection(this, 'sec-adhkar')">الأذكار</button>
+            <button onclick="jumpSection(this, 'sec-water')">المي</button>
+            <button onclick="jumpSection(this, 'sec-tasks')">المهام</button>
+            <button onclick="jumpSection(this, 'sec-mood')">المزاج</button>
           </div>
 
           <div class="container">
+            <!-- نظام تتبع الصلوات الخمس -->
+            <div class="card prayer-card" id="sec-prayers">
+              <div class="card-title">
+                <span class="prayer-header-left">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 3C10.5 4.8 9 6 9 8H15C15 6 13.5 4.8 12 3Z" fill="#f5c84c"/>
+                    <path d="M5 10H19V20H14V15.5C14 14.4 13.1 13.5 12 13.5C10.9 13.5 10 14.4 10 15.5V20H5V10Z" fill="#f5c84c"/>
+                    <rect x="2" y="7" width="2" height="13" rx="1" fill="#f5c84c"/>
+                    <rect x="20" y="7" width="2" height="13" rx="1" fill="#f5c84c"/>
+                  </svg>
+                  <span>الصلوات الخمس</span>
+                </span>
+                <span class="prayer-count-badge" id="prayers-count-label">0 من 5</span>
+              </div>
+
+              <div class="prayer-progress-track">
+                <div class="prayer-progress-fill" id="prayers-progress-fill"></div>
+              </div>
+
+              <div class="prayer-list" id="prayers-list"></div>
+              <p class="prayer-tip">اضغط على الصلاة لتسجيلها، واضغط على الشارة للتبديل بين «في وقتها» و«جماعة» و«قضاء».</p>
+
+              <div class="week-strip">
+                <span class="week-label">التزام الأسبوع</span>
+                <div class="week-days" id="prayers-week-days"></div>
+              </div>
+            </div>
+
+            <!-- سنن ونوافل اليوم -->
+            <div class="card sunnah-card" id="sec-sunnah">
+              <div class="card-title" style="font-size:16px;margin-bottom:2px;">
+                <span>سنن ونوافل اليوم</span>
+                <span style="font-size:12px;color:var(--gold);" id="sunnah-summary-label"></span>
+              </div>
+              <div class="sunnah-items" id="sunnah-items"></div>
+            </div>
+
             <!-- عادات اليوم -->
             <div class="card" id="sec-habits">
               <div class="card-title">
@@ -787,6 +943,26 @@
                 <span id="active-date-badge" style="font-size:12px;color:var(--gold);font-weight:700;"></span>
               </div>
               <div class="habits-grid" id="habits-grid"></div>
+            </div>
+
+            <!-- الأذكار -->
+            <div class="card" id="sec-adhkar" style="padding:12px;">
+              <div class="adhkar-grid">
+                <div class="dhikr-card dhikr-morning" onclick="openAdhkar('morning')">
+                  <div class="dhikr-info">
+                    <h4>أذكار الصباح</h4>
+                    <span id="dhikr-morning-count">0 من 13</span>
+                  </div>
+                  <div class="ring-wrap" id="dhikr-morning-ring"></div>
+                </div>
+                <div class="dhikr-card dhikr-evening" onclick="openAdhkar('evening')">
+                  <div class="dhikr-info">
+                    <h4>أذكار المساء</h4>
+                    <span id="dhikr-evening-count">0 من 14</span>
+                  </div>
+                  <div class="ring-wrap" id="dhikr-evening-ring"></div>
+                </div>
+              </div>
             </div>
 
             <!-- المي -->
@@ -829,26 +1005,6 @@
               </div>
             </div>
 
-            <!-- الأذكار -->
-            <div class="card" id="sec-adhkar" style="padding:12px;">
-              <div class="adhkar-grid">
-                <div class="dhikr-card dhikr-morning" onclick="openAdhkar('morning')">
-                  <div class="dhikr-info">
-                    <h4>أذكار الصباح</h4>
-                    <span id="dhikr-morning-count">0 من 13</span>
-                  </div>
-                  <div class="ring-wrap" id="dhikr-morning-ring"></div>
-                </div>
-                <div class="dhikr-card dhikr-evening" onclick="openAdhkar('evening')">
-                  <div class="dhikr-info">
-                    <h4>أذكار المساء</h4>
-                    <span id="dhikr-evening-count">0 من 14</span>
-                  </div>
-                  <div class="ring-wrap" id="dhikr-evening-ring"></div>
-                </div>
-              </div>
-            </div>
-
             <!-- أهم 3 اليوم -->
             <div class="card" id="sec-tasks">
               <h3 class="card-title">أهم 3 اليوم</h3>
@@ -883,7 +1039,6 @@
           </div>
         </div>
 
-        <!-- تبويب 2: الأهداف -->
         <div id="tab-goals" class="tab-pane">
           <div class="container">
             <div class="card">
@@ -897,7 +1052,6 @@
           </div>
         </div>
 
-        <!-- تبويب 3: الرزنامة -->
         <div id="tab-calendar" class="tab-pane">
           <div class="container">
             <div class="card">
@@ -907,12 +1061,11 @@
                 <button class="icon-btn" onclick="shiftMonth(1)">›</button>
               </div>
               <div class="cal-grid" id="cal-grid"></div>
-              <p class="card-sub" style="margin:14px 0 0;text-align:center;">اضغط على أي يوم لتشوف أو تعدّل إنجازك فيه.</p>
+              <p class="card-sub" style="margin:14px 0 0;text-align:center;">اضغط على أي يوم لتشوف أو تعدّل إنجازك وصلواتك فيه.</p>
             </div>
           </div>
         </div>
 
-        <!-- تبويب 4: حديقة السنة -->
         <div id="tab-year" class="tab-pane">
           <div class="container">
             <div class="card">
@@ -924,7 +1077,6 @@
           </div>
         </div>
 
-        <!-- شريط التنقل السفلي -->
         <nav class="bottom-nav">
           <button class="nav-item active" data-tab="today" onclick="switchTab('today')">
             <span style="font-size:19px;">🏠</span><span>اليوم</span>
@@ -944,7 +1096,18 @@
     </div>
   </section>
 
-  <!-- ===== النوافذ المنبثقة (Modals) ===== -->
+  <!-- Modals -->
+  <div class="modal-backdrop" id="modal-rawatib" onclick="closeModalOnBg(event,'modal-rawatib')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>السنن الرواتب والوتر</h3>
+        <button class="close-x" onclick="closeModal('modal-rawatib')">×</button>
+      </div>
+      <p class="card-sub">«من صلّى اثنتي عشرة ركعة في يوم وليلة بُني له بهنّ بيت في الجنة»</p>
+      <div id="rawatib-list"></div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="modal-habit" onclick="closeModalOnBg(event,'modal-habit')">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -1009,6 +1172,7 @@
         <input type="text" id="settings-name-input" class="field" placeholder="اسمك" />
         <button class="btn-add-sm" onclick="updateProfileName()">حفظ</button>
       </div>
+      <button class="btn btn-soft" onclick="manualCloudSync()">مزامنة البيانات الآن ☁️</button>
       <button class="btn btn-soft" onclick="exportBackup()">تصدير نسخة احتياطية (JSON)</button>
       <button class="btn btn-soft" onclick="document.getElementById('import-file').click()">استيراد نسخة احتياطية</button>
       <input type="file" id="import-file" accept=".json" style="display:none;" onchange="importBackup(event)" />
@@ -1018,7 +1182,7 @@
   </div>
 
   <script>
-    // ===== Supabase Config (Persistent Session Enabled) =====
+    // ===== Supabase Config =====
     const SUPABASE_URL = 'https://wbygawwiqnzxsyccxkle.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_mZMLrp3Zl90KKlHr7wZuEA_TKJI1B8N';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
@@ -1048,7 +1212,29 @@
     let activeAdhkarMode = 'morning';
     let syncTimer = null;
 
-    // ===== Presets =====
+    // ===== Prayers & Sunnah Definitions =====
+    const PRAYERS_DEF = [
+      { id: 'fajr', name: 'الفجر', icon: 'dawn' },
+      { id: 'dhuhr', name: 'الظهر', icon: 'noon' },
+      { id: 'asr', name: 'العصر', icon: 'afternoon' },
+      { id: 'maghrib', name: 'المغرب', icon: 'sunset' },
+      { id: 'isha', name: 'العشاء', icon: 'night' }
+    ];
+    const PRAYER_STATUS_CYCLE = ['ontime', 'jamaah', 'qada'];
+    const PRAYER_STATUS_LABELS = {
+      ontime: 'في وقتها',
+      jamaah: 'جماعة',
+      qada: 'قضاء'
+    };
+    const RAWATIB_DEF = [
+      { id: 'fajrPre', label: 'سنة الفجر القبلية', rakahs: 2 },
+      { id: 'dhuhrPre', label: 'سنة الظهر القبلية', rakahs: 4 },
+      { id: 'dhuhrPost', label: 'سنة الظهر البعدية', rakahs: 2 },
+      { id: 'maghribPost', label: 'سنة المغرب البعدية', rakahs: 2 },
+      { id: 'ishaPost', label: 'سنة العشاء البعدية', rakahs: 2 },
+      { id: 'witr', label: 'صلاة الوتر (نافلة)', rakahs: 0 }
+    ];
+
     const PRESET_GOALS = [
       'ختم القرآن', 'صحة ولياقة أفضل', 'أدّخر مبلغ ثابت', 'وقت أكثر مع العائلة',
       'أقرأ 12 كتاب', 'أتعلّم مهارة جديدة', 'رحلة أحلم فيها', 'أبدأ مشروعي الخاص',
@@ -1111,7 +1297,22 @@
     let obExtraGoals = [];
     let obExtraHabits = [];
 
-    // ===== Logo SVG =====
+    function prayerIconSVG(kind) {
+      if (kind === 'dawn') {
+        return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M4.93 10.93l2.12 2.12M19.07 10.93l-2.12 2.12M2 18h20M7 18a5 5 0 0 1 10 0"/><path d="M12 9l-2 2h4l-2-2z" fill="currentColor" stroke="none"/></svg>`;
+      }
+      if (kind === 'noon') {
+        return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="currentColor" fill-opacity="0.22"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>`;
+      }
+      if (kind === 'afternoon') {
+        return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="13" r="4" fill="currentColor" fill-opacity="0.18"/><path d="M12 4v2M5.6 7.6l1.4 1.4M18.4 7.6l-1.4 1.4M3 13h2M19 13h2M6 20h12"/></svg>`;
+      }
+      if (kind === 'sunset') {
+        return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v2.5M5.2 10.2l1.8 1.8M18.8 10.2l-1.8 1.8M2 17h20M7 17a5 5 0 0 1 10 0"/><path d="M6 20.5h12" stroke-opacity="0.65"/></svg>`;
+      }
+      return `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z" fill="currentColor" fill-opacity="0.18"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>`;
+    }
+
     function renderBrandLogoSVG(size = 44) {
       return `
         <svg width="${size}" height="${size}" viewBox="0 0 64 64">
@@ -1138,7 +1339,6 @@
         </svg>`;
     }
 
-    // ===== Flower SVG Generator =====
     function flowerSVG(type = 'daisy', color = '#f47b64', bloomed = false) {
       const stem = `
         <path d="M32 70 Q32 52 32 34" stroke="#36a868" stroke-width="3.6" fill="none" stroke-linecap="round"/>
@@ -1183,11 +1383,10 @@
       return `<svg viewBox="0 0 64 74" width="100%" height="100%">${stem}${head}</svg>`;
     }
 
-    // ===== Helpers =====
-    function getTodayStr() {
-      const d = new Date();
+    function formatDateStr(d) {
       return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
     }
+    function getTodayStr() { return formatDateStr(new Date()); }
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
@@ -1199,7 +1398,9 @@
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       document.getElementById(id).classList.add('active');
     }
-    function scrollToEl(id) {
+    function jumpSection(btn, id) {
+      document.querySelectorAll('#quick-nav button').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
       const el = document.getElementById(id);
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -1209,13 +1410,28 @@
           habits: {}, water: 0,
           adhkarMorning: {}, adhkarEvening: {},
           tasks: [{text:'',done:false},{text:'',done:false},{text:'',done:false}],
-          mood: 0, gratitude: ''
+          mood: 0, gratitude: '',
+          prayers: { fajr: null, dhuhr: null, asr: null, maghrib: null, isha: null },
+          sunnah: { duha: false, afterPrayerAdhkar: false, rawatib: {} }
         };
       }
-      return state.logs[dateStr];
+      const log = state.logs[dateStr];
+      if (!log.prayers) log.prayers = { fajr: null, dhuhr: null, asr: null, maghrib: null, isha: null };
+      if (!log.sunnah) log.sunnah = { duha: false, afterPrayerAdhkar: false, rawatib: {} };
+      if (!log.sunnah.rawatib) log.sunnah.rawatib = {};
+      return log;
     }
 
-    // ===== Persistent User Memory =====
+    function countPrayersDone(log) {
+      if (!log || !log.prayers) return 0;
+      return PRAYERS_DEF.filter(p => !!log.prayers[p.id]).length;
+    }
+
+    function countRawatibRakahs(log) {
+      const r = log?.sunnah?.rawatib || {};
+      return RAWATIB_DEF.reduce((sum, item) => sum + (item.rakahs > 0 && r[item.id] ? item.rakahs : 0), 0);
+    }
+
     function saveRememberedUser(user) {
       if (!user || !user.id) return;
       try {
@@ -1230,15 +1446,13 @@
       try {
         const raw = localStorage.getItem(SAVED_USER_KEY);
         return raw ? JSON.parse(raw) : null;
-      } catch {
-        return null;
-      }
+      } catch { return null; }
     }
     function clearRememberedUser() {
       try { localStorage.removeItem(SAVED_USER_KEY); } catch {}
     }
 
-    // ===== Auth Flow (Email OTP Only) =====
+    // ===== Auth Flow =====
     function setAuthMsg(text = '', isErr = false) {
       const el = document.getElementById('auth-msg');
       el.textContent = text;
@@ -1325,9 +1539,7 @@
 
       clearPendingEmail();
       setAuthMsg('');
-      if (data && data.user) {
-        enterApp(data.user);
-      }
+      if (data && data.user) enterApp(data.user);
     }
 
     function goBackToEmail() {
@@ -1339,6 +1551,7 @@
 
     async function logout() {
       isLoggingOut = true;
+      clearTimeout(syncTimer);
       closeModal('modal-settings');
       clearPendingEmail();
       clearRememberedUser();
@@ -1353,7 +1566,7 @@
       isLoggingOut = false;
     }
 
-    // ===== Per-User Storage & Safe Cloud Sync =====
+    // ===== Storage & Supabase Table Sync (user_gardens) =====
     function defaultState() {
       return {
         planted: false,
@@ -1363,7 +1576,8 @@
         goals: [],
         habits: [],
         events: [],
-        logs: {}
+        logs: {},
+        updatedAt: 0
       };
     }
     function storageKey(uid) { return `jnineh2027_u_${uid}`; }
@@ -1386,19 +1600,103 @@
       }
     }
 
+    function computeGardenStats(st) {
+      const habits = Array.isArray(st.habits) ? st.habits : [];
+      const goals = Array.isArray(st.goals) ? st.goals : [];
+      const logs = st.logs || {};
+      let totalBlooms = 0;
+      let activeDays = 0;
+
+      Object.values(logs).forEach(log => {
+        if (!log) return;
+        const doneH = log.habits ? habits.filter(h => log.habits[h.id]).length : 0;
+        const doneP = countPrayersDone(log);
+        totalBlooms += doneH;
+        if (doneH > 0 || doneP > 0) activeDays++;
+      });
+
+      const todayLog = logs[getTodayStr()];
+      const todayDone = todayLog && todayLog.habits
+        ? habits.filter(h => todayLog.habits[h.id]).length
+        : 0;
+      const todayProgress = habits.length > 0 ? Math.round((todayDone / habits.length) * 100) : 0;
+
+      return {
+        habits_count: habits.length,
+        goals_count: goals.length,
+        total_blooms: totalBlooms,
+        active_days: activeDays,
+        today_progress: todayProgress
+      };
+    }
+
+    async function pushStateToCloud() {
+      if (!currentUser || !state) return false;
+      try {
+        const { data: { session } } = await sb.auth.getSession();
+        if (!session || !session.user) return false;
+
+        const stats = computeGardenStats(state);
+        const { error } = await sb.from('user_gardens').upsert({
+          user_id: session.user.id,
+          display_name: state.name || '',
+          email: session.user.email || currentUser.email || '',
+          today_progress: stats.today_progress,
+          total_blooms: stats.total_blooms,
+          active_days: stats.active_days,
+          habits_count: stats.habits_count,
+          goals_count: stats.goals_count,
+          last_active_at: new Date().toISOString(),
+          state: state
+        }, { onConflict: 'user_id' });
+
+        return !error;
+      } catch {
+        return false;
+      }
+    }
+
+    async function syncFromCloud(user) {
+      if (!user || !user.id) return;
+      try {
+        const { data: { session } } = await sb.auth.getSession();
+        if (!session || !session.user) return;
+
+        const { data, error } = await sb
+          .from('user_gardens')
+          .select('state')
+          .eq('user_id', session.user.id)
+          .maybeSingle();
+
+        if (error) return;
+
+        const cloudState = data && data.state && Object.keys(data.state).length > 0 ? data.state : null;
+        const localUpdated = state?.updatedAt || 0;
+        const cloudUpdated = cloudState?.updatedAt || 0;
+
+        if (cloudState && (cloudUpdated > localUpdated || (!state.planted && cloudState.planted))) {
+          state = Object.assign(defaultState(), cloudState);
+          try { localStorage.setItem(storageKey(user.id), JSON.stringify(state)); } catch {}
+          renderApp();
+        } else {
+          await pushStateToCloud();
+        }
+      } catch {}
+    }
+
     function saveState() {
       if (!currentUser || !state) return;
+      state.updatedAt = Date.now();
       try { localStorage.setItem(storageKey(currentUser.id), JSON.stringify(state)); } catch {}
 
       clearTimeout(syncTimer);
-      syncTimer = setTimeout(async () => {
-        try {
-          const payload = JSON.stringify(state);
-          if (payload.length < 32000) {
-            await sb.auth.updateUser({ data: { jnineh_state: state } });
-          }
-        } catch {}
-      }, 1600);
+      syncTimer = setTimeout(() => { pushStateToCloud(); }, 1000);
+    }
+
+    async function manualCloudSync() {
+      showToast('جاري المزامنة...');
+      const ok = await pushStateToCloud();
+      showToast(ok ? 'تمت المزامنة مع السحابة بنجاح ☁️' : 'تأكد من اتصال الإنترنت وجرّب مجدداً');
     }
 
     // ===== Header, Dates & Theme =====
@@ -1408,15 +1706,15 @@
       document.getElementById('scene-stars').style.display = (t === 'night' || t === 'sunset') ? 'block' : 'none';
       document.getElementById('scene-moon').style.display = (t === 'night') ? 'block' : 'none';
       document.getElementById('scene-sun').style.display = (t !== 'night') ? 'block' : 'none';
-      if (state) {
+      if (state && state.timeTheme !== t) {
         state.timeTheme = t;
         saveState();
-        updateGreeting();
       }
+      updateGreeting();
     }
 
     function setLang(lang) {
-      if (state) { state.lang = lang; saveState(); }
+      if (state && state.lang !== lang) { state.lang = lang; saveState(); }
       document.documentElement.lang = lang;
       document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
       document.getElementById('lang-ar').classList.toggle('active', lang === 'ar');
@@ -1468,7 +1766,12 @@
         const log = getDayLog();
         const total = state.habits.length;
         const done = state.habits.filter(h => log.habits[h.id]).length;
-        el.innerHTML = `<strong>${done}/${total}</strong> مفتّحة، ${countdown}`;
+        const pDone = countPrayersDone(log);
+        el.innerHTML = `
+          <span><strong>${done}/${total}</strong> مفتّحة</span>
+          <span class="status-prayer-pill">🕌 ${pDone} من 5 صلوات</span>
+          <span>${countdown}</span>
+        `;
       }
     }
 
@@ -1584,6 +1887,143 @@
       showToast('مبروك! انزرعت جنينتك 🌱');
     }
 
+    // ===== Prayers Rendering & Interactions =====
+    function renderPrayersSection() {
+      const log = getDayLog();
+      const doneCount = countPrayersDone(log);
+
+      document.getElementById('prayers-count-label').textContent = `${doneCount} من 5`;
+      document.getElementById('prayers-progress-fill').style.width = `${(doneCount / 5) * 100}%`;
+
+      document.getElementById('prayers-list').innerHTML = PRAYERS_DEF.map(p => {
+        const status = log.prayers[p.id];
+        const isDone = !!status;
+        const statusHtml = isDone
+          ? `<button type="button" class="prayer-status-tag ${status}" onclick="event.stopPropagation(); cyclePrayerStatus('${p.id}')">${PRAYER_STATUS_LABELS[status]}</button>`
+          : `<span class="prayer-status-muted">لم تُسجّل بعد</span>`;
+
+        return `
+          <div class="prayer-row ${isDone ? 'done' : ''}" onclick="togglePrayer('${p.id}')">
+            <div class="prayer-right">
+              <span class="prayer-icon">${prayerIconSVG(p.icon)}</span>
+              <span class="prayer-name">${p.name}</span>
+              ${statusHtml}
+            </div>
+            <button type="button" class="prayer-check" onclick="event.stopPropagation(); togglePrayer('${p.id}')" aria-label="${p.name}">
+              ${isDone ? '✓' : ''}
+            </button>
+          </div>`;
+      }).join('');
+
+      // Weekly Commitment Strip (Sat -> Fri)
+      const base = new Date(activeDateStr + 'T12:00:00');
+      const offsetFromSat = (base.getDay() + 1) % 7;
+      const satDate = new Date(base.getTime() - offsetFromSat * 86400000);
+      const weekLetters = ['س', 'ح', 'ن', 'ث', 'ر', 'خ', 'ج'];
+
+      document.getElementById('prayers-week-days').innerHTML = weekLetters.map((letter, idx) => {
+        const d = new Date(satDate.getTime() + idx * 86400000);
+        const ds = formatDateStr(d);
+        const cnt = countPrayersDone(state.logs[ds]);
+        const dotCls = cnt === 5 ? 'full' : (cnt > 0 ? 'partial' : '');
+        return `
+          <div class="week-day ${ds === activeDateStr ? 'active-day' : ''}" onclick="selectDate('${ds}')" title="${ds}: ${cnt}/5">
+            <span class="week-day-letter">${letter}</span>
+            <span class="week-dot ${dotCls}">${cnt === 5 ? '✓' : ''}</span>
+          </div>`;
+      }).join('');
+
+      // Sunnah & Nawafil Card
+      const duha = !!log.sunnah.duha;
+      const afterAdhkar = !!log.sunnah.afterPrayerAdhkar;
+      const rakahs = countRawatibRakahs(log);
+      const witr = !!log.sunnah.rawatib.witr;
+      document.getElementById('sunnah-summary-label').textContent = witr ? 'مع الوتر ✨' : '';
+
+      document.getElementById('sunnah-items').innerHTML = `
+        <button type="button" class="sunnah-pill ${duha ? 'done' : ''}" onclick="toggleSunnahFlag('duha')">
+          <span>صلاة الضحى</span>
+          <span>${duha ? '✓' : '○'}</span>
+        </button>
+        <button type="button" class="sunnah-pill ${rakahs >= 12 ? 'done' : ''}" onclick="openRawatibModal()" style="flex-direction:column;align-items:stretch;gap:2px;">
+          <div style="display:flex;justify-content:space-between;width:100%;">
+            <span>السنن الرواتب</span>
+            <span style="color:var(--gold);">${rakahs} من 12</span>
+          </div>
+          <div class="sunnah-mini-bar"><div class="sunnah-mini-fill" style="width:${Math.min(100, (rakahs/12)*100)}%;"></div></div>
+        </button>
+        <button type="button" class="sunnah-pill ${afterAdhkar ? 'done' : ''}" onclick="toggleSunnahFlag('afterPrayerAdhkar')">
+          <span>الأذكار بعد الصلاة</span>
+          <span>${afterAdhkar ? '✓' : '○'}</span>
+        </button>
+      `;
+    }
+
+    function togglePrayer(id) {
+      const log = getDayLog();
+      if (log.prayers[id]) {
+        log.prayers[id] = null;
+      } else {
+        log.prayers[id] = 'ontime';
+        if (countPrayersDone(log) === 5) {
+          showToast('ما شاء الله! أتممت الصلوات الخمس اليوم 🕌');
+        }
+      }
+      saveState();
+      renderStatus();
+      renderPrayersSection();
+      renderCalendarTab();
+      renderYearTab();
+    }
+
+    function cyclePrayerStatus(id) {
+      const log = getDayLog();
+      const cur = log.prayers[id];
+      const idx = PRAYER_STATUS_CYCLE.indexOf(cur);
+      const next = PRAYER_STATUS_CYCLE[(idx + 1) % PRAYER_STATUS_CYCLE.length];
+      log.prayers[id] = next;
+      saveState();
+      renderPrayersSection();
+      showToast(`حالة الصلاة: ${PRAYER_STATUS_LABELS[next]}`);
+    }
+
+    function toggleSunnahFlag(key) {
+      const log = getDayLog();
+      log.sunnah[key] = !log.sunnah[key];
+      saveState();
+      renderPrayersSection();
+    }
+
+    function openRawatibModal() {
+      renderRawatibModal();
+      openModal('modal-rawatib');
+    }
+
+    function renderRawatibModal() {
+      const log = getDayLog();
+      const r = log.sunnah.rawatib;
+      document.getElementById('rawatib-list').innerHTML = RAWATIB_DEF.map(item => {
+        const done = !!r[item.id];
+        return `
+          <div class="rawatib-row ${done ? 'done' : ''}" onclick="toggleRawatib('${item.id}')">
+            <div>
+              <div style="font-size:14px;font-weight:700;">${item.label}</div>
+              ${item.rakahs > 0 ? `<div style="font-size:12px;color:var(--muted);">${item.rakahs} ركعات</div>` : `<div style="font-size:12px;color:var(--muted);">ختام صلاة الليل</div>`}
+            </div>
+            <span class="check-circle ${done ? 'checked' : ''}">${done ? '✓' : ''}</span>
+          </div>`;
+      }).join('');
+    }
+
+    function toggleRawatib(id) {
+      const log = getDayLog();
+      log.sunnah.rawatib[id] = !log.sunnah.rawatib[id];
+      saveState();
+      renderRawatibModal();
+      renderPrayersSection();
+      if (countRawatibRakahs(log) === 12) showToast('أتممت الـ 12 ركعة من السنن الرواتب ✨');
+    }
+
     // ===== Main Dashboard Rendering =====
     function renderApp() {
       setTimeTheme(state.timeTheme || 'night');
@@ -1608,6 +2048,8 @@
       const log = getDayLog();
       document.getElementById('active-date-badge').textContent =
         activeDateStr === getTodayStr() ? 'اليوم' : activeDateStr;
+
+      renderPrayersSection();
 
       const grid = document.getElementById('habits-grid');
       const cardsHtml = state.habits.map(h => {
@@ -1714,7 +2156,6 @@
         </svg>`;
     }
 
-    // ===== Today Interactions =====
     function toggleHabit(id) {
       const log = getDayLog();
       log.habits[id] = !log.habits[id];
@@ -1758,7 +2199,6 @@
       saveState();
     }
 
-    // ===== Adhkar Modal =====
     function openAdhkar(mode) {
       activeAdhkarMode = mode;
       document.getElementById('modal-adhkar-title').textContent = mode === 'morning' ? 'أذكار الصباح' : 'أذكار المساء';
@@ -1803,7 +2243,6 @@
       renderTodayTab();
     }
 
-    // ===== Habit Modal =====
     function openHabitModal(habitId) {
       editingHabitId = habitId;
       const existing = habitId ? state.habits.find(h => h.id === habitId) : null;
@@ -1855,7 +2294,6 @@
       renderTodayTab();
     }
 
-    // ===== Goals Tab =====
     function renderGoalsTab() {
       const el = document.getElementById('goals-list');
       if (!state.goals.length) {
@@ -1906,7 +2344,6 @@
       renderTodayTab();
     }
 
-    // ===== Events Modal =====
     function openEventModal() {
       document.getElementById('event-title-input').value = '';
       document.getElementById('event-date-input').value = getTodayStr();
@@ -1927,7 +2364,6 @@
       renderTodayTab();
     }
 
-    // ===== Calendar Tab =====
     function shiftMonth(delta) {
       calMonth += delta;
       if (calMonth < 0) { calMonth = 11; calYear--; }
@@ -1949,7 +2385,8 @@
         const ds = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
         const log = state.logs[ds];
         const done = log ? state.habits.filter(h => log.habits?.[h.id]).length : 0;
-        const ratio = done / totalH;
+        const pDone = countPrayersDone(log);
+        const ratio = Math.max(done / totalH, pDone / 5);
         const dotColor = ratio >= 0.8 ? '#f5c84c' : (ratio > 0 ? '#4cd495' : 'transparent');
         html += `
           <div class="cal-cell ${ds === today ? 'today' : ''} ${ds === activeDateStr ? 'selected' : ''}" onclick="selectDate('${ds}')">
@@ -1969,43 +2406,45 @@
       showToast(ds === getTodayStr() ? 'رجعت لليوم' : `عرض يوم ${ds}`);
     }
 
-    // ===== Year Garden Tab =====
     function renderYearTab() {
       const year = 2027;
       const totalH = state.habits.length || 1;
-      let totalBlooms = 0, activeDays = 0;
+      let totalBlooms = 0, totalPrayers = 0, activeDays = 0;
       const cells = [];
 
       const start = new Date(year, 0, 1);
       for (let i = 0; i < 365; i++) {
         const d = new Date(start.getTime() + i * 86400000);
-        const ds = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+        const ds = formatDateStr(d);
         const log = state.logs[ds];
         const done = log ? state.habits.filter(h => log.habits?.[h.id]).length : 0;
+        const pDone = countPrayersDone(log);
         totalBlooms += done;
-        if (done > 0) activeDays++;
-        const ratio = done / totalH;
+        totalPrayers += pDone;
+        if (done > 0 || pDone > 0) activeDays++;
+        const ratio = Math.max(done / totalH, pDone / 5);
         const cls = ratio === 0 ? '' : (ratio < 0.35 ? 'l1' : ratio < 0.7 ? 'l2' : ratio < 1 ? 'l3' : 'l4');
-        cells.push(`<div class="year-cell ${cls}" title="${ds}: ${done}/${state.habits.length}"></div>`);
+        cells.push(`<div class="year-cell ${cls}" title="${ds}: ${done}/${state.habits.length} عادات • ${pDone}/5 صلوات"></div>`);
       }
 
       Object.entries(state.logs).forEach(([ds, log]) => {
         if (!ds.startsWith('2027-')) {
           const done = state.habits.filter(h => log.habits?.[h.id]).length;
+          const pDone = countPrayersDone(log);
           totalBlooms += done;
-          if (done > 0) activeDays++;
+          totalPrayers += pDone;
+          if (done > 0 || pDone > 0) activeDays++;
         }
       });
 
       document.getElementById('year-stats').innerHTML = `
+        <div class="stats-mini"><strong>${totalPrayers}</strong><span>صلاة مسجّلة</span></div>
         <div class="stats-mini"><strong>${totalBlooms}</strong><span>وردة مفتّحة</span></div>
         <div class="stats-mini"><strong>${activeDays}</strong><span>أيام نشطة</span></div>
-        <div class="stats-mini"><strong>${state.goals.length}</strong><span>أهداف 2027</span></div>
       `;
       document.getElementById('year-grid').innerHTML = cells.join('');
     }
 
-    // ===== Tabs & Modals =====
     function switchTab(tab) {
       document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
       document.getElementById('tab-' + tab).classList.add('active');
@@ -2016,7 +2455,6 @@
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
     function closeModalOnBg(e, id) { if (e.target.id === id) closeModal(id); }
 
-    // ===== Settings & Backup =====
     function openSettings() {
       document.getElementById('settings-email').textContent = currentUser?.email || '';
       document.getElementById('settings-name-input').value = state?.name || '';
@@ -2066,9 +2504,7 @@
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     }
-    function escapeAttr(str) {
-      return escapeHtml(str);
-    }
+    function escapeAttr(str) { return escapeHtml(str); }
 
     // ===== Bootstrap & Auto-Login =====
     document.getElementById('splash-logo').innerHTML = renderBrandLogoSVG(46);
@@ -2084,6 +2520,7 @@
         loadUserState(user);
         renderApp();
         showView('view-app');
+        syncFromCloud(user);
       }
     }
 
@@ -2131,6 +2568,24 @@
     }
 
     setTimeout(initAuth, 500);
+
+    // ===== PWA Support =====
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+    (function buildApplePngIcon() {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        c.width = 180; c.height = 180;
+        c.getContext('2d').drawImage(img, 0, 0, 180, 180);
+        const link = document.getElementById('apple-icon-link');
+        if (link) link.href = c.toDataURL('image/png');
+      };
+      img.src = 'icon.svg';
+    })();
   </script>
 </body>
 </html>
