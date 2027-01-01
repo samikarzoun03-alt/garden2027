@@ -4874,5 +4874,389 @@
   checkPinOnStart();
 })();
 </script>
+  <!-- ==================== ترقية السداد الجزئي للديون وسجل الدفعات ==================== -->
+<script>
+(function initPartialDebtUpgrade() {
+  let activeSettleId = null;
+  let showSettledV2 = false;
+  const expandedDebtHistory = new Set();
+
+  // 1. تنسيقات السداد الجزئي وشريط التقدم وسجل الدفعات
+  const css = `
+    .debt-prog-track {
+      width: 100%; height: 5px; background: var(--pill);
+      border-radius: 999px; overflow: hidden; margin: 6px 0 4px;
+    }
+    .debt-prog-fill {
+      height: 100%; border-radius: 999px; transition: width 0.25s ease;
+    }
+    .debt-prog-fill.to-me { background: linear-gradient(90deg, #2ca972, var(--success)); }
+    .debt-prog-fill.i-owe { background: linear-gradient(90deg, #d9a72b, var(--gold)); }
+    .debt-meta-line {
+      font-size: 11px; color: var(--muted); font-weight: 600;
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px;
+    }
+    .debt-meta-line strong { color: #dbe3ff; direction: ltr; display: inline-block; }
+    .debt-hist-toggle {
+      background: transparent; border: none; color: var(--gold);
+      font-size: 11px; font-weight: 700; padding: 4px 0 0; cursor: pointer;
+    }
+    .debt-hist-box {
+      margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border);
+      display: flex; flex-direction: column; gap: 6px; width: 100%;
+    }
+    .debt-hist-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+      border-radius: 10px; padding: 6px 9px; font-size: 11px;
+    }
+    .debt-quick-pills {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px;
+    }
+    .debt-quick-pill {
+      background: var(--card-inner); border: 1px solid var(--border);
+      color: var(--gold); border-radius: 10px; padding: 6px 4px;
+      font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .debt-quick-pill:active { background: var(--gold); color: var(--gold-text); }
+    .debt-rem-preview {
+      background: rgba(245, 200, 76, 0.08); border: 1px solid rgba(245, 200, 76, 0.25);
+      border-radius: 12px; padding: 8px 12px; margin-bottom: 12px;
+      font-size: 12px; font-weight: 700; color: #dbe3ff;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+  `;
+  const st = document.createElement('style');
+  st.textContent = css;
+  document.head.appendChild(st);
+
+  // 2. دوال حساب المدفوع والمتبقي (متوافقة مع الديون القديمة والجديدة)
+  function getDebtPaid(d) {
+    if (!d) return 0;
+    if (Array.isArray(d.payments) && d.payments.length > 0) {
+      return Number(d.payments.reduce((s, p) => s + (Number(p.amount) || 0), 0).toFixed(2));
+    }
+    return d.settled ? (Number(d.amount) || 0) : 0;
+  }
+
+  function getDebtRemaining(d) {
+    const total = Number(d?.amount) || 0;
+    const paid = getDebtPaid(d);
+    return Math.max(0, Number((total - paid).toFixed(2)));
+  }
+
+  // 3. تطوير واجهة نافذة السداد لدعم الدفعات الجزئية
+  function upgradeSettleModalDOM() {
+    const sheet = document.querySelector('#modal-debt-settle .modal-sheet');
+    if (!sheet || document.getElementById('debt-pay-amount-input')) return;
+
+    sheet.innerHTML = `
+      <div class="modal-head">
+        <h3 id="debt-settle-title">سداد / دفعة دين</h3>
+        <button class="close-x" onclick="closeModal('modal-debt-settle')">×</button>
+      </div>
+      <p class="card-sub" id="debt-settle-desc" style="margin-bottom:10px;"></p>
+
+      <label class="addon-lbl" style="display:flex;justify-content:space-between;">
+        <span>مبلغ الدفعة (<span id="debt-pay-cur">ل.س</span>)</span>
+        <span id="debt-pay-fmt-preview" style="color:var(--gold);direction:ltr;"></span>
+      </label>
+      <input type="number" step="any" min="0" inputmode="decimal" id="debt-pay-amount-input" class="field" placeholder="أدخل مبلغ الدفعة" oninput="updatePartialDebtPreview()" />
+
+      <div class="debt-quick-pills">
+        <button type="button" class="debt-quick-pill" onclick="setPartialFraction(0.25)">ربع المتبقي</button>
+        <button type="button" class="debt-quick-pill" onclick="setPartialFraction(0.5)">نصف المتبقي</button>
+        <button type="button" class="debt-quick-pill" onclick="setPartialFraction(1)">كامل المتبقي</button>
+      </div>
+
+      <div class="debt-rem-preview">
+        <span>المتبقي بعد هذه الدفعة:</span>
+        <strong id="debt-after-rem" style="color:var(--gold);direction:ltr;">0</strong>
+      </div>
+
+      <label class="addon-lbl">المحفظة التي سيتم تحديث رصيدها</label>
+      <select id="debt-settle-wallet" class="field"></select>
+
+      <input type="text" id="debt-pay-note-input" class="field" placeholder="ملاحظة للدفعة (اختياري، مثال: دفعة أولى)" />
+      <label class="addon-lbl">تاريخ الدفعة</label>
+      <input type="date" id="debt-pay-date-input" class="field" />
+
+      <button type="button" class="btn btn-gold" id="btn-settle-with-wallet" onclick="confirmSettleDebt(true)">تسجيل الدفعة وتحديث المحفظة ✓</button>
+      <button type="button" class="btn btn-soft" onclick="confirmSettleDebt(false)">تسجيل الدفعة بدون تعديل المحفظة</button>
+    `;
+  }
+
+  // 4. فتح نافذة السداد الجزئي / الكلي
+  window.openSettleDebtModal = function(debtId) {
+    upgradeSettleModalDOM();
+    const fin = ensureFinanceState();
+    const d = fin.debts.find(x => x.id === debtId);
+    if (!d) return;
+
+    activeSettleId = debtId;
+    const rem = getDebtRemaining(d);
+    const cur = d.currency || getWalletById(d.walletId).currency;
+
+    document.getElementById('debt-settle-title').textContent =
+      d.type === 'owed_to_me' ? `استلام دفعة من «${d.person}»` : `دفع دفعة لـ «${d.person}»`;
+    document.getElementById('debt-settle-desc').textContent =
+      `إجمالي الدين: ${formatMoney(d.amount)} ${cur} • المتبقي حالياً: ${formatMoney(rem)} ${cur}`;
+    document.getElementById('debt-pay-cur').textContent = cur;
+    document.getElementById('debt-pay-amount-input').value = rem;
+    document.getElementById('debt-pay-note-input').value = '';
+    document.getElementById('debt-pay-date-input').value = getTodayStr();
+
+    const sel = document.getElementById('debt-settle-wallet');
+    sel.innerHTML = fin.wallets.map(w =>
+      `<option value="${w.id}">${escapeHtml(w.name)} (${escapeHtml(w.currency)})</option>`
+    ).join('');
+    sel.value = fin.wallets.some(w => w.id === d.walletId) ? d.walletId : fin.activeWalletId;
+
+    updatePartialDebtPreview();
+    openModal('modal-debt-settle');
+    setTimeout(() => {
+      const inp = document.getElementById('debt-pay-amount-input');
+      inp.focus();
+      inp.select();
+    }, 120);
+  };
+
+  window.setPartialFraction = function(ratio) {
+    const fin = ensureFinanceState();
+    const d = fin.debts.find(x => x.id === activeSettleId);
+    if (!d) return;
+    const rem = getDebtRemaining(d);
+    const val = ratio === 1 ? rem : Number((rem * ratio).toFixed(2));
+    document.getElementById('debt-pay-amount-input').value = val;
+    updatePartialDebtPreview();
+  };
+
+  window.updatePartialDebtPreview = function() {
+    const fin = ensureFinanceState();
+    const d = fin.debts.find(x => x.id === activeSettleId);
+    if (!d) return;
+    const rem = getDebtRemaining(d);
+    const cur = d.currency || getWalletById(d.walletId).currency;
+    const payVal = Number(document.getElementById('debt-pay-amount-input').value) || 0;
+
+    document.getElementById('debt-pay-fmt-preview').textContent =
+      payVal > 0 ? `${formatMoney(payVal)} ${cur}` : '';
+
+    const afterEl = document.getElementById('debt-after-rem');
+    const mainBtn = document.getElementById('btn-settle-with-wallet');
+
+    if (payVal > rem + 0.0001) {
+      afterEl.style.color = '#ff8a93';
+      afterEl.textContent = 'المبلغ أكبر من المتبقي!';
+      mainBtn.textContent = 'تحقق من المبلغ';
+    } else {
+      const after = Math.max(0, Number((rem - payVal).toFixed(2)));
+      afterEl.style.color = after === 0 ? 'var(--success)' : 'var(--gold)';
+      afterEl.textContent = after === 0 ? '0 (سداد كامل ✓)' : `${formatMoney(after)} ${cur}`;
+      mainBtn.textContent = after === 0
+        ? 'سداد كامل المتبقي وتحديث المحفظة ✓'
+        : 'تسجيل الدفعة الجزئية وتحديث المحفظة ✓';
+    }
+  };
+
+  // 5. حفظ الدفعة الجزئية أو الكلية
+  window.confirmSettleDebt = function(updateWallet) {
+    const fin = ensureFinanceState();
+    const d = fin.debts.find(x => x.id === activeSettleId);
+    if (!d) return closeModal('modal-debt-settle');
+
+    const rem = getDebtRemaining(d);
+    const rawPay = Number(document.getElementById('debt-pay-amount-input').value);
+    if (!rawPay || rawPay <= 0) return showToast('أدخل مبلغ دفعة أكبر من صفر');
+    if (rawPay > rem + 0.0001) return showToast('المبلغ المدخل أكبر من المتبقي على الدين');
+
+    const payAmt = Math.min(rawPay, rem);
+    const payDate = document.getElementById('debt-pay-date-input').value || getTodayStr();
+    const payNote = document.getElementById('debt-pay-note-input').value.trim();
+    const walletId = document.getElementById('debt-settle-wallet').value || fin.activeWalletId;
+
+    if (!Array.isArray(d.payments)) d.payments = [];
+
+    let txId = null;
+    if (updateWallet) {
+      txId = 'tx_' + Date.now() + '_' + Math.floor(Math.random() * 999);
+      const prefixTxt = d.type === 'owed_to_me' ? 'دفعة دين من ' : 'دفعة دين لـ ';
+      fin.transactions.push({
+        id: txId,
+        walletId,
+        type: d.type === 'owed_to_me' ? 'income' : 'expense',
+        amount: payAmt,
+        category: d.type === 'owed_to_me' ? 'other_inc' : 'other_exp',
+        note: prefixTxt + d.person + (payNote ? ` (${payNote})` : ''),
+        date: payDate,
+        createdAt: Date.now()
+      });
+    }
+
+    d.payments.push({
+      id: 'dp_' + Date.now(),
+      amount: payAmt,
+      date: payDate,
+      note: payNote,
+      walletId: updateWallet ? walletId : null,
+      txId
+    });
+
+    const newRem = getDebtRemaining(d);
+    if (newRem <= 0) {
+      d.settled = true;
+      d.settledAt = payDate;
+    } else {
+      d.settled = false;
+    }
+
+    saveState();
+    closeModal('modal-debt-settle');
+    renderFinanceTab();
+    renderTodayTab();
+    showToast(newRem <= 0 ? 'تم سداد الدين بالكامل وإغلاقه ✓' : 'تم تسجيل الدفعة الجزئية وتحديث المتبقي ✓');
+  };
+
+  // 6. التراجع عن دفعة جزئية (وعكس أثرها من المحفظة)
+  window.undoDebtPayment = function(debtId, paymentId) {
+    const fin = ensureFinanceState();
+    const d = fin.debts.find(x => x.id === debtId);
+    if (!d || !Array.isArray(d.payments)) return;
+
+    const pay = d.payments.find(p => p.id === paymentId);
+    if (!pay) return;
+
+    d.payments = d.payments.filter(p => p.id !== paymentId);
+    if (pay.txId) {
+      fin.transactions = fin.transactions.filter(tx => tx.id !== pay.txId);
+    }
+    d.settled = getDebtRemaining(d) <= 0;
+
+    saveState();
+    renderFinanceTab();
+    renderTodayTab();
+    showToast('تم التراجع عن الدفعة وتحديث الرصيد ↺');
+  };
+
+  window.toggleDebtHistoryView = function(debtId) {
+    if (expandedDebtHistory.has(debtId)) expandedDebtHistory.delete(debtId);
+    else expandedDebtHistory.add(debtId);
+    renderDebtsCardV2();
+  };
+
+  window.toggleShowSettledDebts = function() {
+    showSettledV2 = !showSettledV2;
+    renderDebtsCardV2();
+  };
+
+  // 7. عرض بطاقة الديون المطوّرة (الأصلي + المدفوع + المتبقي + شريط التقدم + سجل الدفعات)
+  function renderDebtsCardV2() {
+    const fin = ensureFinanceState();
+    const el = document.getElementById('addon-debts-list');
+    const togBtn = document.getElementById('addon-toggle-settled-btn');
+    if (!el) return;
+    if (togBtn) togBtn.textContent = showSettledV2 ? 'إخفاء المسدّدة' : 'المسدّدة';
+
+    const list = fin.debts.filter(d => showSettledV2 ? true : !d.settled);
+    if (!list.length) {
+      el.innerHTML = `<p class="card-sub" style="margin:0;text-align:center;">لا توجد ديون مسجّلة حالياً.</p>`;
+      return;
+    }
+
+    el.innerHTML = list.map(d => {
+      const cur = escapeHtml(d.currency || getWalletById(d.walletId).currency);
+      const isToMe = d.type === 'owed_to_me';
+      const total = Number(d.amount) || 0;
+      const paid = getDebtPaid(d);
+      const rem = getDebtRemaining(d);
+      const pct = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : 0;
+      const payments = Array.isArray(d.payments) ? d.payments : [];
+      const isExpanded = expandedDebtHistory.has(d.id);
+
+      const remDisplay = fin.hideBalances ? '••••' : `${formatMoney(rem)} ${cur}`;
+      const totalDisplay = fin.hideBalances ? '••••' : `${formatMoney(total)} ${cur}`;
+      const paidDisplay = fin.hideBalances ? '••••' : `${formatMoney(paid)} ${cur}`;
+
+      const histHtml = (payments.length > 0 && isExpanded) ? `
+        <div class="debt-hist-box">
+          ${payments.map(p => `
+            <div class="debt-hist-item">
+              <div style="min-width:0;">
+                <strong style="color:var(--gold);direction:ltr;display:inline-block;">${fin.hideBalances ? '••••' : formatMoney(p.amount) + ' ' + cur}</strong>
+                <span style="color:var(--muted);margin-inline-start:6px;">${p.date}${p.note ? ' • ' + escapeHtml(p.note) : ''}</span>
+              </div>
+              <button type="button" class="habit-edit" style="width:22px;height:22px;font-size:12px;" onclick="undoDebtPayment('${d.id}','${p.id}')" title="التراجع عن هذه الدفعة">×</button>
+            </div>`).join('')}
+        </div>` : '';
+
+      return `
+        <div class="addon-item-row" style="flex-direction:column;align-items:stretch;gap:6px;${d.settled ? 'opacity:0.62;' : ''}">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <div style="min-width:0;cursor:pointer;flex:1;" onclick="openDebtModal('${d.id}')">
+              <div style="font-size:14px;font-weight:800;color:#fff;">
+                ${escapeHtml(d.person)}
+                <span class="debt-tag ${isToMe ? 'to-me' : 'i-owe'}">${isToMe ? 'لك' : 'عليك'}</span>
+              </div>
+              <div style="font-size:13px;font-weight:800;color:${isToMe ? 'var(--success)' : '#ff8a93'};margin-top:2px;">
+                ${d.settled ? `تم السداد (${totalDisplay})` : `المتبقي: <span style="direction:ltr;display:inline-block;">${remDisplay}</span>`}
+              </div>
+            </div>
+            ${d.settled
+              ? `<span class="addon-mini-btn ok">مسدّد ✓</span>`
+              : `<button type="button" class="addon-mini-btn gold" onclick="openSettleDebtModal('${d.id}')">دفعة / سداد</button>`}
+          </div>
+
+          ${paid > 0 ? `
+            <div class="debt-prog-track">
+              <div class="debt-prog-fill ${isToMe ? 'to-me' : 'i-owe'}" style="width:${pct}%;"></div>
+            </div>
+            <div class="debt-meta-line">
+              <span>الأصلي: <strong>${totalDisplay}</strong></span>
+              <span>المدفوع: <strong>${paidDisplay}</strong> (${pct}%)</span>
+            </div>` : `
+            <div class="debt-meta-line">
+              <span>${d.note ? escapeHtml(d.note) + ' • ' : ''}${d.date}</span>
+            </div>`}
+
+          ${payments.length > 0 ? `
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <button type="button" class="debt-hist-toggle" onclick="toggleDebtHistoryView('${d.id}')">
+                ${isExpanded ? '▲ إخفاء سجل الدفعات' : `▼ سجل الدفعات (${payments.length})`}
+              </button>
+              <span style="font-size:10px;color:var(--muted);">${d.note ? escapeHtml(d.note) : d.date}</span>
+            </div>
+            ${histHtml}` : ''}
+        </div>`;
+    }).join('');
+  }
+
+  // 8. ربط الترقية بدوال العرض وتعديل الدين الموجودة
+  const _prevRenderFinance = renderFinanceTab;
+  renderFinanceTab = function() {
+    _prevRenderFinance();
+    renderDebtsCardV2();
+  };
+
+  if (typeof window.saveDebtModal === 'function') {
+    const _prevSaveDebt = window.saveDebtModal;
+    window.saveDebtModal = function() {
+      _prevSaveDebt();
+      const fin = ensureFinanceState();
+      fin.debts.forEach(d => {
+        if (Array.isArray(d.payments) && d.payments.length > 0) {
+          d.settled = getDebtRemaining(d) <= 0;
+        }
+      });
+      saveState();
+      renderDebtsCardV2();
+    };
+  }
+
+  upgradeSettleModalDOM();
+  if (typeof state !== 'undefined' && state && state.planted) {
+    renderDebtsCardV2();
+  }
+})();
+</script>
 </body>
 </html>
