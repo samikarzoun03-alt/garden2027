@@ -5258,5 +5258,242 @@
   }
 })();
 </script>
+  <!-- ==================== قائمة جانبية بالثلاث شخط (يسار) بدلاً من الشريط السفلي ==================== -->
+<div id="addon-drawer-backdrop" class="drawer-backdrop" onclick="closeSideDrawer()">
+  <aside id="addon-side-drawer" class="side-drawer" onclick="event.stopPropagation()">
+    <div class="drawer-head">
+      <div class="drawer-brand">
+        <span id="drawer-logo-box"></span>
+        <div style="min-width:0;">
+          <div class="drawer-title">جنينة 2027</div>
+          <div class="drawer-user" id="drawer-user-label"></div>
+        </div>
+      </div>
+      <button type="button" class="close-x" onclick="closeSideDrawer()" aria-label="إغلاق">×</button>
+    </div>
+
+    <div class="drawer-section-label" id="drawer-nav-label">الأقسام</div>
+    <div class="drawer-nav-list" id="drawer-nav-list">
+      <button type="button" class="drawer-item active" data-tab="today" onclick="drawerSelectTab('today')">
+        <span class="drawer-ico">🏠</span><span>اليوم</span>
+      </button>
+      <button type="button" class="drawer-item" data-tab="prayers" onclick="drawerSelectTab('prayers')">
+        <span class="drawer-ico">🕌</span><span>الصلوات</span>
+      </button>
+      <button type="button" class="drawer-item" data-tab="finance" onclick="drawerSelectTab('finance')">
+        <span class="drawer-ico">💳</span><span>المصاريف</span>
+      </button>
+      <button type="button" class="drawer-item" data-tab="goals" onclick="drawerSelectTab('goals')">
+        <span class="drawer-ico">🚩</span><span>الأهداف</span>
+      </button>
+      <button type="button" class="drawer-item" data-tab="history" onclick="drawerSelectTab('history')">
+        <span class="drawer-ico">📅</span><span>السجل</span>
+      </button>
+    </div>
+
+    <div class="drawer-divider"></div>
+
+    <div class="drawer-section-label">التطبيق</div>
+    <div class="drawer-nav-list">
+      <button type="button" class="drawer-item" onclick="drawerOpenSettings()">
+        <span class="drawer-ico">⚙️</span><span>إعدادات التطبيق</span>
+      </button>
+      <button type="button" class="drawer-item" id="drawer-pin-item" style="display:none;" onclick="drawerOpenPin()">
+        <span class="drawer-ico">🔒</span><span>قفل التطبيق (PIN)</span>
+      </button>
+      <button type="button" class="drawer-item" onclick="drawerManualSync()">
+        <span class="drawer-ico">☁️</span><span>مزامنة البيانات الآن</span>
+      </button>
+    </div>
+  </aside>
+</div>
+
+<script>
+(function initLeftHamburgerDrawer() {
+  // 1. إخفاء الشريط السفلي وتنسيق القائمة الجانبية
+  const css = `
+    .bottom-nav { display: none !important; }
+    .app-wrap { padding-bottom: 24px !important; }
+
+    .hamburger-btn {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: rgba(16, 22, 51, 0.65);
+      border: 1px solid rgba(245, 200, 76, 0.28);
+      color: var(--gold);
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; backdrop-filter: blur(6px);
+      transition: transform 0.14s, background 0.2s;
+    }
+    .hamburger-btn:active { transform: scale(0.94); background: rgba(245, 200, 76, 0.18); }
+
+    .drawer-backdrop {
+      position: fixed; inset: 0; z-index: 95;
+      background: rgba(6, 9, 22, 0.68);
+      backdrop-filter: blur(4px);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .side-drawer {
+      position: fixed; top: 0; bottom: 0; left: 0;
+      width: 278px; max-width: 82vw;
+      background: linear-gradient(180deg, #161d40 0%, #0f1530 100%);
+      border-right: 1px solid rgba(245, 200, 76, 0.2);
+      box-shadow: 12px 0 38px rgba(0, 0, 0, 0.55);
+      padding: calc(18px + env(safe-area-inset-top)) 14px 24px;
+      display: flex; flex-direction: column;
+      overflow-y: auto;
+      transform: translateX(-105%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .drawer-backdrop.open .side-drawer { transform: translateX(0); }
+
+    .drawer-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 4px 4px 16px; border-bottom: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .drawer-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .drawer-title { font-size: 17px; font-weight: 800; color: var(--gold); line-height: 1.2; }
+    .drawer-user {
+      font-size: 12px; color: var(--muted); font-weight: 600;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 155px;
+    }
+
+    .drawer-section-label {
+      font-size: 11px; font-weight: 800; color: var(--muted);
+      padding: 0 10px 8px; letter-spacing: 0.3px;
+    }
+    .drawer-nav-list { display: flex; flex-direction: column; gap: 6px; }
+    .drawer-item {
+      width: 100%; border: 1px solid transparent; background: transparent;
+      color: #e6ecff; border-radius: 14px; padding: 12px 13px;
+      display: flex; align-items: center; gap: 12px;
+      font-size: 15px; font-weight: 700; cursor: pointer; text-align: start;
+      transition: background 0.16s, border-color 0.16s, color 0.16s;
+    }
+    .drawer-item:active { transform: scale(0.98); }
+    .drawer-item.active {
+      background: rgba(245, 200, 76, 0.14);
+      border-color: rgba(245, 200, 76, 0.38);
+      color: var(--gold); font-weight: 800;
+    }
+    .drawer-ico { font-size: 19px; width: 24px; text-align: center; flex-shrink: 0; }
+    .drawer-divider {
+      height: 1px; background: var(--border); margin: 14px 4px;
+    }
+  `;
+  const st = document.createElement('style');
+  st.textContent = css;
+  document.head.appendChild(st);
+
+  // 2. استبدال أيقونة الإعدادات العلوية اليسرى بزر الثلاث شخط (☰)
+  const hamburgerSVG = `
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+      <line x1="4" y1="6" x2="20" y2="6"></line>
+      <line x1="4" y1="12" x2="20" y2="12"></line>
+      <line x1="4" y1="18" x2="20" y2="18"></line>
+    </svg>`;
+
+  function setupHamburgerButtons() {
+    const targets = [
+      document.querySelector('#main-hero .hero-top .icon-btn'),
+      document.querySelector('#compact-topbar .icon-btn')
+    ];
+    targets.forEach(btn => {
+      if (!btn) return;
+      btn.className = 'hamburger-btn';
+      btn.setAttribute('title', 'القائمة');
+      btn.setAttribute('aria-label', 'فتح القائمة');
+      btn.onclick = openSideDrawer;
+      btn.innerHTML = hamburgerSVG;
+    });
+
+    const logoBox = document.getElementById('drawer-logo-box');
+    if (logoBox && typeof renderBrandLogoSVG === 'function') {
+      logoBox.innerHTML = renderBrandLogoSVG(34);
+    }
+  }
+
+  function syncDrawerActiveItem(tab) {
+    document.querySelectorAll('#drawer-nav-list .drawer-item').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tab === tab);
+    });
+  }
+
+  // 3. فتح وإغلاق القائمة الجانبية
+  window.openSideDrawer = function() {
+    const userLabel = document.getElementById('drawer-user-label');
+    if (userLabel) {
+      const name = (typeof state !== 'undefined' && state && state.name) ? state.name : '';
+      const email = (typeof currentUser !== 'undefined' && currentUser && currentUser.email) ? currentUser.email : '';
+      userLabel.textContent = name || email || 'أهلاً بك';
+    }
+
+    const isPlanted = !!(typeof state !== 'undefined' && state && state.planted);
+    const navList = document.getElementById('drawer-nav-list');
+    const navLabel = document.getElementById('drawer-nav-label');
+    if (navList) navList.style.display = isPlanted ? 'flex' : 'none';
+    if (navLabel) navLabel.style.display = isPlanted ? 'block' : 'none';
+
+    const pinItem = document.getElementById('drawer-pin-item');
+    if (pinItem) pinItem.style.display = (typeof openPinSettingsModal === 'function') ? 'flex' : 'none';
+
+    if (typeof currentTab !== 'undefined') syncDrawerActiveItem(currentTab);
+    document.getElementById('addon-drawer-backdrop').classList.add('open');
+  };
+
+  window.closeSideDrawer = function() {
+    document.getElementById('addon-drawer-backdrop').classList.remove('open');
+  };
+
+  window.drawerSelectTab = function(tab) {
+    closeSideDrawer();
+    if (typeof switchTab === 'function') switchTab(tab);
+  };
+
+  window.drawerOpenSettings = function() {
+    closeSideDrawer();
+    if (typeof openSettings === 'function') openSettings();
+  };
+
+  window.drawerOpenPin = function() {
+    closeSideDrawer();
+    if (typeof openPinSettingsModal === 'function') openPinSettingsModal();
+  };
+
+  window.drawerManualSync = function() {
+    closeSideDrawer();
+    if (typeof manualCloudSync === 'function') manualCloudSync();
+  };
+
+  // ربط تبديل التبويبات لتحديث العنصر النشط داخل القائمة تلقائياً
+  if (typeof switchTab === 'function') {
+    const _origSwitchTab = switchTab;
+    switchTab = function(tab) {
+      _origSwitchTab(tab);
+      syncDrawerActiveItem(tab);
+    };
+  }
+
+  // دعم الإغلاق بالسحب لليسار على شاشة الهاتف أو بزر Escape
+  let touchStartX = 0;
+  const drawerEl = document.getElementById('addon-side-drawer');
+  if (drawerEl) {
+    drawerEl.addEventListener('touchstart', (e) => {
+      touchStartX = e.touches[0].clientX;
+    }, { passive: true });
+    drawerEl.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      if (dx < -55) closeSideDrawer();
+    }, { passive: true });
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeSideDrawer();
+  });
+
+  setupHamburgerButtons();
+})();
+</script>
 </body>
 </html>
