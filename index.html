@@ -16,6 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --bg-deep: #0c1026;
@@ -296,20 +297,49 @@
       border: 1px solid rgba(245, 200, 76, 0.3);
       border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
+
+    /* ===== Date Navigator (Backdate / Any Day Picker) ===== */
+    .date-nav-bar {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 8px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .date-nav-bar.past-mode {
+      border-color: rgba(245, 200, 76, 0.45);
+      background: linear-gradient(90deg, rgba(245, 200, 76, 0.08), var(--card));
+    }
+    .date-nav-arrow {
+      width: 34px; height: 34px; border-radius: 11px;
+      background: var(--card-inner); border: 1px solid var(--border);
+      color: var(--gold); font-size: 18px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      flex-shrink: 0;
+    }
+    .date-nav-center {
+      flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;
+      position: relative; min-width: 0;
+    }
+    .date-picker-label {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--card-inner); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 999px;
+      font-size: 13px; font-weight: 800; color: #fff; cursor: pointer;
+      position: relative; overflow: hidden;
+    }
+    .date-picker-label input[type="date"] {
+      position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer;
+    }
+
     .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
     .chip {
       background: var(--pill); color: #e2e8f0; border: 1px solid var(--border);
       padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 700;
       cursor: pointer; transition: 0.15s;
     }
-    .chip.selected {
-      background: var(--gold); color: var(--gold-text); border-color: var(--gold);
-    }
+    .chip.selected { background: var(--gold); color: var(--gold-text); border-color: var(--gold); }
     .onboard-actions { display: flex; gap: 10px; margin-top: 8px; }
     .onboard-actions .btn { flex: 1; margin-top: 0; }
-    .onboard-note {
-      margin-top: 14px; font-size: 12px; color: var(--muted); text-align: center; line-height: 1.6;
-    }
+    .onboard-note { margin-top: 14px; font-size: 12px; color: var(--muted); text-align: center; line-height: 1.6; }
 
     /* Quick Jump Bar */
     .quick-nav {
@@ -324,11 +354,9 @@
       font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px;
       cursor: pointer; white-space: nowrap; transition: 0.18s;
     }
-    .quick-nav button.active {
-      background: var(--gold); color: var(--gold-text); font-weight: 800;
-    }
+    .quick-nav button.active { background: var(--gold); color: var(--gold-text); font-weight: 800; }
 
-    /* Today Dual Quick Shortcuts (Prayers + Finance) */
+    /* Today Dual Quick Shortcuts (Prayers + Wallet) */
     .shortcuts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .shortcut-card {
       background: linear-gradient(145deg, rgba(245, 200, 76, 0.09), var(--card) 65%);
@@ -338,7 +366,7 @@
       transition: transform 0.14s;
     }
     .shortcut-card:active { transform: scale(0.98); }
-    .shortcut-top { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 800; color: #fff; }
+    .shortcut-top { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 800; color: #fff; gap: 4px; }
     .shortcut-val { font-size: 15px; font-weight: 800; color: var(--gold); direction: ltr; text-align: end; }
     .shortcut-val.neg { color: #ff8a93; }
     .prayer-mini-dots { display: flex; align-items: center; gap: 4px; margin-top: 2px; }
@@ -441,31 +469,81 @@
     .sunnah-mini-bar { width: 100%; height: 4px; background: var(--pill); border-radius: 999px; overflow: hidden; margin-top: 5px; }
     .sunnah-mini-fill { height: 100%; background: var(--gold); transition: width 0.25s; }
 
-    /* ===== Dedicated Finance / Expenses Page ===== */
+    /* ===== Dedicated Finance / Unlimited Wallets Page ===== */
     .fin-topbar {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       padding: 4px 2px 2px;
     }
     .fin-title-group {
       display: flex; align-items: center; gap: 8px;
-      font-size: 21px; font-weight: 800; color: #fff;
+      font-size: 20px; font-weight: 800; color: #fff;
     }
-    .fin-controls { display: flex; align-items: center; gap: 7px; }
+    .fin-controls { display: flex; align-items: center; gap: 6px; }
     .fin-month-pill {
-      display: inline-flex; align-items: center; gap: 8px;
+      display: inline-flex; align-items: center; gap: 7px;
       background: var(--card); border: 1px solid var(--border);
       border-radius: 999px; padding: 5px 10px;
-      font-size: 13px; font-weight: 700; color: #fff;
+      font-size: 12px; font-weight: 700; color: #fff;
     }
     .fin-month-btn {
       background: none; border: none; color: var(--gold);
       font-size: 17px; font-weight: 800; cursor: pointer; padding: 0 3px; line-height: 1;
     }
     .fin-currency-btn {
-      min-width: 42px; height: 34px; padding: 0 10px; border-radius: 999px;
+      min-width: 40px; height: 33px; padding: 0 10px; border-radius: 999px;
       background: rgba(245, 200, 76, 0.14); border: 1.5px solid rgba(245, 200, 76, 0.45);
-      color: var(--gold); font-size: 13px; font-weight: 800; cursor: pointer;
+      color: var(--gold); font-size: 12px; font-weight: 800; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    }
+
+    /* Multi-Wallet Strip */
+    .wallets-strip-wrap {
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .wallets-scroll {
+      display: flex; align-items: center; gap: 8px;
+      overflow-x: auto; padding: 2px 1px 4px; scrollbar-width: none;
+    }
+    .wallets-scroll::-webkit-scrollbar { display: none; }
+    .wallet-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--card); border: 1.5px solid var(--border);
+      color: #dbe3ff; padding: 8px 14px; border-radius: 999px;
+      font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap;
+      transition: 0.18s; flex-shrink: 0;
+    }
+    .wallet-pill.active {
+      background: var(--gold); color: var(--gold-text); border-color: var(--gold);
+      box-shadow: 0 4px 14px rgba(245, 200, 76, 0.28);
+    }
+    .wallet-pill-cur {
+      font-size: 11px; padding: 1px 6px; border-radius: 999px;
+      background: rgba(255,255,255,0.1); color: var(--gold);
+    }
+    .wallet-pill.active .wallet-pill-cur {
+      background: rgba(20, 25, 51, 0.16); color: var(--gold-text);
+    }
+    .wallet-add-pill {
+      background: rgba(245, 200, 76, 0.1); border: 1.5px dashed rgba(245, 200, 76, 0.45);
+      color: var(--gold); padding: 8px 14px; border-radius: 999px;
+      font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .wallet-tools-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .wallet-tool-btn {
+      flex: 1; background: var(--card); border: 1px solid var(--border);
+      color: #dbe3ff; border-radius: 12px; padding: 7px 8px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      transition: border-color 0.15s;
+    }
+    .wallet-tool-btn:hover { border-color: rgba(245, 200, 76, 0.4); color: var(--gold); }
+    .wallet-tool-btn.excel {
+      background: rgba(76, 212, 149, 0.12); border-color: rgba(76, 212, 149, 0.35); color: #6be8ad;
+    }
+    .wallet-tool-btn.danger {
+      color: #ff8a93; border-color: rgba(232, 93, 104, 0.25);
     }
 
     .fin-hero-card {
@@ -478,14 +556,14 @@
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       margin-bottom: 6px;
     }
-    .fin-balance-label { font-size: 13px; color: var(--muted); font-weight: 700; }
+    .fin-balance-label { font-size: 13px; color: var(--muted); font-weight: 700; text-align: start; }
     .fin-edit-bal-btn {
       background: rgba(245, 200, 76, 0.15); color: var(--gold);
       border: 1px solid rgba(245, 200, 76, 0.38);
       border-radius: 999px; padding: 4px 11px;
       font-size: 12px; font-weight: 800; cursor: pointer;
       display: inline-flex; align-items: center; gap: 4px;
-      transition: background 0.15s, transform 0.12s;
+      transition: background 0.15s, transform 0.12s; flex-shrink: 0;
     }
     .fin-edit-bal-btn:active { transform: scale(0.96); }
     .fin-balance-value {
@@ -495,16 +573,13 @@
     }
     .fin-balance-value.neg { color: #ff8a93; text-shadow: none; }
     .fin-balance-cur { color: var(--gold); font-size: 18px; margin-inline-start: 4px; }
-    .fin-month-net {
-      font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 12px;
-    }
+    .fin-month-net { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 12px; }
     .fin-month-net strong.pos { color: var(--success); }
     .fin-month-net strong.neg { color: var(--danger); }
 
     .fin-budget-row {
       display: flex; align-items: center; justify-content: space-between;
-      font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px;
-      cursor: pointer;
+      font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; cursor: pointer;
     }
     .fin-budget-track {
       width: 100%; height: 8px; background: var(--card-inner);
@@ -536,19 +611,10 @@
 
     .cat-bar-item { margin-bottom: 12px; }
     .cat-bar-item:last-child { margin-bottom: 0; }
-    .cat-bar-head {
-      display: flex; align-items: center; justify-content: space-between;
-      font-size: 13px; font-weight: 700; margin-bottom: 6px;
-    }
+    .cat-bar-head { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
     .cat-bar-amt { color: #fff; font-weight: 800; direction: ltr; }
-    .cat-bar-track {
-      width: 100%; height: 7px; background: var(--card-inner);
-      border-radius: 999px; overflow: hidden;
-    }
-    .cat-bar-fill {
-      height: 100%; background: linear-gradient(90deg, #d9a72b, #f5c84c);
-      border-radius: 999px; transition: width 0.3s;
-    }
+    .cat-bar-track { width: 100%; height: 7px; background: var(--card-inner); border-radius: 999px; overflow: hidden; }
+    .cat-bar-fill { height: 100%; background: linear-gradient(90deg, #d9a72b, #f5c84c); border-radius: 999px; transition: width 0.3s; }
 
     .fin-filter-pills { display: flex; gap: 6px; margin-bottom: 12px; }
     .fin-filter-pill {
@@ -578,7 +644,7 @@
     .tx-amt.exp { color: var(--danger); }
     .tx-amt.inc { color: var(--success); }
 
-    /* Transaction & Currency Modals */
+    /* Modals Controls */
     .type-toggle {
       display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px;
       background: var(--card-inner); padding: 4px; border-radius: 14px; border: 1px solid var(--border);
@@ -601,19 +667,26 @@
 
     .currency-grid {
       display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
-      max-height: 230px; overflow-y: auto; margin-bottom: 14px; padding: 2px;
+      max-height: 220px; overflow-y: auto; margin-bottom: 14px; padding: 2px;
     }
     .currency-opt {
       background: var(--card-inner); border: 1.5px solid var(--border);
       border-radius: 13px; padding: 9px 10px; cursor: pointer;
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      text-align: start;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; text-align: start;
     }
     .currency-opt.active { border-color: var(--gold); background: rgba(245, 200, 76, 0.1); }
     .currency-sym {
       background: var(--pill); color: var(--gold); padding: 3px 8px;
       border-radius: 8px; font-size: 12px; font-weight: 800; flex-shrink: 0;
     }
+
+    .export-scope-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .export-scope-btn {
+      background: var(--card-inner); border: 1.5px solid var(--border);
+      border-radius: 14px; padding: 12px 14px; color: #fff; text-align: start;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .export-scope-btn.active { border-color: var(--gold); background: rgba(245, 200, 76, 0.1); }
 
     /* Segmented History Toggle (Calendar / Year) */
     .seg-toggle {
@@ -1088,6 +1161,20 @@
           </div>
 
           <div class="container">
+            <!-- شريط التنقل لأي يوم سابق أو لاحق -->
+            <div class="date-nav-bar" id="today-date-nav">
+              <button type="button" class="date-nav-arrow" onclick="shiftActiveDate(-1)" title="اليوم السابق">‹</button>
+              <div class="date-nav-center">
+                <label class="date-picker-label">
+                  <span>📅</span>
+                  <span id="today-date-nav-label">اليوم</span>
+                  <input type="date" id="today-date-picker" onchange="onDirectDatePick(this.value)" />
+                </label>
+                <button type="button" class="date-pill-btn" id="btn-back-today-main" style="display:none;" onclick="selectDate(getTodayStr(), true)">رجوع لليوم</button>
+              </div>
+              <button type="button" class="date-nav-arrow" onclick="shiftActiveDate(1)" title="اليوم التالي">›</button>
+            </div>
+
             <!-- بطاقتا وصول سريع للصلوات والمحفظة -->
             <div class="shortcuts-grid" id="today-shortcuts"></div>
 
@@ -1095,10 +1182,7 @@
             <div class="card" id="sec-habits">
               <div class="card-title">
                 <span>عادات اليوم</span>
-                <div style="display:flex;align-items:center;gap:6px;">
-                  <span id="active-date-badge" style="font-size:12px;color:var(--gold);font-weight:700;"></span>
-                  <button type="button" class="date-pill-btn" id="btn-back-today-main" style="display:none;" onclick="selectDate(getTodayStr(), true)">رجوع لليوم</button>
-                </div>
+                <span id="active-date-badge" style="font-size:12px;color:var(--gold);font-weight:700;"></span>
               </div>
               <div class="habits-grid" id="habits-grid"></div>
             </div>
@@ -1200,6 +1284,20 @@
         <!-- تبويب 2: صفحة الصلوات الخمس المنفصلة -->
         <div id="tab-prayers" class="tab-pane">
           <div class="container">
+            <!-- شريط التنقل لأي يوم سابق في الصلوات -->
+            <div class="date-nav-bar" id="prayers-date-nav">
+              <button type="button" class="date-nav-arrow" onclick="shiftActiveDate(-1)" title="اليوم السابق">‹</button>
+              <div class="date-nav-center">
+                <label class="date-picker-label">
+                  <span>📅</span>
+                  <span id="prayers-date-nav-label">اليوم</span>
+                  <input type="date" id="prayers-date-picker" onchange="onDirectDatePick(this.value)" />
+                </label>
+                <button type="button" class="date-pill-btn" id="btn-back-today-prayers" style="display:none;" onclick="selectDate(getTodayStr(), true)">رجوع لليوم</button>
+              </div>
+              <button type="button" class="date-nav-arrow" onclick="shiftActiveDate(1)" title="اليوم التالي">›</button>
+            </div>
+
             <div class="card prayer-card">
               <div class="card-title">
                 <span class="prayer-header-left">
@@ -1211,12 +1309,8 @@
                   </svg>
                   <span>الصلوات الخمس</span>
                 </span>
-                <div style="display:flex;align-items:center;gap:8px;">
-                  <button type="button" class="date-pill-btn" id="btn-back-today-prayers" style="display:none;" onclick="selectDate(getTodayStr(), true)">رجوع لليوم</button>
-                  <span class="prayer-count-badge" id="prayers-count-label">0 من 5</span>
-                </div>
+                <span class="prayer-count-badge" id="prayers-count-label">0 من 5</span>
               </div>
-              <div style="font-size:12px;color:var(--muted);font-weight:700;" id="prayers-date-badge"></div>
 
               <div class="prayer-progress-track">
                 <div class="prayer-progress-fill" id="prayers-progress-fill"></div>
@@ -1246,7 +1340,7 @@
           </div>
         </div>
 
-        <!-- تبويب 3: صفحة المصاريف والتتبع المالي المنفصلة -->
+        <!-- تبويب 3: صفحة المصاريف والمحافظ اللانهائية -->
         <div id="tab-finance" class="tab-pane">
           <div class="container">
             <div class="fin-topbar">
@@ -1263,20 +1357,30 @@
                   <span id="fin-month-label"></span>
                   <button type="button" class="fin-month-btn" onclick="shiftFinMonth(1)" aria-label="الشهر التالي">›</button>
                 </div>
-                <button type="button" class="fin-currency-btn" id="fin-currency-btn" onclick="openCurrencyModal()" title="تغيير العملة والميزانية">ل.س</button>
+                <button type="button" class="fin-currency-btn" id="fin-currency-btn" onclick="openWalletSettingsModal('edit')" title="إعدادات العملة والميزانية">ل.س</button>
+              </div>
+            </div>
+
+            <!-- شريط المحافظ اللانهائية وأدواتها -->
+            <div class="wallets-strip-wrap">
+              <div class="wallets-scroll" id="wallets-scroll"></div>
+              <div class="wallet-tools-row">
+                <button type="button" class="wallet-tool-btn" onclick="openWalletSettingsModal('edit')">✎ تعديل المحفظة</button>
+                <button type="button" class="wallet-tool-btn excel" onclick="openExportExcelModal()">📊 تصدير Excel</button>
+                <button type="button" class="wallet-tool-btn danger" id="btn-open-del-wallet" onclick="openDeleteWalletModal()">🗑 حذف</button>
               </div>
             </div>
 
             <!-- بطاقة رصيد المحفظة التراكمي والميزانية -->
             <div class="card fin-hero-card">
               <div class="fin-balance-head">
-                <span class="fin-balance-label">رصيد المحفظة (تراكمي)</span>
+                <span class="fin-balance-label" id="fin-wallet-balance-label">رصيد المحفظة (تراكمي)</span>
                 <button type="button" class="fin-edit-bal-btn" onclick="openWalletBalanceModal()">✎ تعديل الرصيد</button>
               </div>
               <div class="fin-balance-value" id="fin-balance-value">0 <span class="fin-balance-cur">ل.س</span></div>
               <div class="fin-month-net" id="fin-month-net"></div>
 
-              <div class="fin-budget-row" onclick="openCurrencyModal()">
+              <div class="fin-budget-row" onclick="openWalletSettingsModal('edit')">
                 <span id="fin-budget-text">الميزانية الشهرية (اضغط للتحديد)</span>
                 <span id="fin-budget-pct" style="color:var(--gold);">0%</span>
               </div>
@@ -1392,14 +1496,61 @@
 
   <!-- ===== Modals ===== -->
 
+  <!-- نافذة إضافة / تعديل محفظة (الاسم + العملة + الميزانية + الرصيد الابتدائي) -->
+  <div class="modal-backdrop" id="modal-wallet-settings" onclick="closeModalOnBg(event,'modal-wallet-settings')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="modal-wallet-settings-title">إعدادات المحفظة</h3>
+        <button class="close-x" onclick="closeModal('modal-wallet-settings')">×</button>
+      </div>
+
+      <label style="font-size:13px;color:var(--muted);font-weight:700;display:block;margin-bottom:6px;">اسم المحفظة</label>
+      <input type="text" id="wallet-name-input" class="field" placeholder="مثال: المحفظة الأساسية، دولار، ادخار، بنك..." />
+
+      <div id="wallet-init-bal-wrap" style="display:none;">
+        <label style="font-size:13px;color:var(--muted);font-weight:700;display:block;margin-bottom:6px;">الرصيد الحالي في المحفظة (اختياري)</label>
+        <input type="number" step="any" inputmode="decimal" id="wallet-init-bal-input" class="field" placeholder="0" />
+      </div>
+
+      <label style="font-size:13px;color:var(--muted);font-weight:700;display:block;margin-bottom:6px;">الميزانية الشهرية لهذه المحفظة (اختياري)</label>
+      <input type="number" step="any" min="0" inputmode="decimal" id="fin-budget-input" class="field" placeholder="مثال: 2000000 (اتركه 0 بدون حد)" />
+
+      <label style="font-size:13px;color:var(--muted);font-weight:700;display:block;margin-bottom:6px;">عملة المحفظة (ابحث من أي عملة بالعالم)</label>
+      <input type="text" id="currency-search-input" class="field" placeholder="ابحث باسم العملة أو رمزها (سوري، دولار، يورو، SAR...)" oninput="renderCurrencyList()" />
+      <div class="currency-grid" id="currency-grid"></div>
+
+      <label style="font-size:13px;color:var(--muted);font-weight:700;display:block;margin-bottom:6px;">أو اكتب رمز أي عملة مخصصة</label>
+      <div class="input-row">
+        <input type="text" id="custom-currency-input" class="field" placeholder="مثال: ل.س أو USD أو CHF" maxlength="10" />
+        <button type="button" class="btn-add-sm" onclick="applyCustomCurrency()">اعتماد</button>
+      </div>
+
+      <button type="button" class="btn btn-gold" onclick="saveWalletSettingsModal()">حفظ المحفظة</button>
+      <button type="button" class="btn btn-soft" onclick="closeModal('modal-wallet-settings')">إلغاء</button>
+    </div>
+  </div>
+
+  <!-- نافذة تأكيد حذف المحفظة -->
+  <div class="modal-backdrop" id="modal-wallet-delete" onclick="closeModalOnBg(event,'modal-wallet-delete')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>حذف المحفظة</h3>
+        <button class="close-x" onclick="closeModal('modal-wallet-delete')">×</button>
+      </div>
+      <p class="card-sub" id="wallet-delete-msg">هل أنت متأكد من حذف هذه المحفظة وجميع عملياتها؟</p>
+      <button type="button" class="btn btn-danger" onclick="confirmDeleteWalletModal()">نعم، حذف المحفظة</button>
+      <button type="button" class="btn btn-soft" onclick="closeModal('modal-wallet-delete')">إلغاء</button>
+    </div>
+  </div>
+
   <!-- نافذة تعديل رصيد المحفظة مباشرةً -->
   <div class="modal-backdrop" id="modal-wallet-balance" onclick="closeModalOnBg(event,'modal-wallet-balance')">
     <div class="modal-sheet">
       <div class="modal-head">
-        <h3>تعديل رصيد المحفظة</h3>
+        <h3 id="modal-wallet-balance-title">تعديل رصيد المحفظة</h3>
         <button class="close-x" onclick="closeModal('modal-wallet-balance')">×</button>
       </div>
-      <p class="card-sub">أدخل المبلغ الفعلي الموجود في محفظتك الآن؛ سيُضبط الرصيد التراكمي فوراً دون التأثير على إحصائيات مصاريف أو دخل هذا الشهر.</p>
+      <p class="card-sub">أدخل المبلغ الفعلي الموجود في هذه المحفظة الآن؛ سيُضبط الرصيد التراكمي فوراً دون التأثير على إحصائيات مصاريف أو دخل الشهر.</p>
 
       <label style="font-size:13px;color:var(--muted);font-weight:700;display:flex;justify-content:space-between;margin-bottom:6px;">
         <span>الرصيد الفعلي (<span id="wallet-balance-currency-hint">ل.س</span>)</span>
@@ -1409,6 +1560,22 @@
 
       <button type="button" class="btn btn-gold" onclick="saveWalletBalanceModal()">حفظ الرصيد الجديد</button>
       <button type="button" class="btn btn-soft" onclick="resetWalletBalanceToZero()">تصفير رصيد المحفظة (0)</button>
+    </div>
+  </div>
+
+  <!-- نافذة تصدير المصاريف إلى Excel -->
+  <div class="modal-backdrop" id="modal-export-excel" onclick="closeModalOnBg(event,'modal-export-excel')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>تصدير المصاريف إلى Excel</h3>
+        <button class="close-x" onclick="closeModal('modal-export-excel')">×</button>
+      </div>
+      <p class="card-sub">اختر نطاق البيانات التي تريد تصديرها كجدول مرتّب يدعم العربية بالكامل:</p>
+
+      <div class="export-scope-list" id="export-scope-list"></div>
+
+      <button type="button" class="btn btn-gold" onclick="exportFinanceFile('xlsx')">📊 تحميل ملف Excel (.xlsx)</button>
+      <button type="button" class="btn btn-soft" onclick="exportFinanceFile('csv')">📄 تحميل ملف CSV (يعمل بدون إنترنت)</button>
     </div>
   </div>
 
@@ -1424,6 +1591,9 @@
         <button type="button" class="type-toggle-btn" id="tx-type-inc" onclick="setTxModalType('income')">دخل</button>
       </div>
 
+      <label style="font-size:13px;color:var(--muted);font-weight:700;display:block;margin-bottom:6px;">المحفظة</label>
+      <select id="tx-wallet-select" class="field" onchange="onTxWalletChange()"></select>
+
       <label style="font-size:13px;color:var(--muted);font-weight:700;display:flex;justify-content:space-between;margin-bottom:6px;">
         <span>المبلغ (<span id="tx-currency-hint">ل.س</span>)</span>
         <span id="tx-amount-preview" style="color:var(--gold);direction:ltr;"></span>
@@ -1434,35 +1604,11 @@
       <div class="cat-picker" id="tx-cat-picker"></div>
 
       <input type="text" id="tx-note-input" class="field" placeholder="وصف مختصر (مثال: قهوة الصباح، مواصلات...)" />
+      <label style="font-size:12px;color:var(--muted);font-weight:700;display:block;margin-bottom:5px;">التاريخ (يمكنك اختيار أي يوم سابق)</label>
       <input type="date" id="tx-date-input" class="field" />
 
       <button type="button" class="btn btn-gold" onclick="saveTxModal()">حفظ العملية</button>
       <button type="button" class="btn btn-danger" id="btn-delete-tx" style="display:none;" onclick="deleteEditingTx()">حذف العملية</button>
-    </div>
-  </div>
-
-  <!-- نافذة إعدادات العملة والميزانية -->
-  <div class="modal-backdrop" id="modal-currency" onclick="closeModalOnBg(event,'modal-currency')">
-    <div class="modal-sheet">
-      <div class="modal-head">
-        <h3>العملة والميزانية الشهرية</h3>
-        <button class="close-x" onclick="closeModal('modal-currency')">×</button>
-      </div>
-
-      <label style="font-size:13px;color:var(--muted);font-weight:700;display:block;margin-bottom:6px;">الميزانية الشهرية (اختياري)</label>
-      <input type="number" step="any" min="0" inputmode="decimal" id="fin-budget-input" class="field" placeholder="مثال: 2000000 (اتركه 0 بدون حد)" />
-
-      <label style="font-size:13px;color:var(--muted);font-weight:700;display:block;margin-bottom:6px;">اختر العملة (ابحث من أي عملة بالعالم)</label>
-      <input type="text" id="currency-search-input" class="field" placeholder="ابحث باسم العملة أو رمزها (سوري، دولار، يورو، SAR...)" oninput="renderCurrencyList()" />
-      <div class="currency-grid" id="currency-grid"></div>
-
-      <label style="font-size:13px;color:var(--muted);font-weight:700;display:block;margin-bottom:6px;">أو اكتب رمز أي عملة مخصصة</label>
-      <div class="input-row">
-        <input type="text" id="custom-currency-input" class="field" placeholder="مثال: ل.س أو USD أو CHF" maxlength="10" />
-        <button type="button" class="btn-add-sm" onclick="applyCustomCurrency()">اعتماد</button>
-      </div>
-
-      <button type="button" class="btn btn-gold" onclick="saveFinanceSettings()">حفظ الإعدادات</button>
     </div>
   </div>
 
@@ -1586,7 +1732,9 @@
     let editingTxId = null;
     let txModalType = 'expense';
     let txSelectedCat = 'food';
+    let walletModalMode = 'edit'; // 'add' | 'edit'
     let tempSelectedCurrency = 'ل.س';
+    let exportScope = 'month'; // 'month' | 'wallet' | 'all'
     let syncTimer = null;
 
     const MONTHS_AR = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
@@ -1798,6 +1946,18 @@
       const n = Number(num) || 0;
       return n.toLocaleString('en-US', { maximumFractionDigits: 2 });
     }
+    function formatFriendlyDate(ds) {
+      const today = getTodayStr();
+      if (ds === today) return 'اليوم';
+      const yest = formatDateStr(new Date(Date.now() - 86400000));
+      if (ds === yest) return `أمس (${ds})`;
+      try {
+        const d = new Date(ds + 'T12:00:00');
+        return new Intl.DateTimeFormat('ar-EG', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(d);
+      } catch {
+        return ds;
+      }
+    }
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
@@ -1816,32 +1976,79 @@
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
+    // ===== Multi-Wallet Finance State & Seamless Migration =====
     function ensureFinanceState() {
-      if (!state.finance) {
-        state.finance = { currency: 'ل.س', monthlyBudget: 0, openingBalance: 0, transactions: [] };
+      if (!state.finance || typeof state.finance !== 'object') {
+        state.finance = {
+          activeWalletId: 'w_default',
+          wallets: [{
+            id: 'w_default',
+            name: 'المحفظة الأساسية',
+            currency: 'ل.س',
+            monthlyBudget: 0,
+            openingBalance: 0
+          }],
+          transactions: []
+        };
       }
-      if (!state.finance.currency) state.finance.currency = 'ل.س';
-      if (typeof state.finance.monthlyBudget !== 'number' || Number.isNaN(state.finance.monthlyBudget)) {
-        state.finance.monthlyBudget = Number(state.finance.monthlyBudget) || 0;
+      const fin = state.finance;
+      if (!Array.isArray(fin.transactions)) fin.transactions = [];
+
+      // Migrate legacy single-wallet structure into wallets array without losing any data
+      if (!Array.isArray(fin.wallets) || fin.wallets.length === 0) {
+        fin.wallets = [{
+          id: 'w_default',
+          name: 'المحفظة الأساسية',
+          currency: fin.currency || 'ل.س',
+          monthlyBudget: Number(fin.monthlyBudget) || 0,
+          openingBalance: Number(fin.openingBalance) || 0
+        }];
+        fin.activeWalletId = 'w_default';
       }
-      if (typeof state.finance.openingBalance !== 'number' || Number.isNaN(state.finance.openingBalance)) {
-        state.finance.openingBalance = Number(state.finance.openingBalance) || 0;
+
+      // Normalize every wallet object
+      fin.wallets = fin.wallets.map((w, idx) => ({
+        id: w.id || ('w_' + (idx + 1)),
+        name: (w.name && String(w.name).trim()) ? String(w.name).trim() : (idx === 0 ? 'المحفظة الأساسية' : `محفظة ${idx + 1}`),
+        currency: (w.currency && String(w.currency).trim()) ? String(w.currency).trim() : (fin.currency || 'ل.س'),
+        monthlyBudget: Number(w.monthlyBudget) || 0,
+        openingBalance: Number(w.openingBalance) || 0
+      }));
+
+      if (!fin.wallets.some(w => w.id === fin.activeWalletId)) {
+        fin.activeWalletId = fin.wallets[0].id;
       }
-      if (!Array.isArray(state.finance.transactions)) state.finance.transactions = [];
-      return state.finance;
+
+      const defaultId = fin.wallets[0].id;
+      fin.transactions.forEach(tx => {
+        if (!tx.walletId || !fin.wallets.some(w => w.id === tx.walletId)) {
+          tx.walletId = defaultId;
+        }
+      });
+
+      return fin;
     }
 
-    function getAllTransactionsNet() {
+    function getActiveWallet() {
       const fin = ensureFinanceState();
-      return fin.transactions.reduce((acc, tx) => {
-        const amt = Number(tx.amount) || 0;
-        return acc + (tx.type === 'income' ? amt : -amt);
-      }, 0);
+      return fin.wallets.find(w => w.id === fin.activeWalletId) || fin.wallets[0];
     }
 
-    function getCumulativeWalletBalance() {
+    function getWalletById(id) {
       const fin = ensureFinanceState();
-      return (Number(fin.openingBalance) || 0) + getAllTransactionsNet();
+      return fin.wallets.find(w => w.id === id) || fin.wallets[0];
+    }
+
+    function getWalletTransactionsNet(walletId) {
+      const fin = ensureFinanceState();
+      return fin.transactions
+        .filter(tx => tx.walletId === walletId)
+        .reduce((acc, tx) => acc + (tx.type === 'income' ? (Number(tx.amount) || 0) : -(Number(tx.amount) || 0)), 0);
+    }
+
+    function getCumulativeWalletBalance(walletId = getActiveWallet().id) {
+      const w = getWalletById(walletId);
+      return (Number(w.openingBalance) || 0) + getWalletTransactionsNet(w.id);
     }
 
     function getDayLog(dateStr = activeDateStr) {
@@ -2004,7 +2211,17 @@
         habits: [],
         events: [],
         logs: {},
-        finance: { currency: 'ل.س', monthlyBudget: 0, openingBalance: 0, transactions: [] },
+        finance: {
+          activeWalletId: 'w_default',
+          wallets: [{
+            id: 'w_default',
+            name: 'المحفظة الأساسية',
+            currency: 'ل.س',
+            monthlyBudget: 0,
+            openingBalance: 0
+          }],
+          transactions: []
+        },
         updatedAt: 0
       };
     }
@@ -2108,6 +2325,33 @@
       showToast('جاري المزامنة...');
       const ok = await pushStateToCloud();
       showToast(ok ? 'تمت المزامنة مع السحابة بنجاح ☁️' : 'تأكد من اتصال الإنترنت وجرّب مجدداً');
+    }
+
+    // ===== Date Backdating / Navigation Helpers =====
+    function shiftActiveDate(delta) {
+      const base = new Date(activeDateStr + 'T12:00:00');
+      const next = new Date(base.getTime() + delta * 86400000);
+      selectDate(formatDateStr(next), true);
+    }
+
+    function onDirectDatePick(val) {
+      if (!val) return;
+      selectDate(val, true);
+    }
+
+    function updateDateNavBars() {
+      const isToday = activeDateStr === getTodayStr();
+      const label = formatFriendlyDate(activeDateStr);
+
+      document.getElementById('today-date-nav-label').textContent = label;
+      document.getElementById('today-date-picker').value = activeDateStr;
+      document.getElementById('today-date-nav').classList.toggle('past-mode', !isToday);
+      document.getElementById('btn-back-today-main').style.display = isToday ? 'none' : 'inline-block';
+
+      document.getElementById('prayers-date-nav-label').textContent = label;
+      document.getElementById('prayers-date-picker').value = activeDateStr;
+      document.getElementById('prayers-date-nav').classList.toggle('past-mode', !isToday);
+      document.getElementById('btn-back-today-prayers').style.display = isToday ? 'none' : 'inline-block';
     }
 
     // ===== Header Visibility & Themes =====
@@ -2285,7 +2529,7 @@
       showToast('مبروك! انزرعت جنينتك 🌱');
     }
 
-    // ===== Dedicated Finance / Expenses Page =====
+    // ===== Dedicated Finance / Unlimited Wallets Page =====
     function getMonthPrefix(y, m) {
       return `${y}-${String(m + 1).padStart(2, '0')}`;
     }
@@ -2303,21 +2547,45 @@
       renderFinanceTab();
     }
 
-    function getMonthTransactions(y = finYear, m = finMonth) {
+    function selectWallet(walletId) {
+      const fin = ensureFinanceState();
+      if (!fin.wallets.some(w => w.id === walletId)) return;
+      fin.activeWalletId = walletId;
+      saveState();
+      renderFinanceTab();
+      renderTodayTab();
+    }
+
+    function getMonthTransactions(y = finYear, m = finMonth, walletId = getActiveWallet().id) {
       const fin = ensureFinanceState();
       const prefix = getMonthPrefix(y, m);
       return fin.transactions
-        .filter(tx => tx.date && tx.date.startsWith(prefix))
+        .filter(tx => tx.walletId === walletId && tx.date && tx.date.startsWith(prefix))
         .sort((a, b) => (b.date.localeCompare(a.date)) || (b.createdAt || 0) - (a.createdAt || 0));
     }
 
     function renderFinanceTab() {
       const fin = ensureFinanceState();
-      const cur = escapeHtml(fin.currency || 'ل.س');
-      document.getElementById('fin-month-label').textContent = `${MONTHS_AR[finMonth]} ${finYear}`;
-      document.getElementById('fin-currency-btn').textContent = fin.currency || 'ل.س';
+      const wallet = getActiveWallet();
+      const cur = escapeHtml(wallet.currency || 'ل.س');
 
-      const monthTxs = getMonthTransactions(finYear, finMonth);
+      document.getElementById('fin-month-label').textContent = `${MONTHS_AR[finMonth]} ${finYear}`;
+      document.getElementById('fin-currency-btn').textContent = wallet.currency || 'ل.س';
+
+      // Wallets horizontal scroll pills
+      const walletsHtml = fin.wallets.map(w => `
+        <button type="button" class="wallet-pill ${w.id === wallet.id ? 'active' : ''}" onclick="selectWallet('${w.id}')">
+          <span>${escapeHtml(w.name)}</span>
+          <span class="wallet-pill-cur">${escapeHtml(w.currency)}</span>
+        </button>`).join('');
+      document.getElementById('wallets-scroll').innerHTML =
+        walletsHtml + `<button type="button" class="wallet-add-pill" onclick="openWalletSettingsModal('add')">+ محفظة</button>`;
+
+      // Hide/dim delete button when only 1 wallet exists
+      document.getElementById('btn-open-del-wallet').style.opacity = fin.wallets.length > 1 ? '1' : '0.45';
+
+      // Month totals for active wallet
+      const monthTxs = getMonthTransactions(finYear, finMonth, wallet.id);
       let totalIncome = 0;
       let totalExpense = 0;
       const catTotals = {};
@@ -2332,28 +2600,28 @@
         }
       });
 
-      // Cumulative Wallet Balance across all time
-      const walletBalance = getCumulativeWalletBalance();
+      // Cumulative Wallet Balance
+      const walletBalance = getCumulativeWalletBalance(wallet.id);
+      document.getElementById('fin-wallet-balance-label').textContent = `رصيد «${wallet.name}» (تراكمي)`;
       const balEl = document.getElementById('fin-balance-value');
       balEl.className = `fin-balance-value ${walletBalance < 0 ? 'neg' : ''}`;
       balEl.innerHTML = `${walletBalance < 0 ? '-' : ''}${formatMoney(Math.abs(walletBalance))} <span class="fin-balance-cur">${cur}</span>`;
 
-      // Selected Month Net indicator
       const monthNet = totalIncome - totalExpense;
       const monthNetCls = monthNet > 0 ? 'pos' : (monthNet < 0 ? 'neg' : '');
       const monthNetSign = monthNet > 0 ? '+' : (monthNet < 0 ? '-' : '');
       document.getElementById('fin-month-net').innerHTML =
         `صافي ${MONTHS_AR[finMonth]}: <strong class="${monthNetCls}" style="direction:ltr;display:inline-block;">${monthNetSign}${formatMoney(Math.abs(monthNet))} ${cur}</strong>`;
 
-      document.getElementById('fin-total-income').textContent = `+${formatMoney(totalIncome)} ${fin.currency}`;
-      document.getElementById('fin-total-expense').textContent = `-${formatMoney(totalExpense)} ${fin.currency}`;
+      document.getElementById('fin-total-income').textContent = `+${formatMoney(totalIncome)} ${wallet.currency}`;
+      document.getElementById('fin-total-expense').textContent = `-${formatMoney(totalExpense)} ${wallet.currency}`;
 
-      // Budget bar (for selected month)
-      const budget = fin.monthlyBudget || 0;
+      // Monthly Budget bar
+      const budget = wallet.monthlyBudget || 0;
       const fillEl = document.getElementById('fin-budget-fill');
       if (budget > 0) {
         const pct = Math.round((totalExpense / budget) * 100);
-        document.getElementById('fin-budget-text').textContent = `الميزانية: ${formatMoney(budget)} ${fin.currency}`;
+        document.getElementById('fin-budget-text').textContent = `الميزانية: ${formatMoney(budget)} ${wallet.currency}`;
         document.getElementById('fin-budget-pct').textContent = `${pct}%`;
         fillEl.style.width = `${Math.min(100, pct)}%`;
         fillEl.classList.toggle('over', pct >= 90);
@@ -2375,7 +2643,7 @@
       const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
       document.getElementById('fin-cat-count').textContent = sortedCats.length ? `${sortedCats.length} تصنيفات` : '';
       if (!sortedCats.length) {
-        breakdownEl.innerHTML = `<p class="card-sub" style="margin:0;text-align:center;">لا توجد مصاريف مسجّلة في هذا الشهر بعد.</p>`;
+        breakdownEl.innerHTML = `<p class="card-sub" style="margin:0;text-align:center;">لا توجد مصاريف مسجّلة في هذه المحفظة خلال ${MONTHS_AR[finMonth]}.</p>`;
       } else {
         breakdownEl.innerHTML = sortedCats.map(([catId, amt]) => {
           const info = getCategoryInfo('expense', catId);
@@ -2422,11 +2690,130 @@
       }
     }
 
+    // ===== In-App Wallet Add / Edit / Delete Modals (Zero browser prompt/confirm) =====
+    function openWalletSettingsModal(mode) {
+      walletModalMode = mode;
+      const wallet = getActiveWallet();
+      const nameInp = document.getElementById('wallet-name-input');
+      const initWrap = document.getElementById('wallet-init-bal-wrap');
+      const initInp = document.getElementById('wallet-init-bal-input');
+      const budgetInp = document.getElementById('fin-budget-input');
+
+      if (mode === 'add') {
+        document.getElementById('modal-wallet-settings-title').textContent = 'إضافة محفظة جديدة';
+        nameInp.value = '';
+        initWrap.style.display = 'block';
+        initInp.value = '';
+        budgetInp.value = '';
+        tempSelectedCurrency = 'ل.س';
+      } else {
+        document.getElementById('modal-wallet-settings-title').textContent = 'تعديل المحفظة';
+        nameInp.value = wallet.name || '';
+        initWrap.style.display = 'none';
+        budgetInp.value = wallet.monthlyBudget > 0 ? wallet.monthlyBudget : '';
+        tempSelectedCurrency = wallet.currency || 'ل.س';
+      }
+
+      document.getElementById('currency-search-input').value = '';
+      document.getElementById('custom-currency-input').value = '';
+      renderCurrencyList();
+      openModal('modal-wallet-settings');
+      setTimeout(() => { nameInp.focus(); if (mode === 'edit') nameInp.select(); }, 120);
+    }
+
+    function renderCurrencyList() {
+      const q = document.getElementById('currency-search-input').value.trim().toLowerCase();
+      const filtered = WORLD_CURRENCIES.filter(c =>
+        !q || c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q) || c.sym.toLowerCase().includes(q)
+      );
+      document.getElementById('currency-grid').innerHTML = filtered.map(c => `
+        <button type="button" class="currency-opt ${tempSelectedCurrency === c.sym ? 'active' : ''}" data-sym="${escapeAttr(c.sym)}" onclick="selectCurrencyOption(this.dataset.sym)">
+          <div style="min-width:0;">
+            <div style="font-size:12px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.name}</div>
+            <div style="font-size:10px;color:var(--muted);">${c.code}</div>
+          </div>
+          <span class="currency-sym">${c.sym}</span>
+        </button>`).join('') || `<p class="card-sub" style="grid-column:1/-1;text-align:center;margin:8px 0;">استخدم خانة «عملة مخصصة» بالأسفل لكتابة أي رمز تريده.</p>`;
+    }
+
+    function selectCurrencyOption(sym) { tempSelectedCurrency = sym; renderCurrencyList(); }
+
+    function applyCustomCurrency() {
+      const custom = document.getElementById('custom-currency-input').value.trim();
+      if (!custom) return showToast('اكتب رمز العملة أولاً');
+      tempSelectedCurrency = custom;
+      showToast(`تم اختيار العملة: ${custom}`);
+      renderCurrencyList();
+    }
+
+    function saveWalletSettingsModal() {
+      const fin = ensureFinanceState();
+      const name = document.getElementById('wallet-name-input').value.trim();
+      if (!name) return showToast('اكتب اسم المحفظة');
+
+      const custom = document.getElementById('custom-currency-input').value.trim();
+      const currency = custom || tempSelectedCurrency || 'ل.س';
+      const budgetVal = Number(document.getElementById('fin-budget-input').value);
+      const monthlyBudget = budgetVal > 0 ? budgetVal : 0;
+
+      if (walletModalMode === 'add') {
+        const initBal = Number(document.getElementById('wallet-init-bal-input').value) || 0;
+        const newWallet = {
+          id: 'w_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+          name,
+          currency,
+          monthlyBudget,
+          openingBalance: initBal
+        };
+        fin.wallets.push(newWallet);
+        fin.activeWalletId = newWallet.id;
+        showToast(`تمت إضافة محفظة «${name}» ✓`);
+      } else {
+        const wallet = getActiveWallet();
+        wallet.name = name;
+        wallet.currency = currency;
+        wallet.monthlyBudget = monthlyBudget;
+        showToast(`تم تحديث «${name}» (${currency}) ✓`);
+      }
+
+      saveState();
+      closeModal('modal-wallet-settings');
+      renderFinanceTab();
+      renderTodayTab();
+    }
+
+    function openDeleteWalletModal() {
+      const fin = ensureFinanceState();
+      if (fin.wallets.length <= 1) {
+        return showToast('لا يمكن حذف المحفظة الوحيدة');
+      }
+      const w = getActiveWallet();
+      const count = fin.transactions.filter(t => t.walletId === w.id).length;
+      document.getElementById('wallet-delete-msg').textContent =
+        `هل أنت متأكد من حذف محفظة «${w.name}»${count > 0 ? ` مع ${count} عملية مسجّلة داخلها` : ''}؟`;
+      openModal('modal-wallet-delete');
+    }
+
+    function confirmDeleteWalletModal() {
+      const fin = ensureFinanceState();
+      if (fin.wallets.length <= 1) return closeModal('modal-wallet-delete');
+      const delId = fin.activeWalletId;
+      fin.wallets = fin.wallets.filter(w => w.id !== delId);
+      fin.transactions = fin.transactions.filter(t => t.walletId !== delId);
+      fin.activeWalletId = fin.wallets[0].id;
+      saveState();
+      closeModal('modal-wallet-delete');
+      renderFinanceTab();
+      renderTodayTab();
+      showToast('تم حذف المحفظة');
+    }
+
     // ===== Direct Wallet Balance Edit Modal =====
     function openWalletBalanceModal() {
-      const fin = ensureFinanceState();
-      const curBal = getCumulativeWalletBalance();
-      document.getElementById('wallet-balance-currency-hint').textContent = fin.currency || 'ل.س';
+      const wallet = getActiveWallet();
+      const curBal = getCumulativeWalletBalance(wallet.id);
+      document.getElementById('modal-wallet-balance-title').textContent = `تعديل رصيد «${wallet.name}»`;
+      document.getElementById('wallet-balance-currency-hint').textContent = wallet.currency || 'ل.س';
       document.getElementById('wallet-balance-input').value = curBal;
       updateWalletBalancePreview();
       openModal('modal-wallet-balance');
@@ -2439,7 +2826,7 @@
 
     function updateWalletBalancePreview() {
       const raw = document.getElementById('wallet-balance-input').value;
-      const cur = ensureFinanceState().currency || 'ل.س';
+      const cur = getActiveWallet().currency || 'ل.س';
       if (raw === '' || Number.isNaN(Number(raw))) {
         document.getElementById('wallet-balance-preview').textContent = '';
         return;
@@ -2453,8 +2840,8 @@
       const raw = document.getElementById('wallet-balance-input').value.trim();
       if (raw === '' || Number.isNaN(Number(raw))) return showToast('أدخل رقماً صحيحاً لرصيد المحفظة');
       const targetVal = Number(raw);
-      const fin = ensureFinanceState();
-      fin.openingBalance = targetVal - getAllTransactionsNet();
+      const wallet = getActiveWallet();
+      wallet.openingBalance = targetVal - getWalletTransactionsNet(wallet.id);
       saveState();
       closeModal('modal-wallet-balance');
       renderFinanceTab();
@@ -2463,13 +2850,142 @@
     }
 
     function resetWalletBalanceToZero() {
-      const fin = ensureFinanceState();
-      fin.openingBalance = -getAllTransactionsNet();
+      const wallet = getActiveWallet();
+      wallet.openingBalance = -getWalletTransactionsNet(wallet.id);
       saveState();
       closeModal('modal-wallet-balance');
       renderFinanceTab();
       renderTodayTab();
       showToast('تم تصفير رصيد المحفظة');
+    }
+
+    // ===== Excel / CSV Export Modal =====
+    function openExportExcelModal() {
+      exportScope = 'month';
+      renderExportScopeList();
+      openModal('modal-export-excel');
+    }
+
+    function setExportScope(scope) {
+      exportScope = scope;
+      renderExportScopeList();
+    }
+
+    function renderExportScopeList() {
+      const fin = ensureFinanceState();
+      const wallet = getActiveWallet();
+      const monthCount = getMonthTransactions(finYear, finMonth, wallet.id).length;
+      const walletCount = fin.transactions.filter(t => t.walletId === wallet.id).length;
+      const allCount = fin.transactions.length;
+
+      const options = [
+        { id: 'month', title: `عمليات ${MONTHS_AR[finMonth]} ${finYear} (${wallet.name})`, sub: `${monthCount} عملية` },
+        { id: 'wallet', title: `كل عمليات محفظة «${wallet.name}»`, sub: `${walletCount} عملية` },
+        { id: 'all', title: `جميع المحافظ (${fin.wallets.length} محافظ)`, sub: `${allCount} عملية إجمالاً` }
+      ];
+
+      document.getElementById('export-scope-list').innerHTML = options.map(o => `
+        <button type="button" class="export-scope-btn ${exportScope === o.id ? 'active' : ''}" onclick="setExportScope('${o.id}')">
+          <div>
+            <div style="font-size:13px;font-weight:800;">${escapeHtml(o.title)}</div>
+            <div style="font-size:11px;color:var(--muted);">${o.sub}</div>
+          </div>
+          <span class="check-circle ${exportScope === o.id ? 'checked' : ''}">${exportScope === o.id ? '✓' : ''}</span>
+        </button>`).join('');
+    }
+
+    function exportFinanceFile(format) {
+      const fin = ensureFinanceState();
+      const wallet = getActiveWallet();
+      let txs = [];
+      let fileSuffix = '';
+
+      if (exportScope === 'month') {
+        txs = getMonthTransactions(finYear, finMonth, wallet.id);
+        fileSuffix = `${getMonthPrefix(finYear, finMonth)}`;
+      } else if (exportScope === 'wallet') {
+        txs = fin.transactions
+          .filter(t => t.walletId === wallet.id)
+          .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        fileSuffix = `wallet`;
+      } else {
+        txs = [...fin.transactions].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        fileSuffix = `all-wallets`;
+      }
+
+      const headers = ['التاريخ', 'المحفظة', 'النوع', 'التصنيف', 'الوصف', 'المبلغ', 'العملة'];
+      const rows = txs.map(tx => {
+        const w = getWalletById(tx.walletId);
+        const cat = getCategoryInfo(tx.type, tx.category);
+        return [
+          tx.date || '',
+          w.name || '',
+          tx.type === 'income' ? 'دخل' : 'مصروف',
+          cat.label,
+          tx.note || cat.label,
+          tx.type === 'income' ? (Number(tx.amount) || 0) : -(Number(tx.amount) || 0),
+          w.currency || 'ل.س'
+        ];
+      });
+
+      const filenameBase = `jnineh2027-finance-${fileSuffix}-${getTodayStr()}`;
+
+      // Real Excel (.xlsx) via SheetJS
+      if (format === 'xlsx' && typeof window.XLSX !== 'undefined') {
+        try {
+          const wb = XLSX.utils.book_new();
+          wb.Workbook = { Views: [{ RTL: true }] };
+
+          const wsTx = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+          wsTx['!cols'] = [
+            { wch: 13 }, { wch: 18 }, { wch: 10 }, { wch: 16 }, { wch: 26 }, { wch: 15 }, { wch: 10 }
+          ];
+          wsTx['!views'] = [{ rightToLeft: true }];
+          XLSX.utils.book_append_sheet(wb, wsTx, 'سجل العمليات');
+
+          // Second sheet: Wallets Summary
+          const sumHeaders = ['اسم المحفظة', 'العملة', 'إجمالي الدخل', 'إجمالي المصاريف', 'الرصيد التراكمي الحالي'];
+          const sumWallets = exportScope === 'all' ? fin.wallets : [wallet];
+          const sumRows = sumWallets.map(w => {
+            const wTxs = fin.transactions.filter(t => t.walletId === w.id);
+            const inc = wTxs.filter(t => t.type === 'income').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+            const exp = wTxs.filter(t => t.type === 'expense').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+            return [w.name, w.currency, inc, exp, getCumulativeWalletBalance(w.id)];
+          });
+          const wsSum = XLSX.utils.aoa_to_sheet([sumHeaders, ...sumRows]);
+          wsSum['!cols'] = [{ wch: 20 }, { wch: 10 }, { wch: 16 }, { wch: 16 }, { wch: 22 }];
+          wsSum['!views'] = [{ rightToLeft: true }];
+          XLSX.utils.book_append_sheet(wb, wsSum, 'ملخص المحافظ');
+
+          const wbOut = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+          const blob = new Blob([wbOut], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+          triggerFileDownload(blob, `${filenameBase}.xlsx`);
+          closeModal('modal-export-excel');
+          showToast('تم تصدير ملف Excel بنجاح 📊');
+          return;
+        } catch {}
+      }
+
+      // Fallback or direct CSV with UTF-8 BOM (opens cleanly in Excel with Arabic)
+      const csvEsc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csvLines = [headers.map(csvEsc).join(','), ...rows.map(r => r.map(csvEsc).join(','))];
+      const blob = new Blob(['\uFEFF' + csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      triggerFileDownload(blob, `${filenameBase}.csv`);
+      closeModal('modal-export-excel');
+      showToast('تم تصدير ملف الجدول (CSV) بنجاح 📄');
+    }
+
+    function triggerFileDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 1000);
     }
 
     // ===== Transaction Modal =====
@@ -2480,10 +2996,17 @@
       txModalType = existing ? existing.type : (type || 'expense');
       txSelectedCat = existing ? existing.category : (txModalType === 'income' ? 'salary' : 'food');
 
+      const walletSel = document.getElementById('tx-wallet-select');
+      walletSel.innerHTML = fin.wallets.map(w =>
+        `<option value="${w.id}">${escapeHtml(w.name)} (${escapeHtml(w.currency)})</option>`
+      ).join('');
+      walletSel.value = existing ? existing.walletId : fin.activeWalletId;
+
+      const selectedW = getWalletById(walletSel.value);
       document.getElementById('modal-tx-title').textContent = existing
         ? 'تعديل العملية'
         : (txModalType === 'income' ? 'إضافة دخل جديد' : 'إضافة مصروف جديد');
-      document.getElementById('tx-currency-hint').textContent = fin.currency || 'ل.س';
+      document.getElementById('tx-currency-hint').textContent = selectedW.currency || 'ل.س';
       document.getElementById('tx-amount-input').value = existing ? existing.amount : '';
       document.getElementById('tx-note-input').value = existing ? (existing.note || '') : '';
       document.getElementById('tx-date-input').value = existing
@@ -2497,6 +3020,13 @@
       updateTxPreview();
       openModal('modal-tx');
       setTimeout(() => document.getElementById('tx-amount-input').focus(), 120);
+    }
+
+    function onTxWalletChange() {
+      const wId = document.getElementById('tx-wallet-select').value;
+      const w = getWalletById(wId);
+      document.getElementById('tx-currency-hint').textContent = w.currency || 'ل.س';
+      updateTxPreview();
     }
 
     function setTxModalType(type) {
@@ -2524,12 +3054,14 @@
 
     function updateTxPreview() {
       const val = Number(document.getElementById('tx-amount-input').value);
-      const cur = ensureFinanceState().currency || 'ل.س';
+      const wId = document.getElementById('tx-wallet-select').value;
+      const cur = getWalletById(wId).currency || 'ل.س';
       document.getElementById('tx-amount-preview').textContent = val > 0 ? `${formatMoney(val)} ${cur}` : '';
     }
 
     function saveTxModal() {
       const fin = ensureFinanceState();
+      const walletId = document.getElementById('tx-wallet-select').value || fin.activeWalletId;
       const amount = Number(document.getElementById('tx-amount-input').value);
       const note = document.getElementById('tx-note-input').value.trim();
       const date = document.getElementById('tx-date-input').value || getTodayStr();
@@ -2538,6 +3070,7 @@
       if (editingTxId) {
         const tx = fin.transactions.find(x => x.id === editingTxId);
         if (tx) {
+          tx.walletId = walletId;
           tx.type = txModalType;
           tx.amount = amount;
           tx.category = txSelectedCat;
@@ -2547,6 +3080,7 @@
       } else {
         fin.transactions.push({
           id: 'tx_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+          walletId,
           type: txModalType,
           amount,
           category: txSelectedCat,
@@ -2556,6 +3090,7 @@
         });
       }
 
+      fin.activeWalletId = walletId;
       const parts = date.split('-');
       if (parts.length === 3) {
         finYear = Number(parts[0]);
@@ -2580,64 +3115,13 @@
       showToast('تم حذف العملية');
     }
 
-    // ===== Currency & Budget Modal =====
-    function openCurrencyModal() {
-      const fin = ensureFinanceState();
-      tempSelectedCurrency = fin.currency || 'ل.س';
-      document.getElementById('fin-budget-input').value = fin.monthlyBudget > 0 ? fin.monthlyBudget : '';
-      document.getElementById('currency-search-input').value = '';
-      document.getElementById('custom-currency-input').value = '';
-      renderCurrencyList();
-      openModal('modal-currency');
-    }
-
-    function renderCurrencyList() {
-      const q = document.getElementById('currency-search-input').value.trim().toLowerCase();
-      const filtered = WORLD_CURRENCIES.filter(c =>
-        !q || c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q) || c.sym.toLowerCase().includes(q)
-      );
-      document.getElementById('currency-grid').innerHTML = filtered.map(c => `
-        <button type="button" class="currency-opt ${tempSelectedCurrency === c.sym ? 'active' : ''}" onclick="selectCurrencyOption('${escapeAttr(c.sym)}')">
-          <div style="min-width:0;">
-            <div style="font-size:12px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.name}</div>
-            <div style="font-size:10px;color:var(--muted);">${c.code}</div>
-          </div>
-          <span class="currency-sym">${c.sym}</span>
-        </button>`).join('') || `<p class="card-sub" style="grid-column:1/-1;text-align:center;margin:8px 0;">استخدم خانة «عملة مخصصة» بالأسفل لكتابة أي رمز تريده.</p>`;
-    }
-
-    function selectCurrencyOption(sym) { tempSelectedCurrency = sym; renderCurrencyList(); }
-
-    function applyCustomCurrency() {
-      const custom = document.getElementById('custom-currency-input').value.trim();
-      if (!custom) return showToast('اكتب رمز العملة أولاً');
-      tempSelectedCurrency = custom;
-      showToast(`تم اختيار العملة: ${custom}`);
-      renderCurrencyList();
-    }
-
-    function saveFinanceSettings() {
-      const fin = ensureFinanceState();
-      const custom = document.getElementById('custom-currency-input').value.trim();
-      fin.currency = custom || tempSelectedCurrency || 'ل.س';
-      const bVal = Number(document.getElementById('fin-budget-input').value);
-      fin.monthlyBudget = bVal > 0 ? bVal : 0;
-      saveState();
-      closeModal('modal-currency');
-      renderFinanceTab();
-      renderTodayTab();
-      showToast(`تم حفظ العملة (${fin.currency}) والإعدادات ✓`);
-    }
-
     // ===== Dedicated Prayers Page Rendering & Interactions =====
     function renderPrayersTab() {
       const log = getDayLog();
       const doneCount = countPrayersDone(log);
-      const isToday = activeDateStr === getTodayStr();
 
+      updateDateNavBars();
       document.getElementById('prayers-count-label').textContent = `${doneCount} من 5`;
-      document.getElementById('prayers-date-badge').textContent = isToday ? 'صلوات اليوم' : `عرض يوم ${activeDateStr}`;
-      document.getElementById('btn-back-today-prayers').style.display = isToday ? 'none' : 'inline-block';
       document.getElementById('prayers-progress-fill').style.width = `${(doneCount / 5) * 100}%`;
 
       document.getElementById('prayers-list').innerHTML = PRAYERS_DEF.map(p => {
@@ -2790,14 +3274,14 @@
     function renderTodayTab() {
       const log = getDayLog();
       const isToday = activeDateStr === getTodayStr();
+      updateDateNavBars();
       document.getElementById('active-date-badge').textContent = isToday ? 'اليوم' : activeDateStr;
-      document.getElementById('btn-back-today-main').style.display = isToday ? 'none' : 'inline-block';
 
-      // Quick Shortcut Cards for Prayers & Cumulative Wallet Balance
+      // Quick Shortcut Cards for Prayers & Active Wallet Balance
       const pDone = countPrayersDone(log);
       const dotsHtml = PRAYERS_DEF.map(p => `<span class="prayer-mini-dot ${log.prayers[p.id] ? 'done' : ''}"></span>`).join('');
-      const fin = ensureFinanceState();
-      const walletBal = getCumulativeWalletBalance();
+      const wallet = getActiveWallet();
+      const walletBal = getCumulativeWalletBalance(wallet.id);
 
       document.getElementById('today-shortcuts').innerHTML = `
         <div class="shortcut-card" onclick="switchTab('prayers')">
@@ -2805,8 +3289,11 @@
           <div class="prayer-mini-dots">${dotsHtml}</div>
         </div>
         <div class="shortcut-card" onclick="switchTab('finance')">
-          <div class="shortcut-top"><span>💳 المحفظة</span><span style="font-size:11px;color:var(--muted);">فتح ←</span></div>
-          <div class="shortcut-val ${walletBal < 0 ? 'neg' : ''}">${walletBal < 0 ? '-' : ''}${formatMoney(Math.abs(walletBal))} ${escapeHtml(fin.currency)}</div>
+          <div class="shortcut-top">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">💳 ${escapeHtml(wallet.name)}</span>
+            <span style="font-size:11px;color:var(--muted);flex-shrink:0;">فتح ←</span>
+          </div>
+          <div class="shortcut-val ${walletBal < 0 ? 'neg' : ''}">${walletBal < 0 ? '-' : ''}${formatMoney(Math.abs(walletBal))} ${escapeHtml(wallet.currency)}</div>
         </div>
       `;
 
@@ -3142,10 +3629,7 @@
     function reopenOnboarding() { closeModal('modal-settings'); state.planted = false; saveState(); renderApp(); }
     function exportBackup() {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `jnineh2027-backup-${getTodayStr()}.json`;
-      a.click();
+      triggerFileDownload(blob, `jnineh2027-backup-${getTodayStr()}.json`);
       showToast('تم تحميل النسخة الاحتياطية');
     }
     function importBackup(e) {
@@ -3242,156 +3726,5 @@
       img.src = 'icon.svg';
     })();
   </script>
-  <script>
-/* جنينة 2027: التنقل بين الأيام + محافظ متعددة + تصدير Excel */
-(() => {
-  const esc = s => escapeHtml(s);
-  const uid = () => 'w_' + Date.now() + '_' + Math.floor(Math.random() * 999);
-
-  // ===== المحافظ: لكل محفظة رصيدها وعملتها وميزانيتها =====
-  const baseEnsure = ensureFinanceState;
-  const active = f => f.wallets.find(w => w.id === f.activeWalletId) || f.wallets[0];
-  ensureFinanceState = function () {
-    let f = state.finance;
-    if (!f || !Array.isArray(f.wallets) || !f.wallets.length) {
-      f = baseEnsure(); // ترحيل البيانات القديمة إلى المحفظة الرئيسية
-      f.wallets = [{ id: 'w_main', name: 'المحفظة الرئيسية', currency: f.currency,
-        monthlyBudget: f.monthlyBudget, openingBalance: f.openingBalance }];
-      f.activeWalletId = 'w_main';
-      f.transactions.forEach(t => { t.walletId = t.walletId || 'w_main'; });
-    }
-    if (!Array.isArray(f.transactions)) f.transactions = [];
-    f.activeWalletId = active(f).id;
-    ['currency', 'monthlyBudget', 'openingBalance'].forEach(k => {
-      if (!Object.getOwnPropertyDescriptor(f, k)?.get) {
-        Object.defineProperty(f, k, { configurable: true, enumerable: true,
-          get: () => active(f)[k], set: v => { active(f)[k] = v; } });
-      }
-    });
-    f.transactions.forEach(t => { t.walletId = t.walletId || f.activeWalletId; });
-    return f;
-  };
-  const walletTxs = (f, id) => f.transactions.filter(t => t.walletId === id);
-  const net = list => list.reduce((s, t) => s + (t.type === 'income' ? 1 : -1) * (Number(t.amount) || 0), 0);
-  getAllTransactionsNet = () => { const f = ensureFinanceState(); return net(walletTxs(f, f.activeWalletId)); };
-  getMonthTransactions = (y = finYear, m = finMonth) => {
-    const f = ensureFinanceState();
-    return walletTxs(f, f.activeWalletId)
-      .filter(t => t.date && t.date.startsWith(getMonthPrefix(y, m)))
-      .sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0));
-  };
-  const baseSaveTx = saveTxModal;
-  saveTxModal = function () { baseSaveTx(); ensureFinanceState(); saveState(); };
-
-  const refresh = () => { saveState(); renderFinanceTab(); renderTodayTab(); };
-  window.pickWallet = id => { ensureFinanceState().activeWalletId = id; refresh(); };
-  window.addWallet = () => {
-    const name = (prompt('اسم المحفظة الجديدة:') || '').trim();
-    if (!name) return;
-    const f = ensureFinanceState(), id = uid();
-    f.wallets.push({ id, name, currency: f.currency, monthlyBudget: 0, openingBalance: 0 });
-    f.activeWalletId = id;
-    refresh();
-    showToast('انضافت المحفظة. غيّر عملتها من زر العملة');
-  };
-  window.renameWallet = () => {
-    const w = active(ensureFinanceState());
-    const name = (prompt('الاسم الجديد:', w.name) || '').trim();
-    if (name) { w.name = name; refresh(); }
-  };
-  window.deleteWallet = () => {
-    const f = ensureFinanceState(), w = active(f);
-    if (f.wallets.length < 2) return showToast('لازم تبقى محفظة واحدة على الأقل');
-    if (!confirm(`حذف «${w.name}» مع كل عملياتها (${walletTxs(f, w.id).length})؟`)) return;
-    f.transactions = f.transactions.filter(t => t.walletId !== w.id);
-    f.wallets = f.wallets.filter(x => x.id !== w.id);
-    f.activeWalletId = f.wallets[0].id;
-    refresh();
-  };
-
-  // ===== تصدير Excel =====
-  window.exportExcel = () => {
-    if (!window.XLSX) return showToast('تعذّر تحميل أداة Excel، تأكد من الإنترنت');
-    const f = ensureFinanceState(), wb = XLSX.utils.book_new();
-    wb.Workbook = { Views: [{ RTL: true }] };
-    const add = (name, rows) => {
-      const ws = XLSX.utils.aoa_to_sheet(rows);
-      ws['!cols'] = rows[0].map(() => ({ wch: 18 }));
-      XLSX.utils.book_append_sheet(wb, ws, name);
-    };
-    add('الملخص', [['المحفظة', 'العملة', 'الرصيد الافتتاحي', 'الدخل', 'المصاريف', 'الرصيد الحالي'],
-      ...f.wallets.map(w => {
-        const list = walletTxs(f, w.id);
-        const inc = net(list.filter(t => t.type === 'income'));
-        const exp = -net(list.filter(t => t.type !== 'income'));
-        return [w.name, w.currency, w.openingBalance, inc, exp, w.openingBalance + inc - exp];
-      })]);
-    f.wallets.forEach((w, i) => {
-      const name = `${i + 1}-${w.name.replace(/[\[\]:*?\/\\]/g, ' ')}`.slice(0, 31);
-      add(name, [['التاريخ', 'النوع', 'التصنيف', 'الوصف', 'المبلغ', 'العملة'],
-        ...walletTxs(f, w.id).sort((a, b) => a.date.localeCompare(b.date)).map(t =>
-          [t.date, t.type === 'income' ? 'دخل' : 'مصروف', getCategoryInfo(t.type, t.category).label,
-           t.note || '', Number(t.amount) || 0, w.currency])]);
-    });
-    XLSX.writeFile(wb, `jnineh-expenses-${getTodayStr()}.xlsx`);
-  };
-
-  // ===== الواجهة =====
-  document.head.insertAdjacentHTML('beforeend', `<style>
-    .day-nav{display:flex;gap:8px;align-items:center}
-    .day-nav .field{margin:0;flex:1;text-align:center;color-scheme:dark}
-    .day-nav button{min-width:46px;height:46px}
-    .day-nav button:disabled{opacity:.35}
-    .wallet-bar{display:flex;flex-wrap:wrap;gap:8px}
-    .wallet-bar .chip{font-family:inherit}
-  </style>`);
-
-  window.goDay = ds => { if (ds && ds <= getTodayStr()) selectDate(ds, true); };
-  window.shiftDay = n => {
-    const d = new Date(activeDateStr + 'T12:00:00');
-    d.setDate(d.getDate() + n);
-    goDay(formatDateStr(d));
-  };
-  ['today', 'prayers'].forEach(tab => document.querySelector(`#tab-${tab} .container`)
-    .insertAdjacentHTML('afterbegin', `<div class="day-nav">
-      <button type="button" class="icon-btn" onclick="shiftDay(-1)" aria-label="اليوم السابق">‹</button>
-      <input type="date" class="field" onchange="goDay(this.value)" aria-label="اختر التاريخ">
-      <button type="button" class="icon-btn next-day" onclick="shiftDay(1)" aria-label="اليوم التالي">›</button>
-    </div>`));
-  const syncDayNav = () => {
-    document.querySelectorAll('.day-nav input').forEach(i => { i.value = activeDateStr; i.max = getTodayStr(); });
-    document.querySelectorAll('.next-day').forEach(b => { b.disabled = activeDateStr >= getTodayStr(); });
-  };
-
-  document.querySelector('#tab-finance .fin-topbar')
-    .insertAdjacentHTML('afterend', '<div class="wallet-bar" id="wallet-bar"></div>');
-  document.querySelector('#tab-finance .fin-action-row')
-    .insertAdjacentHTML('afterend', '<button type="button" class="btn btn-outline-gold" onclick="exportExcel()">تصدير المصاريف والدخل إلى Excel</button>');
-
-  const baseFinance = renderFinanceTab;
-  renderFinanceTab = function () {
-    const f = ensureFinanceState();
-    document.getElementById('wallet-bar').innerHTML = f.wallets.map(w =>
-      `<button type="button" class="chip ${w.id === f.activeWalletId ? 'selected' : ''}" onclick="pickWallet('${esc(w.id)}')">${esc(w.name)}</button>`
-    ).join('') + `<button type="button" class="chip" onclick="addWallet()">+ محفظة</button>
-      <button type="button" class="chip" onclick="renameWallet()">تعديل الاسم</button>
-      <button type="button" class="chip" onclick="deleteWallet()">حذف المحفظة</button>`;
-    baseFinance();
-  };
-  const baseToday = renderTodayTab;
-  renderTodayTab = function () {
-    baseToday(); syncDayNav();
-    const label = document.querySelector('#today-shortcuts .shortcut-card:nth-child(2) .shortcut-top span');
-    if (label) label.textContent = '💳 ' + active(ensureFinanceState()).name;
-  };
-
-  const s = document.createElement('script');
-  s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
-  document.head.appendChild(s);
-
-  if (state) renderApp();
-})();
-</script>
-
 </body>
 </html>
