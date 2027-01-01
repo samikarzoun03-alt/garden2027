@@ -6219,5 +6219,1169 @@
   setLang(savedLang);
 })();
 </script>
+  <!-- ==================== حزمة تحسين تجربة المستخدم الشاملة (UX Pack) ==================== -->
+<div id="ux-pack-root">
+
+  <!-- 1. مؤشر السحب للتحديث (Pull to Refresh) -->
+  <div id="ux-ptr-indicator" class="ux-ptr-pill">↓ اسحب للتحديث والمزامنة</div>
+
+  <!-- 2. شريط التراجع عن الحذف (Undo Bar) -->
+  <div id="ux-undo-bar" class="ux-undo-bar">
+    <span id="ux-undo-text">تم الحذف</span>
+    <button type="button" class="ux-undo-btn" id="ux-undo-btn" onclick="uxExecuteUndo()">تراجع ↺</button>
+  </div>
+
+  <!-- 3. الزر العائم الذكي (FAB) وقائمة الإجراءات السريعة -->
+  <div id="ux-fab-backdrop" class="ux-fab-backdrop" onclick="uxCloseFab()"></div>
+  <div id="ux-fab-wrap" class="ux-fab-wrap">
+    <div id="ux-fab-menu" class="ux-fab-menu">
+      <button type="button" class="ux-fab-action" onclick="uxFabAction('expense')">
+        <span class="ux-fab-lbl" id="ux-fab-lbl-exp">إضافة مصروف</span>
+        <span class="ux-fab-mini-ico exp">−</span>
+      </button>
+      <button type="button" class="ux-fab-action" onclick="uxFabAction('income')">
+        <span class="ux-fab-lbl" id="ux-fab-lbl-inc">إضافة دخل</span>
+        <span class="ux-fab-mini-ico inc">+</span>
+      </button>
+      <button type="button" class="ux-fab-action" onclick="uxFabAction('transfer')">
+        <span class="ux-fab-lbl" id="ux-fab-lbl-tr">تحويل محفظة</span>
+        <span class="ux-fab-mini-ico gold">⇄</span>
+      </button>
+      <button type="button" class="ux-fab-action" onclick="uxFabAction('prayers')">
+        <span class="ux-fab-lbl" id="ux-fab-lbl-pr">صفحة الصلوات</span>
+        <span class="ux-fab-mini-ico gold">🕌</span>
+      </button>
+    </div>
+    <button type="button" id="ux-fab-main" class="ux-fab-main" onclick="uxToggleFab()" aria-label="إجراءات سريعة">+</button>
+  </div>
+
+  <!-- 4. نافذة إدارة قوالب المصاريف اليومية -->
+  <div class="modal-backdrop" id="modal-ux-templates" onclick="closeModalOnBg(event,'modal-ux-templates')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="ux-tpl-modal-title">قوالب المصاريف السريعة</h3>
+        <button class="close-x" onclick="closeModal('modal-ux-templates')">×</button>
+      </div>
+      <p class="card-sub" id="ux-tpl-modal-sub">أضف مصاريفك اليومية المتكررة لتسجيلها بضغطة واحدة في المحفظة النشطة.</p>
+
+      <div id="ux-tpl-manage-list" style="margin-bottom:14px;"></div>
+
+      <label class="addon-lbl" id="ux-tpl-add-lbl">إضافة قالب جديد</label>
+      <input type="text" id="ux-tpl-title-in" class="field" placeholder="الاسم (مثال: قهوة الصباح، مواصلات...)" />
+      <div class="input-row">
+        <input type="number" step="any" min="0" inputmode="decimal" id="ux-tpl-amt-in" class="field" placeholder="المبلغ" />
+        <select id="ux-tpl-cat-in" class="field" style="max-width:48%;"></select>
+      </div>
+      <button type="button" class="btn btn-gold" id="ux-tpl-save-btn" onclick="uxAddTemplate()">+ إضافة القالب</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function initJninehUXPack() {
+  // ===== 1. تنسيقات الحزمة =====
+  const uxCss = `
+    /* السحب للتحديث */
+    .ux-ptr-pill {
+      position: fixed; top: -54px; left: 50%; transform: translateX(-50%);
+      z-index: 90; background: #1c244d; color: var(--gold);
+      border: 1px solid rgba(245,200,76,0.4); border-radius: 999px;
+      padding: 7px 16px; font-size: 12px; font-weight: 800;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.4);
+      transition: top 0.18s ease, opacity 0.18s ease;
+      opacity: 0; pointer-events: none; white-space: nowrap;
+    }
+    .ux-ptr-pill.show { opacity: 1; }
+
+    /* شريط التراجع Undo */
+    .ux-undo-bar {
+      position: fixed; bottom: calc(20px + env(safe-area-inset-bottom)); left: 50%;
+      transform: translate(-50%, 90px); z-index: 210;
+      background: #1c244d; color: #fff;
+      border: 1px solid rgba(245,200,76,0.45); border-radius: 16px;
+      padding: 10px 14px; min-width: 250px; max-width: 92vw;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      font-size: 13px; font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.55);
+      opacity: 0; pointer-events: none;
+      transition: transform 0.24s cubic-bezier(0.22,1,0.36,1), opacity 0.2s;
+    }
+    .ux-undo-bar.show {
+      transform: translate(-50%, 0); opacity: 1; pointer-events: auto;
+    }
+    .ux-undo-btn {
+      background: var(--gold); color: var(--gold-text); border: none;
+      border-radius: 10px; padding: 6px 12px; font-size: 12px; font-weight: 800;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+
+    /* الزر العائم الذكي FAB */
+    .ux-fab-backdrop {
+      position: fixed; inset: 0; z-index: 54;
+      background: rgba(6,9,22,0.58); backdrop-filter: blur(3px);
+      opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    }
+    .ux-fab-backdrop.open { opacity: 1; pointer-events: auto; }
+    .ux-fab-wrap {
+      position: fixed; bottom: calc(20px + env(safe-area-inset-bottom)); right: 18px;
+      z-index: 55; display: none; flex-direction: column; align-items: flex-end; gap: 10px;
+    }
+    .ux-fab-wrap.visible { display: flex; }
+    .ux-fab-main {
+      width: 54px; height: 54px; border-radius: 50%; border: none;
+      background: linear-gradient(145deg, #fad361, #e5b232);
+      color: var(--gold-text); font-size: 28px; font-weight: 800; line-height: 1;
+      box-shadow: 0 10px 26px rgba(245,200,76,0.36), 0 4px 12px rgba(0,0,0,0.45);
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: transform 0.22s ease;
+    }
+    .ux-fab-main.open { transform: rotate(45deg); background: var(--card); color: var(--gold); border: 1.5px solid var(--gold); }
+    .ux-fab-menu {
+      display: flex; flex-direction: column; align-items: flex-end; gap: 9px;
+      opacity: 0; pointer-events: none; transform: translateY(14px) scale(0.95);
+      transition: opacity 0.18s, transform 0.2s;
+    }
+    .ux-fab-menu.open { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
+    .ux-fab-action {
+      background: var(--card); border: 1px solid rgba(245,200,76,0.3);
+      color: #fff; border-radius: 999px; padding: 6px 8px 6px 14px;
+      display: inline-flex; align-items: center; gap: 10px;
+      font-size: 13px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    }
+    html[dir="rtl"] .ux-fab-action { padding: 6px 14px 6px 8px; }
+    .ux-fab-mini-ico {
+      width: 32px; height: 32px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; font-weight: 900;
+    }
+    .ux-fab-mini-ico.exp { background: rgba(232,93,104,0.2); color: #ff8a93; }
+    .ux-fab-mini-ico.inc { background: rgba(76,212,149,0.2); color: var(--success); }
+    .ux-fab-mini-ico.gold { background: rgba(245,200,76,0.18); color: var(--gold); }
+
+    /* ملخص جميع المحافظ القابل للطي */
+    .ux-wealth-box {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden;
+    }
+    .ux-wealth-head {
+      width: 100%; background: transparent; border: none; color: #dbe3ff;
+      padding: 10px 13px; display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .ux-wealth-body {
+      display: none; padding: 0 12px 12px;
+      grid-template-columns: repeat(2, 1fr); gap: 8px;
+    }
+    .ux-wealth-body.open { display: grid; }
+    .ux-wealth-item {
+      background: var(--card-inner); border: 1px solid var(--border);
+      border-radius: 12px; padding: 8px 10px; cursor: pointer; text-align: start;
+    }
+    .ux-wealth-item.active { border-color: rgba(245,200,76,0.5); }
+    .ux-wealth-name { font-size: 11px; color: var(--muted); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ux-wealth-val { font-size: 13px; color: var(--gold); font-weight: 800; direction: ltr; text-align: start; margin-top: 2px; }
+    .ux-wealth-val.neg { color: #ff8a93; }
+
+    /* تبويبات المصاريف الداخلية */
+    .ux-fin-subtabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 5px;
+    }
+    .ux-fin-subtab {
+      border: none; background: transparent; color: var(--muted);
+      border-radius: 11px; padding: 9px 4px; font-size: 12px; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      transition: 0.16s;
+    }
+    .ux-fin-subtab.active { background: var(--gold); color: var(--gold-text); }
+    .ux-badge-cnt {
+      font-size: 10px; padding: 1px 6px; border-radius: 999px;
+      background: rgba(245,200,76,0.18); color: var(--gold);
+    }
+    .ux-fin-subtab.active .ux-badge-cnt { background: rgba(20,25,51,0.18); color: var(--gold-text); }
+
+    /* قوالب المصاريف السريعة */
+    .ux-tpl-card { padding: 13px 14px; }
+    .ux-tpl-scroll {
+      display: flex; align-items: center; gap: 8px;
+      overflow-x: auto; padding: 2px 0; scrollbar-width: none;
+    }
+    .ux-tpl-scroll::-webkit-scrollbar { display: none; }
+    .ux-tpl-pill {
+      background: var(--card-inner); border: 1px solid rgba(245,200,76,0.28);
+      color: #fff; border-radius: 14px; padding: 8px 11px;
+      display: inline-flex; align-items: center; gap: 7px;
+      font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+      transition: transform 0.12s, border-color 0.15s;
+    }
+    .ux-tpl-pill:active { transform: scale(0.95); background: rgba(245,200,76,0.16); }
+    .ux-tpl-amt { color: var(--gold); font-size: 11px; direction: ltr; }
+
+    /* بحث العمليات */
+    .ux-search-wrap { position: relative; margin-bottom: 10px; }
+    .ux-search-input {
+      width: 100%; padding: 10px 36px 10px 12px; border-radius: 13px;
+      background: var(--card-inner); border: 1px solid var(--border);
+      color: #fff; font-size: 13px; outline: none;
+    }
+    html[dir="ltr"] .ux-search-input { padding: 10px 12px 10px 36px; }
+    .ux-search-input:focus { border-color: var(--gold); }
+    .ux-search-ico {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      right: 12px; font-size: 14px; opacity: 0.7; pointer-events: none;
+    }
+    html[dir="ltr"] .ux-search-ico { right: auto; left: 12px; }
+    .ux-search-summary {
+      font-size: 11px; color: var(--gold); font-weight: 700; margin: -4px 2px 10px;
+      display: none;
+    }
+
+    /* أزرار المضاعفات السريعة والحاسبة داخل نافذة العملية */
+    .ux-calc-bar {
+      display: flex; flex-direction: column; gap: 7px; margin: -4px 0 12px;
+    }
+    .ux-quick-amts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .ux-qamt-btn {
+      background: var(--card-inner); border: 1px solid var(--border);
+      color: var(--gold); border-radius: 10px; padding: 6px 2px;
+      font-size: 11px; font-weight: 800; cursor: pointer; direction: ltr;
+    }
+    .ux-qamt-btn:active { background: var(--gold); color: var(--gold-text); }
+    .ux-calc-ops { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; direction: ltr; }
+    .ux-op-btn {
+      background: var(--pill); border: 1px solid var(--border); color: #fff;
+      border-radius: 9px; padding: 5px 0; font-size: 14px; font-weight: 800; cursor: pointer;
+    }
+    .ux-op-btn.eq { background: rgba(245,200,76,0.2); color: var(--gold); border-color: rgba(245,200,76,0.45); }
+
+    /* التنبيه الذكي بصفحة اليوم */
+    .ux-smart-alert {
+      display: none; flex-direction: column; gap: 8px;
+    }
+    .ux-alert-pill {
+      background: linear-gradient(90deg, rgba(245,200,76,0.14), rgba(27,34,71,0.95));
+      border: 1px solid rgba(245,200,76,0.42); border-radius: 16px;
+      padding: 10px 13px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 12px; font-weight: 700; color: #fff;
+    }
+    .ux-alert-act {
+      background: var(--gold); color: var(--gold-text); border: none;
+      border-radius: 10px; padding: 5px 11px; font-size: 11px; font-weight: 800;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+  `;
+  const stEl = document.createElement('style');
+  stEl.textContent = uxCss;
+  document.head.appendChild(stEl);
+
+  // ===== 2. متغيرات الحالة =====
+  let activeFinSubTab = 'tx'; // 'tx' | 'debts' | 'fixed'
+  let wealthExpanded = false;
+  let txSearchQuery = '';
+  let undoPayload = null;
+  let undoTimer = null;
+  let smartAlertInterval = null;
+
+  function isEn() {
+    return document.documentElement.lang === 'en';
+  }
+
+  // ===== 3. الاهتزاز اللمسي الخفيف (Haptics) =====
+  function uxHaptic(pattern = 14) {
+    try {
+      if (navigator.vibrate) navigator.vibrate(pattern);
+    } catch {}
+  }
+
+  // ===== 4. نظام التراجع عن الحذف (Undo Toast) =====
+  function uxShowUndo(msgAr, msgEn, restoreFn) {
+    clearTimeout(undoTimer);
+    undoPayload = restoreFn;
+    document.getElementById('ux-undo-text').textContent = isEn() ? msgEn : msgAr;
+    document.getElementById('ux-undo-btn').textContent = isEn() ? 'Undo ↺' : 'تراجع ↺';
+    const bar = document.getElementById('ux-undo-bar');
+    bar.classList.add('show');
+    undoTimer = setTimeout(() => {
+      bar.classList.remove('show');
+      undoPayload = null;
+    }, 4800);
+  }
+
+  window.uxExecuteUndo = function() {
+    if (!undoPayload) return;
+    const fn = undoPayload;
+    undoPayload = null;
+    clearTimeout(undoTimer);
+    document.getElementById('ux-undo-bar').classList.remove('show');
+    fn();
+    uxHaptic([12, 30, 12]);
+    showToast(isEn() ? 'Action undone ↺' : 'تم التراجع بنجاح ↺');
+  };
+
+  function cloneData(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  // ربط دوال الحذف بنظام التراجع
+  if (typeof window.deleteEditingTx === 'function') {
+    const _origDelTx = window.deleteEditingTx;
+    window.deleteEditingTx = function() {
+      const fin = ensureFinanceState();
+      const snap = cloneData(fin.transactions);
+      _origDelTx();
+      if (fin.transactions.length < snap.length) {
+        uxHaptic(20);
+        uxShowUndo('تم حذف العملية', 'Transaction deleted', () => {
+          ensureFinanceState().transactions = snap;
+          saveState(); renderFinanceTab(); renderTodayTab();
+        });
+      }
+    };
+  }
+
+  if (typeof window.deleteTransferItem === 'function') {
+    const _origDelTr = window.deleteTransferItem;
+    window.deleteTransferItem = function(id) {
+      const fin = ensureFinanceState();
+      const snap = cloneData(fin.transfers);
+      _origDelTr(id);
+      if (fin.transfers.length < snap.length) {
+        uxHaptic(20);
+        uxShowUndo('تم إلغاء التحويل', 'Transfer deleted', () => {
+          ensureFinanceState().transfers = snap;
+          saveState(); renderFinanceTab(); renderTodayTab();
+        });
+      }
+    };
+  }
+
+  if (typeof window.deleteEditingDebt === 'function') {
+    const _origDelDebt = window.deleteEditingDebt;
+    window.deleteEditingDebt = function() {
+      const fin = ensureFinanceState();
+      const snap = cloneData(fin.debts);
+      _origDelDebt();
+      if (fin.debts.length < snap.length) {
+        uxHaptic(20);
+        uxShowUndo('تم حذف الدين', 'Debt deleted', () => {
+          ensureFinanceState().debts = snap;
+          saveState(); renderFinanceTab();
+        });
+      }
+    };
+  }
+
+  if (typeof window.deleteEditingRecurring === 'function') {
+    const _origDelRec = window.deleteEditingRecurring;
+    window.deleteEditingRecurring = function() {
+      const fin = ensureFinanceState();
+      const snap = cloneData(fin.recurring);
+      _origDelRec();
+      if (fin.recurring.length < snap.length) {
+        uxHaptic(20);
+        uxShowUndo('تم حذف الاشتراك', 'Recurring expense deleted', () => {
+          ensureFinanceState().recurring = snap;
+          saveState(); renderFinanceTab(); renderTodayTab();
+        });
+      }
+    };
+  }
+
+  if (typeof window.deleteEditingHabit === 'function') {
+    const _origDelHab = window.deleteEditingHabit;
+    window.deleteEditingHabit = function() {
+      const snap = cloneData(state.habits);
+      _origDelHab();
+      if (state.habits.length < snap.length) {
+        uxHaptic(20);
+        uxShowUndo('تم حذف العادة', 'Habit deleted', () => {
+          state.habits = snap;
+          saveState(); renderHeroFlowers(); renderStatus(); renderTodayTab();
+        });
+      }
+    };
+  }
+
+  // ===== 5. الحاسبة الآمنة داخل خانة المبلغ + أزرار المضاعفات السريعة =====
+  function normalizeMathStr(str) {
+    const arDigits = '٠١٢٣٤٥٦٧٨٩';
+    let s = String(str || '').trim();
+    for (let i = 0; i < 10; i++) s = s.split(arDigits[i]).join(String(i));
+    return s
+      .replace(/×/g, '*')
+      .replace(/÷/g, '/')
+      .replace(/,/g, '')
+      .replace(/\s+/g, '');
+  }
+
+  function safeEvalMath(raw) {
+    const s = normalizeMathStr(raw);
+    if (!s || !/^[0-9+\-*/().]+$/.test(s)) return null;
+    let pos = 0;
+    function parseExpr() {
+      let val = parseTerm();
+      while (pos < s.length && (s[pos] === '+' || s[pos] === '-')) {
+        const op = s[pos++];
+        const right = parseTerm();
+        if (right === null) return null;
+        val = op === '+' ? val + right : val - right;
+      }
+      return val;
+    }
+    function parseTerm() {
+      let val = parseFactor();
+      while (pos < s.length && (s[pos] === '*' || s[pos] === '/')) {
+        const op = s[pos++];
+        const right = parseFactor();
+        if (right === null) return null;
+        if (op === '/' && right === 0) return null;
+        val = op === '*' ? val * right : val / right;
+      }
+      return val;
+    }
+    function parseFactor() {
+      if (s[pos] === '+') { pos++; return parseFactor(); }
+      if (s[pos] === '-') { pos++; const v = parseFactor(); return v === null ? null : -v; }
+      if (s[pos] === '(') {
+        pos++;
+        const v = parseExpr();
+        if (s[pos] !== ')') return null;
+        pos++;
+        return v;
+      }
+      const start = pos;
+      let dotSeen = false;
+      while (pos < s.length && ((s[pos] >= '0' && s[pos] <= '9') || (s[pos] === '.' && !dotSeen))) {
+        if (s[pos] === '.') dotSeen = true;
+        pos++;
+      }
+      if (pos === start) return null;
+      return parseFloat(s.slice(start, pos));
+    }
+    const res = parseExpr();
+    if (res === null || pos !== s.length || !Number.isFinite(res)) return null;
+    return Number(res.toFixed(2));
+  }
+
+  function getQuickIncrementsForCurrency(cur) {
+    const highUnit = ['ل.س', 'ل.ل', 'د.ع', 'ر.ي', 'SYP', 'LBP', 'IQD', 'KRW'].includes(cur);
+    return highUnit ? [5000, 10000, 25000, 50000] : [5, 10, 25, 50];
+  }
+
+  function setupTxCalculatorUI() {
+    const amtInput = document.getElementById('tx-amount-input');
+    if (!amtInput) return;
+
+    // السماح بإدخال الرموز الحسابية مثل 12000+8500
+    amtInput.type = 'text';
+    amtInput.setAttribute('inputmode', 'decimal');
+    amtInput.style.direction = 'ltr';
+    amtInput.style.textAlign = 'start';
+
+    if (!document.getElementById('ux-tx-calc-bar')) {
+      const bar = document.createElement('div');
+      bar.id = 'ux-tx-calc-bar';
+      bar.className = 'ux-calc-bar';
+      bar.innerHTML = `
+        <div class="ux-quick-amts" id="ux-quick-amts"></div>
+        <div class="ux-calc-ops">
+          <button type="button" class="ux-op-btn" onclick="uxInsertCalcOp('+')">+</button>
+          <button type="button" class="ux-op-btn" onclick="uxInsertCalcOp('-')">−</button>
+          <button type="button" class="ux-op-btn" onclick="uxInsertCalcOp('*')">×</button>
+          <button type="button" class="ux-op-btn" onclick="uxInsertCalcOp('/')">÷</button>
+          <button type="button" class="ux-op-btn eq" onclick="uxEvaluateCalcInput()">=</button>
+        </div>
+      `;
+      amtInput.insertAdjacentElement('afterend', bar);
+    }
+    renderTxQuickIncrements();
+  }
+
+  function renderTxQuickIncrements() {
+    const wrap = document.getElementById('ux-quick-amts');
+    const sel = document.getElementById('tx-wallet-select');
+    if (!wrap || !sel) return;
+    const cur = getWalletById(sel.value).currency || 'ل.س';
+    const steps = getQuickIncrementsForCurrency(cur);
+    wrap.innerHTML = steps.map(n =>
+      `<button type="button" class="ux-qamt-btn" onclick="uxAddQuickAmount(${n})">+${formatMoney(n)}</button>`
+    ).join('');
+  }
+
+  window.uxAddQuickAmount = function(addVal) {
+    const inp = document.getElementById('tx-amount-input');
+    const curVal = safeEvalMath(inp.value) || 0;
+    inp.value = Number((curVal + addVal).toFixed(2));
+    uxHaptic(10);
+    updateTxPreview();
+  };
+
+  window.uxInsertCalcOp = function(op) {
+    const inp = document.getElementById('tx-amount-input');
+    const v = inp.value.trim();
+    if (!v) return;
+    if (/[+\-*/]$/.test(v)) inp.value = v.slice(0, -1) + op;
+    else inp.value = v + op;
+    inp.focus();
+    updateTxPreview();
+  };
+
+  window.uxEvaluateCalcInput = function() {
+    const inp = document.getElementById('tx-amount-input');
+    const val = safeEvalMath(inp.value);
+    if (val !== null && val > 0) {
+      inp.value = val;
+      uxHaptic(12);
+      updateTxPreview();
+    }
+  };
+
+  // ربط معاينة وحفظ العملية بالحاسبة المدمجة
+  const _origUpdateTxPreview = updateTxPreview;
+  updateTxPreview = function() {
+    const inp = document.getElementById('tx-amount-input');
+    const wId = document.getElementById('tx-wallet-select')?.value;
+    const cur = wId ? getWalletById(wId).currency : 'ل.س';
+    const val = safeEvalMath(inp?.value);
+    const prevEl = document.getElementById('tx-amount-preview');
+    if (prevEl) {
+      prevEl.textContent = (val !== null && val > 0) ? `= ${formatMoney(val)} ${cur}` : '';
+    }
+  };
+
+  const _origOpenTxModal = openTxModal;
+  openTxModal = function(type, txId) {
+    _origOpenTxModal(type, txId);
+    setupTxCalculatorUI();
+    updateTxPreview();
+  };
+
+  const _origOnTxWalletChange = onTxWalletChange;
+  onTxWalletChange = function() {
+    _origOnTxWalletChange();
+    renderTxQuickIncrements();
+  };
+
+  const _origSaveTxModal = saveTxModal;
+  saveTxModal = function() {
+    const inp = document.getElementById('tx-amount-input');
+    if (inp) {
+      const evaluated = safeEvalMath(inp.value);
+      if (evaluated !== null) inp.value = evaluated;
+    }
+    _origSaveTxModal();
+    uxHaptic(16);
+  };
+
+  // ===== 6. قوالب المصاريف السريعة (بضغطة واحدة) =====
+  function ensureQuickTemplates() {
+    const fin = ensureFinanceState();
+    if (!Array.isArray(fin.quickTemplates)) {
+      const cur = getActiveWallet().currency || 'ل.س';
+      const isSyp = (cur === 'ل.س' || cur === 'SYP');
+      fin.quickTemplates = isSyp ? [
+        { id: 'tpl_1', title: 'قهوة الصباح', amount: 15000, category: 'food' },
+        { id: 'tpl_2', title: 'مواصلات', amount: 10000, category: 'transport' },
+        { id: 'tpl_3', title: 'خبز', amount: 5000, category: 'food' }
+      ] : [
+        { id: 'tpl_1', title: 'Coffee', amount: 3, category: 'food' },
+        { id: 'tpl_2', title: 'Transport', amount: 5, category: 'transport' }
+      ];
+    }
+    return fin.quickTemplates;
+  }
+
+  window.uxTriggerTemplate = function(tplId) {
+    const fin = ensureFinanceState();
+    const tpl = ensureQuickTemplates().find(t => t.id === tplId);
+    if (!tpl) return;
+    const wallet = getActiveWallet();
+    const snap = cloneData(fin.transactions);
+    const today = getTodayStr();
+    const parts = today.split('-');
+    finYear = Number(parts[0]);
+    finMonth = Number(parts[1]) - 1;
+
+    fin.transactions.push({
+      id: 'tx_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+      walletId: wallet.id,
+      type: 'expense',
+      amount: Number(tpl.amount) || 0,
+      category: tpl.category || 'food',
+      note: tpl.title,
+      date: today,
+      createdAt: Date.now()
+    });
+    saveState();
+    renderFinanceTab();
+    renderTodayTab();
+    uxHaptic(18);
+
+    uxShowUndo(
+      `تم تسجيل «${tpl.title}» (${formatMoney(tpl.amount)} ${wallet.currency})`,
+      `Logged "${tpl.title}" (${formatMoney(tpl.amount)} ${wallet.currency})`,
+      () => {
+        ensureFinanceState().transactions = snap;
+        saveState(); renderFinanceTab(); renderTodayTab();
+      }
+    );
+  };
+
+  window.uxOpenTemplatesModal = function() {
+    const en = isEn();
+    document.getElementById('ux-tpl-modal-title').textContent = en ? 'Quick Expense Templates' : 'قوالب المصاريف السريعة';
+    document.getElementById('ux-tpl-modal-sub').textContent = en
+      ? 'Add your frequent daily expenses to log them with one tap.'
+      : 'أضف مصاريفك اليومية المتكررة لتسجيلها بضغطة واحدة في المحفظة النشطة.';
+    document.getElementById('ux-tpl-add-lbl').textContent = en ? 'Add New Template' : 'إضافة قالب جديد';
+    document.getElementById('ux-tpl-title-in').placeholder = en ? 'Name (e.g. Coffee, Bus...)' : 'الاسم (مثال: قهوة الصباح، مواصلات...)';
+    document.getElementById('ux-tpl-amt-in').placeholder = en ? 'Amount' : 'المبلغ';
+    document.getElementById('ux-tpl-save-btn').textContent = en ? '+ Add Template' : '+ إضافة القالب';
+
+    const catSel = document.getElementById('ux-tpl-cat-in');
+    catSel.innerHTML = EXPENSE_CATEGORIES.map(c =>
+      `<option value="${c.id}">${c.icon} ${c.label}</option>`
+    ).join('');
+    document.getElementById('ux-tpl-title-in').value = '';
+    document.getElementById('ux-tpl-amt-in').value = '';
+    renderTemplatesManageList();
+    openModal('modal-ux-templates');
+  };
+
+  function renderTemplatesManageList() {
+    const list = ensureQuickTemplates();
+    const cur = escapeHtml(getActiveWallet().currency || 'ل.س');
+    const el = document.getElementById('ux-tpl-manage-list');
+    if (!el) return;
+    if (!list.length) {
+      el.innerHTML = `<p class="card-sub" style="text-align:center;margin:0;">${isEn() ? 'No templates yet.' : 'لا توجد قوالب حالياً.'}</p>`;
+      return;
+    }
+    el.innerHTML = list.map(t => {
+      const cat = getCategoryInfo('expense', t.category);
+      return `
+        <div class="addon-item-row">
+          <div>
+            <div style="font-size:13px;font-weight:800;color:#fff;">${cat.icon} ${escapeHtml(t.title)}</div>
+            <div style="font-size:11px;color:var(--gold);direction:ltr;text-align:start;">${formatMoney(t.amount)} ${cur}</div>
+          </div>
+          <button type="button" class="habit-edit" onclick="uxDeleteTemplate('${t.id}')">×</button>
+        </div>`;
+    }).join('');
+  }
+
+  window.uxAddTemplate = function() {
+    const title = document.getElementById('ux-tpl-title-in').value.trim();
+    const amount = Number(document.getElementById('ux-tpl-amt-in').value);
+    const category = document.getElementById('ux-tpl-cat-in').value || 'food';
+    if (!title) return showToast(isEn() ? 'Enter template name' : 'اكتب اسم القالب');
+    if (!amount || amount <= 0) return showToast(isEn() ? 'Enter a valid amount' : 'أدخل مبلغاً صحيحاً');
+
+    ensureQuickTemplates().push({ id: 'tpl_' + Date.now(), title, amount, category });
+    saveState();
+    document.getElementById('ux-tpl-title-in').value = '';
+    document.getElementById('ux-tpl-amt-in').value = '';
+    renderTemplatesManageList();
+    renderFinanceUXEnhancements();
+    uxHaptic(14);
+    showToast(isEn() ? 'Template added ✓' : 'تمت إضافة القالب ✓');
+  };
+
+  window.uxDeleteTemplate = function(id) {
+    const fin = ensureFinanceState();
+    fin.quickTemplates = ensureQuickTemplates().filter(t => t.id !== id);
+    saveState();
+    renderTemplatesManageList();
+    renderFinanceUXEnhancements();
+  };
+
+  // ===== 7. تبويبات صفحة المصاريف + ملخص كل المحافظ + بحث العمليات =====
+  function injectFinanceUXElements() {
+    const finContainer = document.querySelector('#tab-finance .container');
+    if (!finContainer) return;
+
+    // 7.1 ملخص جميع المحافظ القابل للطي
+    const stripWrap = finContainer.querySelector('.wallets-strip-wrap');
+    if (stripWrap && !document.getElementById('ux-wealth-box')) {
+      const box = document.createElement('div');
+      box.id = 'ux-wealth-box';
+      box.className = 'ux-wealth-box';
+      box.innerHTML = `
+        <button type="button" class="ux-wealth-head" onclick="uxToggleWealthBox()">
+          <span id="ux-wealth-title">💼 ملخص كل المحافظ</span>
+          <span id="ux-wealth-arrow" style="color:var(--gold);">▼</span>
+        </button>
+        <div class="ux-wealth-body" id="ux-wealth-body"></div>
+      `;
+      stripWrap.insertAdjacentElement('afterend', box);
+    }
+
+    // 7.2 تبويبات المصاريف الداخلية
+    const quickBar = document.getElementById('addon-fin-quickbar');
+    if (quickBar && !document.getElementById('ux-fin-subtabs')) {
+      const tabs = document.createElement('div');
+      tabs.id = 'ux-fin-subtabs';
+      tabs.className = 'ux-fin-subtabs';
+      tabs.innerHTML = `
+        <button type="button" class="ux-fin-subtab active" data-sub="tx" onclick="uxSwitchFinSubTab('tx')">
+          <span id="ux-st-tx">العمليات</span>
+        </button>
+        <button type="button" class="ux-fin-subtab" data-sub="debts" onclick="uxSwitchFinSubTab('debts')">
+          <span id="ux-st-debts">الديون</span>
+          <span class="ux-badge-cnt" id="ux-debts-badge" style="display:none;">0</span>
+        </button>
+        <button type="button" class="ux-fin-subtab" data-sub="fixed" onclick="uxSwitchFinSubTab('fixed')">
+          <span id="ux-st-fixed">الثابتة والتحويلات</span>
+        </button>
+      `;
+      quickBar.insertAdjacentElement('afterend', tabs);
+
+      // 7.3 بطاقة قوالب المصاريف السريعة
+      const tplCard = document.createElement('div');
+      tplCard.id = 'ux-quick-tpl-card';
+      tplCard.className = 'card ux-tpl-card';
+      tplCard.innerHTML = `
+        <div class="card-title" style="font-size:14px;margin-bottom:8px;">
+          <span id="ux-tpl-card-title">⚡ مصاريف سريعة (بضغطة واحدة)</span>
+          <button type="button" class="date-pill-btn" id="ux-tpl-edit-btn" onclick="uxOpenTemplatesModal()">تخصيص</button>
+        </div>
+        <div class="ux-tpl-scroll" id="ux-tpl-scroll"></div>
+      `;
+      tabs.insertAdjacentElement('afterend', tplCard);
+    }
+
+    // 7.4 شريط البحث داخل بطاقة آخر العمليات
+    const txList = document.getElementById('fin-tx-list');
+    const txCard = txList?.closest('.card');
+    if (txCard && !document.getElementById('ux-tx-search-wrap')) {
+      const filtersEl = txCard.querySelector('.fin-filter-pills');
+      const sWrap = document.createElement('div');
+      sWrap.id = 'ux-tx-search-wrap';
+      sWrap.className = 'ux-search-wrap';
+      sWrap.innerHTML = `
+        <span class="ux-search-ico">🔍</span>
+        <input type="search" id="ux-tx-search-input" class="ux-search-input" placeholder="ابحث باسم العملية أو التصنيف..." oninput="uxOnTxSearch(this.value)" />
+      `;
+      const sSum = document.createElement('div');
+      sSum.id = 'ux-tx-search-summary';
+      sSum.className = 'ux-search-summary';
+      if (filtersEl) {
+        filtersEl.insertAdjacentElement('beforebegin', sWrap);
+        filtersEl.insertAdjacentElement('afterend', sSum);
+      }
+    }
+  }
+
+  window.uxToggleWealthBox = function() {
+    wealthExpanded = !wealthExpanded;
+    uxHaptic(8);
+    renderFinanceUXEnhancements();
+  };
+
+  window.uxSwitchFinSubTab = function(sub) {
+    activeFinSubTab = sub;
+    uxHaptic(10);
+    applyFinanceSubTabVisibility();
+  };
+
+  window.uxOnTxSearch = function(q) {
+    txSearchQuery = String(q || '').trim().toLowerCase();
+    applyTxSearchFilter();
+  };
+
+  function applyTxSearchFilter() {
+    const listEl = document.getElementById('fin-tx-list');
+    const sumEl = document.getElementById('ux-tx-search-summary');
+    if (!listEl || !sumEl) return;
+
+    const rows = Array.from(listEl.querySelectorAll('.tx-row'));
+    if (!txSearchQuery) {
+      rows.forEach(r => { r.style.display = ''; });
+      sumEl.style.display = 'none';
+      return;
+    }
+
+    let shown = 0;
+    rows.forEach(r => {
+      const txt = (r.textContent || '').toLowerCase();
+      const match = txt.includes(txSearchQuery);
+      r.style.display = match ? '' : 'none';
+      if (match) shown++;
+    });
+
+    sumEl.style.display = 'block';
+    sumEl.textContent = isEn()
+      ? `Search results: ${shown} of ${rows.length}`
+      : `نتائج البحث: ${shown} من ${rows.length} عملية`;
+  }
+
+  function applyFinanceSubTabVisibility() {
+    document.querySelectorAll('#ux-fin-subtabs .ux-fin-subtab').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.sub === activeFinSubTab);
+    });
+
+    const tplCard = document.getElementById('ux-quick-tpl-card');
+    const catCard = document.getElementById('fin-categories-breakdown')?.closest('.card');
+    const txCard = document.getElementById('fin-tx-list')?.closest('.card');
+    const debtCard = document.getElementById('addon-debts-card');
+    const recCard = document.getElementById('addon-recurring-card');
+    const trCard = document.getElementById('addon-transfers-card');
+
+    if (tplCard) tplCard.style.display = activeFinSubTab === 'tx' ? 'block' : 'none';
+    if (catCard) catCard.style.display = activeFinSubTab === 'tx' ? 'block' : 'none';
+    if (txCard) txCard.style.display = activeFinSubTab === 'tx' ? 'block' : 'none';
+    if (debtCard) debtCard.style.display = activeFinSubTab === 'debts' ? 'block' : 'none';
+    if (recCard) recCard.style.display = activeFinSubTab === 'fixed' ? 'block' : 'none';
+
+    if (trCard) {
+      if (activeFinSubTab === 'fixed') {
+        trCard.style.display = 'block';
+        const trList = document.getElementById('addon-transfers-list');
+        if (trList && !trList.innerHTML.trim()) {
+          trList.innerHTML = `<p class="card-sub" style="margin:0;text-align:center;">${isEn() ? 'No wallet transfers this month.' : 'لا توجد تحويلات بين المحافظ في هذا الشهر.'}</p>`;
+        }
+      } else {
+        trCard.style.display = 'none';
+      }
+    }
+  }
+
+  function renderFinanceUXEnhancements() {
+    injectFinanceUXElements();
+    const fin = ensureFinanceState();
+    const en = isEn();
+
+    // 1. تحديث نصوص التبويبات والبحث حسب اللغة
+    const stTx = document.getElementById('ux-st-tx');
+    const stDebts = document.getElementById('ux-st-debts');
+    const stFixed = document.getElementById('ux-st-fixed');
+    if (stTx) stTx.textContent = en ? 'Transactions' : 'العمليات';
+    if (stDebts) stDebts.textContent = en ? 'Debts' : 'الديون';
+    if (stFixed) stFixed.textContent = en ? 'Fixed & Transfers' : 'الثابتة والتحويلات';
+
+    const openDebtsCount = (fin.debts || []).filter(d => !d.settled).length;
+    const badge = document.getElementById('ux-debts-badge');
+    if (badge) {
+      badge.style.display = openDebtsCount > 0 ? 'inline-block' : 'none';
+      badge.textContent = openDebtsCount;
+    }
+
+    // 2. ملخص كل المحافظ (يظهر بوضوح عند وجود أكثر من محفظة أو كنظرة سريعة)
+    const wealthBox = document.getElementById('ux-wealth-box');
+    const wealthBody = document.getElementById('ux-wealth-body');
+    const wealthTitle = document.getElementById('ux-wealth-title');
+    const wealthArrow = document.getElementById('ux-wealth-arrow');
+    if (wealthBox && wealthBody) {
+      wealthBox.style.display = fin.wallets.length > 1 ? 'block' : 'none';
+      if (wealthTitle) {
+        wealthTitle.textContent = en
+          ? `💼 All Wallets Summary (${fin.wallets.length})`
+          : `💼 ملخص كل المحافظ (${fin.wallets.length} محافظ)`;
+      }
+      if (wealthArrow) wealthArrow.textContent = wealthExpanded ? '▲' : '▼';
+      wealthBody.classList.toggle('open', wealthExpanded);
+
+      if (wealthExpanded) {
+        const activeId = getActiveWallet().id;
+        wealthBody.innerHTML = fin.wallets.map(w => {
+          const bal = getCumulativeWalletBalance(w.id);
+          const valTxt = fin.hideBalances
+            ? '••••'
+            : `${bal < 0 ? '-' : ''}${formatMoney(Math.abs(bal))} ${escapeHtml(w.currency)}`;
+          return `
+            <div class="ux-wealth-item ${w.id === activeId ? 'active' : ''}" onclick="selectWallet('${w.id}')">
+              <div class="ux-wealth-name">${escapeHtml(w.name)}</div>
+              <div class="ux-wealth-val ${bal < 0 ? 'neg' : ''}">${valTxt}</div>
+            </div>`;
+        }).join('');
+      }
+    }
+
+    // 3. شريط قوالب المصاريف السريعة
+    const tplTitle = document.getElementById('ux-tpl-card-title');
+    const tplEditBtn = document.getElementById('ux-tpl-edit-btn');
+    const tplScroll = document.getElementById('ux-tpl-scroll');
+    if (tplTitle) tplTitle.textContent = en ? '⚡ Quick Expenses (1-Tap)' : '⚡ مصاريف سريعة (بضغطة واحدة)';
+    if (tplEditBtn) tplEditBtn.textContent = en ? 'Customize' : 'تخصيص';
+    if (tplScroll) {
+      const cur = escapeHtml(getActiveWallet().currency || 'ل.س');
+      const list = ensureQuickTemplates();
+      tplScroll.innerHTML = list.map(t => {
+        const cat = getCategoryInfo('expense', t.category);
+        return `
+          <button type="button" class="ux-tpl-pill" onclick="uxTriggerTemplate('${t.id}')">
+            <span>${cat.icon} ${escapeHtml(t.title)}</span>
+            <span class="ux-tpl-amt">${formatMoney(t.amount)} ${cur}</span>
+          </button>`;
+      }).join('') + `<button type="button" class="ux-tpl-pill" style="border-style:dashed;color:var(--gold);" onclick="uxOpenTemplatesModal()">${en ? '+ Template' : '+ قالب'}</button>`;
+    }
+
+    // 4. تحديث البحث وتطبيق إظهار التبويب الفرعي النشط
+    const sInp = document.getElementById('ux-tx-search-input');
+    if (sInp) {
+      sInp.placeholder = en ? 'Search by description or category...' : 'ابحث باسم العملية أو التصنيف...';
+      sInp.value = txSearchQuery;
+    }
+    applyTxSearchFilter();
+    applyFinanceSubTabVisibility();
+  }
+
+  // ===== 8. التنبيه الذكي المضغوط في صفحة اليوم =====
+  function renderSmartTodayAlerts() {
+    const todayContainer = document.querySelector('#tab-today .container');
+    const dateNav = document.getElementById('today-date-nav');
+    if (!todayContainer || !dateNav) return;
+
+    let alertBox = document.getElementById('ux-today-smart-alert');
+    if (!alertBox) {
+      alertBox = document.createElement('div');
+      alertBox.id = 'ux-today-smart-alert';
+      alertBox.className = 'ux-smart-alert';
+      dateNav.insertAdjacentElement('afterend', alertBox);
+    }
+
+    const alerts = [];
+    const en = isEn();
+    const now = new Date();
+    const todayPrefix = getMonthPrefix(now.getFullYear(), now.getMonth());
+    const todayDay = now.getDate();
+
+    // أ) فحص الاشتراكات والفواتير المستحقة اليوم أو المتأخرة هذا الشهر
+    if (state && state.finance && Array.isArray(state.finance.recurring)) {
+      const due = state.finance.recurring.filter(r => {
+        const paid = Array.isArray(r.paidMonths) && r.paidMonths.includes(todayPrefix);
+        return !paid && (Number(r.dayOfMonth) || 1) <= todayDay;
+      });
+      if (due.length > 0) {
+        const first = due[0];
+        const msg = en
+          ? (due.length === 1 ? `🔁 Due bill: "${first.title}"` : `🔁 ${due.length} recurring bills due this month`)
+          : (due.length === 1 ? `🔁 فاتورة مستحقة: «${first.title}»` : `🔁 لديك ${due.length} فواتير ثابتة مستحقة هذا الشهر`);
+        alerts.push(`
+          <div class="ux-alert-pill">
+            <span>${escapeHtml(msg)}</span>
+            <button type="button" class="ux-alert-act" onclick="uxJumpToDueBills()">${en ? 'Review' : 'مراجعة'}</button>
+          </div>`);
+      }
+    }
+
+    // ب) فحص اقتراب وقت الصلاة القادمة (أقل من 25 دقيقة)
+    try {
+      const cfg = (state && state.prayerCity) ? state.prayerCity : { city: 'Aleppo', country: 'Syria' };
+      const rawPt = localStorage.getItem(`jnineh_pt_${getTodayStr()}_${cfg.city}_${cfg.country}`);
+      if (rawPt) {
+        const pt = JSON.parse(rawPt);
+        const list = [
+          { id: 'fajr', ar: 'الفجر', en: 'Fajr', t: pt.fajr },
+          { id: 'dhuhr', ar: 'الظهر', en: 'Dhuhr', t: pt.dhuhr },
+          { id: 'asr', ar: 'العصر', en: 'Asr', t: pt.asr },
+          { id: 'maghrib', ar: 'المغرب', en: 'Maghrib', t: pt.maghrib },
+          { id: 'isha', ar: 'العشاء', en: 'Isha', t: pt.isha }
+        ];
+        for (const p of list) {
+          if (!p.t) continue;
+          const [h, m] = p.t.split(':').map(Number);
+          const target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0);
+          const diffMin = Math.ceil((target - now) / 60000);
+          if (diffMin > 0 && diffMin <= 25) {
+            const msg = en
+              ? `🕌 ${p.en} prayer in ${diffMin} min`
+              : `🕌 اقترب وقت صلاة ${p.ar} (بعد ${diffMin} دقيقة)`;
+            alerts.push(`
+              <div class="ux-alert-pill">
+                <span>${msg}</span>
+                <button type="button" class="ux-alert-act" onclick="switchTab('prayers')">${en ? 'Prayers' : 'الصلوات'}</button>
+              </div>`);
+            break;
+          }
+        }
+      }
+    } catch {}
+
+    alertBox.innerHTML = alerts.join('');
+    alertBox.style.display = alerts.length ? 'flex' : 'none';
+  }
+
+  window.uxJumpToDueBills = function() {
+    activeFinSubTab = 'fixed';
+    switchTab('finance');
+    applyFinanceSubTabVisibility();
+  };
+
+  // ===== 9. الزر العائم الذكي (FAB) =====
+  function updateFabLabelsAndVisibility() {
+    const wrap = document.getElementById('ux-fab-wrap');
+    if (!wrap) return;
+    const isMainVisible = document.getElementById('view-app')?.classList.contains('active') &&
+      state && state.planted;
+    wrap.classList.toggle('visible', !!isMainVisible);
+
+    const en = isEn();
+    document.getElementById('ux-fab-lbl-exp').textContent = en ? 'Add Expense' : 'إضافة مصروف';
+    document.getElementById('ux-fab-lbl-inc').textContent = en ? 'Add Income' : 'إضافة دخل';
+    document.getElementById('ux-fab-lbl-tr').textContent = en ? 'Wallet Transfer' : 'تحويل محفظة';
+    document.getElementById('ux-fab-lbl-pr').textContent = en ? 'Prayers Page' : 'صفحة الصلوات';
+  }
+
+  window.uxToggleFab = function() {
+    const menu = document.getElementById('ux-fab-menu');
+    const btn = document.getElementById('ux-fab-main');
+    const bg = document.getElementById('ux-fab-backdrop');
+    const willOpen = !menu.classList.contains('open');
+    menu.classList.toggle('open', willOpen);
+    btn.classList.toggle('open', willOpen);
+    bg.classList.toggle('open', willOpen);
+    uxHaptic(12);
+  };
+
+  window.uxCloseFab = function() {
+    document.getElementById('ux-fab-menu')?.classList.remove('open');
+    document.getElementById('ux-fab-main')?.classList.remove('open');
+    document.getElementById('ux-fab-backdrop')?.classList.remove('open');
+  };
+
+  window.uxFabAction = function(act) {
+    uxCloseFab();
+    uxHaptic(14);
+    if (act === 'expense') openTxModal('expense', null);
+    else if (act === 'income') openTxModal('income', null);
+    else if (act === 'transfer' && typeof openTransferModal === 'function') openTransferModal();
+    else if (act === 'prayers') switchTab('prayers');
+  };
+
+  // ===== 10. فتح القائمة بالسحب من الحافة اليسرى + السحب للأسفل للمزامنة =====
+  let gStartX = 0, gStartY = 0, gMode = null;
+  const ptrEl = document.getElementById('ux-ptr-indicator');
+
+  function hasOverlayOpen() {
+    return !!(
+      document.querySelector('.modal-backdrop.open') ||
+      document.querySelector('.drawer-backdrop.open') ||
+      document.querySelector('.pin-overlay.open') ||
+      document.querySelector('.ux-fab-menu.open')
+    );
+  }
+
+  document.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1 || hasOverlayOpen()) { gMode = null; return; }
+    if (!document.getElementById('view-app')?.classList.contains('active')) { gMode = null; return; }
+    const t = e.touches[0];
+    gStartX = t.clientX;
+    gStartY = t.clientY;
+    gMode = null;
+
+    const insideScrollable = e.target.closest('.wallets-scroll, .quick-nav, .ux-tpl-scroll, input, textarea, select');
+    if (insideScrollable) return;
+
+    if (gStartX <= 28) {
+      gMode = 'edge-drawer';
+    } else if (window.scrollY <= 2) {
+      gMode = 'ptr';
+    }
+  }, { passive: true });
+
+  document.addEventListener('touchmove', (e) => {
+    if (!gMode || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    const dx = t.clientX - gStartX;
+    const dy = t.clientY - gStartY;
+
+    if (gMode === 'edge-drawer') {
+      if (Math.abs(dy) > 55) { gMode = null; return; }
+      if (dx > 62) {
+        gMode = null;
+        uxHaptic(12);
+        if (typeof openSideDrawer === 'function') openSideDrawer();
+      }
+    } else if (gMode === 'ptr') {
+      if (dy < 0 || Math.abs(dx) > Math.abs(dy)) {
+        gMode = null;
+        ptrEl.classList.remove('show');
+        ptrEl.style.top = '-54px';
+        return;
+      }
+      if (dy > 24) {
+        const pull = Math.min(84, dy * 0.55);
+        ptrEl.classList.add('show');
+        ptrEl.style.top = `${pull - 24}px`;
+        ptrEl.textContent = dy > 82
+          ? (isEn() ? '↻ Release to sync now' : '↻ اترك للمزامنة الآن')
+          : (isEn() ? '↓ Pull to sync' : '↓ اسحب للتحديث والمزامنة');
+      }
+    }
+  }, { passive: true });
+
+  document.addEventListener('touchend', (e) => {
+    if (gMode === 'ptr' && e.changedTouches.length === 1) {
+      const dy = e.changedTouches[0].clientY - gStartY;
+      ptrEl.classList.remove('show');
+      ptrEl.style.top = '-54px';
+      if (dy > 82 && typeof manualCloudSync === 'function') {
+        uxHaptic([12, 25, 12]);
+        manualCloudSync();
+      }
+    }
+    gMode = null;
+  }, { passive: true });
+
+  // ===== 11. ربط الاهتزاز والدوال الأساسية بسلاسة =====
+  const _uxOrigToggleHabit = toggleHabit;
+  toggleHabit = function(id) { uxHaptic(14); _uxOrigToggleHabit(id); };
+
+  const _uxOrigTogglePrayer = togglePrayer;
+  togglePrayer = function(id) { uxHaptic(16); _uxOrigTogglePrayer(id); };
+
+  const _uxOrigChangeWater = changeWater;
+  changeWater = function(d) { uxHaptic(10); _uxOrigChangeWater(d); };
+
+  const _uxOrigRenderFinance = renderFinanceTab;
+  renderFinanceTab = function() {
+    _uxOrigRenderFinance();
+    renderFinanceUXEnhancements();
+  };
+
+  const _uxOrigRenderToday = renderTodayTab;
+  renderTodayTab = function() {
+    _uxOrigRenderToday();
+    renderSmartTodayAlerts();
+    updateFabLabelsAndVisibility();
+  };
+
+  const _uxOrigRenderApp = renderApp;
+  renderApp = function() {
+    _uxOrigRenderApp();
+    updateFabLabelsAndVisibility();
+    renderSmartTodayAlerts();
+  };
+
+  if (typeof setLang === 'function') {
+    const _uxOrigSetLang = setLang;
+    setLang = function(lang) {
+      _uxOrigSetLang(lang);
+      updateFabLabelsAndVisibility();
+      if (state && state.planted) {
+        renderFinanceUXEnhancements();
+        renderSmartTodayAlerts();
+      }
+    };
+  }
+
+  // تحديث التنبيهات الذكية كل دقيقة
+  clearInterval(smartAlertInterval);
+  smartAlertInterval = setInterval(() => {
+    if (state && state.planted && currentTab === 'today') renderSmartTodayAlerts();
+  }, 60000);
+
+  // تشغيل التهيئة المبدئية
+  if (typeof state !== 'undefined' && state && state.planted) {
+    renderFinanceUXEnhancements();
+    renderSmartTodayAlerts();
+  }
+  updateFabLabelsAndVisibility();
+})();
+</script>
 </body>
 </html>
