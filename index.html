@@ -3242,5 +3242,156 @@
       img.src = 'icon.svg';
     })();
   </script>
+  <script>
+/* جنينة 2027: التنقل بين الأيام + محافظ متعددة + تصدير Excel */
+(() => {
+  const esc = s => escapeHtml(s);
+  const uid = () => 'w_' + Date.now() + '_' + Math.floor(Math.random() * 999);
+
+  // ===== المحافظ: لكل محفظة رصيدها وعملتها وميزانيتها =====
+  const baseEnsure = ensureFinanceState;
+  const active = f => f.wallets.find(w => w.id === f.activeWalletId) || f.wallets[0];
+  ensureFinanceState = function () {
+    let f = state.finance;
+    if (!f || !Array.isArray(f.wallets) || !f.wallets.length) {
+      f = baseEnsure(); // ترحيل البيانات القديمة إلى المحفظة الرئيسية
+      f.wallets = [{ id: 'w_main', name: 'المحفظة الرئيسية', currency: f.currency,
+        monthlyBudget: f.monthlyBudget, openingBalance: f.openingBalance }];
+      f.activeWalletId = 'w_main';
+      f.transactions.forEach(t => { t.walletId = t.walletId || 'w_main'; });
+    }
+    if (!Array.isArray(f.transactions)) f.transactions = [];
+    f.activeWalletId = active(f).id;
+    ['currency', 'monthlyBudget', 'openingBalance'].forEach(k => {
+      if (!Object.getOwnPropertyDescriptor(f, k)?.get) {
+        Object.defineProperty(f, k, { configurable: true, enumerable: true,
+          get: () => active(f)[k], set: v => { active(f)[k] = v; } });
+      }
+    });
+    f.transactions.forEach(t => { t.walletId = t.walletId || f.activeWalletId; });
+    return f;
+  };
+  const walletTxs = (f, id) => f.transactions.filter(t => t.walletId === id);
+  const net = list => list.reduce((s, t) => s + (t.type === 'income' ? 1 : -1) * (Number(t.amount) || 0), 0);
+  getAllTransactionsNet = () => { const f = ensureFinanceState(); return net(walletTxs(f, f.activeWalletId)); };
+  getMonthTransactions = (y = finYear, m = finMonth) => {
+    const f = ensureFinanceState();
+    return walletTxs(f, f.activeWalletId)
+      .filter(t => t.date && t.date.startsWith(getMonthPrefix(y, m)))
+      .sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0));
+  };
+  const baseSaveTx = saveTxModal;
+  saveTxModal = function () { baseSaveTx(); ensureFinanceState(); saveState(); };
+
+  const refresh = () => { saveState(); renderFinanceTab(); renderTodayTab(); };
+  window.pickWallet = id => { ensureFinanceState().activeWalletId = id; refresh(); };
+  window.addWallet = () => {
+    const name = (prompt('اسم المحفظة الجديدة:') || '').trim();
+    if (!name) return;
+    const f = ensureFinanceState(), id = uid();
+    f.wallets.push({ id, name, currency: f.currency, monthlyBudget: 0, openingBalance: 0 });
+    f.activeWalletId = id;
+    refresh();
+    showToast('انضافت المحفظة. غيّر عملتها من زر العملة');
+  };
+  window.renameWallet = () => {
+    const w = active(ensureFinanceState());
+    const name = (prompt('الاسم الجديد:', w.name) || '').trim();
+    if (name) { w.name = name; refresh(); }
+  };
+  window.deleteWallet = () => {
+    const f = ensureFinanceState(), w = active(f);
+    if (f.wallets.length < 2) return showToast('لازم تبقى محفظة واحدة على الأقل');
+    if (!confirm(`حذف «${w.name}» مع كل عملياتها (${walletTxs(f, w.id).length})؟`)) return;
+    f.transactions = f.transactions.filter(t => t.walletId !== w.id);
+    f.wallets = f.wallets.filter(x => x.id !== w.id);
+    f.activeWalletId = f.wallets[0].id;
+    refresh();
+  };
+
+  // ===== تصدير Excel =====
+  window.exportExcel = () => {
+    if (!window.XLSX) return showToast('تعذّر تحميل أداة Excel، تأكد من الإنترنت');
+    const f = ensureFinanceState(), wb = XLSX.utils.book_new();
+    wb.Workbook = { Views: [{ RTL: true }] };
+    const add = (name, rows) => {
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      ws['!cols'] = rows[0].map(() => ({ wch: 18 }));
+      XLSX.utils.book_append_sheet(wb, ws, name);
+    };
+    add('الملخص', [['المحفظة', 'العملة', 'الرصيد الافتتاحي', 'الدخل', 'المصاريف', 'الرصيد الحالي'],
+      ...f.wallets.map(w => {
+        const list = walletTxs(f, w.id);
+        const inc = net(list.filter(t => t.type === 'income'));
+        const exp = -net(list.filter(t => t.type !== 'income'));
+        return [w.name, w.currency, w.openingBalance, inc, exp, w.openingBalance + inc - exp];
+      })]);
+    f.wallets.forEach((w, i) => {
+      const name = `${i + 1}-${w.name.replace(/[\[\]:*?\/\\]/g, ' ')}`.slice(0, 31);
+      add(name, [['التاريخ', 'النوع', 'التصنيف', 'الوصف', 'المبلغ', 'العملة'],
+        ...walletTxs(f, w.id).sort((a, b) => a.date.localeCompare(b.date)).map(t =>
+          [t.date, t.type === 'income' ? 'دخل' : 'مصروف', getCategoryInfo(t.type, t.category).label,
+           t.note || '', Number(t.amount) || 0, w.currency])]);
+    });
+    XLSX.writeFile(wb, `jnineh-expenses-${getTodayStr()}.xlsx`);
+  };
+
+  // ===== الواجهة =====
+  document.head.insertAdjacentHTML('beforeend', `<style>
+    .day-nav{display:flex;gap:8px;align-items:center}
+    .day-nav .field{margin:0;flex:1;text-align:center;color-scheme:dark}
+    .day-nav button{min-width:46px;height:46px}
+    .day-nav button:disabled{opacity:.35}
+    .wallet-bar{display:flex;flex-wrap:wrap;gap:8px}
+    .wallet-bar .chip{font-family:inherit}
+  </style>`);
+
+  window.goDay = ds => { if (ds && ds <= getTodayStr()) selectDate(ds, true); };
+  window.shiftDay = n => {
+    const d = new Date(activeDateStr + 'T12:00:00');
+    d.setDate(d.getDate() + n);
+    goDay(formatDateStr(d));
+  };
+  ['today', 'prayers'].forEach(tab => document.querySelector(`#tab-${tab} .container`)
+    .insertAdjacentHTML('afterbegin', `<div class="day-nav">
+      <button type="button" class="icon-btn" onclick="shiftDay(-1)" aria-label="اليوم السابق">‹</button>
+      <input type="date" class="field" onchange="goDay(this.value)" aria-label="اختر التاريخ">
+      <button type="button" class="icon-btn next-day" onclick="shiftDay(1)" aria-label="اليوم التالي">›</button>
+    </div>`));
+  const syncDayNav = () => {
+    document.querySelectorAll('.day-nav input').forEach(i => { i.value = activeDateStr; i.max = getTodayStr(); });
+    document.querySelectorAll('.next-day').forEach(b => { b.disabled = activeDateStr >= getTodayStr(); });
+  };
+
+  document.querySelector('#tab-finance .fin-topbar')
+    .insertAdjacentHTML('afterend', '<div class="wallet-bar" id="wallet-bar"></div>');
+  document.querySelector('#tab-finance .fin-action-row')
+    .insertAdjacentHTML('afterend', '<button type="button" class="btn btn-outline-gold" onclick="exportExcel()">تصدير المصاريف والدخل إلى Excel</button>');
+
+  const baseFinance = renderFinanceTab;
+  renderFinanceTab = function () {
+    const f = ensureFinanceState();
+    document.getElementById('wallet-bar').innerHTML = f.wallets.map(w =>
+      `<button type="button" class="chip ${w.id === f.activeWalletId ? 'selected' : ''}" onclick="pickWallet('${esc(w.id)}')">${esc(w.name)}</button>`
+    ).join('') + `<button type="button" class="chip" onclick="addWallet()">+ محفظة</button>
+      <button type="button" class="chip" onclick="renameWallet()">تعديل الاسم</button>
+      <button type="button" class="chip" onclick="deleteWallet()">حذف المحفظة</button>`;
+    baseFinance();
+  };
+  const baseToday = renderTodayTab;
+  renderTodayTab = function () {
+    baseToday(); syncDayNav();
+    const label = document.querySelector('#today-shortcuts .shortcut-card:nth-child(2) .shortcut-top span');
+    if (label) label.textContent = '💳 ' + active(ensureFinanceState()).name;
+  };
+
+  const s = document.createElement('script');
+  s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+  document.head.appendChild(s);
+
+  if (state) renderApp();
+})();
+</script>
+
 </body>
 </html>
