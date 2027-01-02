@@ -1,11 +1,12 @@
-const CACHE_NAME = 'jnineh2027-v3';
+const CACHE_NAME = 'jnineh2027-v6';
 const CORE_ASSETS = [
   './',
-  './index.html',
-  './manifest.json',
-  './icon.svg'
+  './index.html'
 ];
-const CDN_ASSETS = [
+const OPTIONAL_ASSETS = [
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
   'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
   'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap'
@@ -16,8 +17,8 @@ self.addEventListener('install', (event) => {
     const cache = await caches.open(CACHE_NAME);
     await cache.addAll(CORE_ASSETS);
     await Promise.allSettled(
-      CDN_ASSETS.map(url =>
-        fetch(url, { mode: 'cors' })
+      OPTIONAL_ASSETS.map(url =>
+        fetch(url)
           .then(res => { if (res && (res.ok || res.type === 'opaque')) return cache.put(url, res); })
           .catch(() => {})
       )
@@ -39,13 +40,8 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
+  if (url.hostname.includes('supabase.co') || url.hostname.includes('aladhan.com')) return;
 
-  // عدم تخزين طلبات قاعدة البيانات والمواقيت الحية داخل Service Worker
-  if (url.hostname.includes('supabase.co') || url.hostname.includes('aladhan.com')) {
-    return;
-  }
-
-  // واجهة التطبيق: الشبكة أولاً لتصلك التحديثات، ثم الكاش فوراً عند انقطاع الإنترنت
   if (req.mode === 'navigate' || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/')) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
@@ -60,7 +56,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // الخطوط والمكتبات والملفات الثابتة: الكاش أولاً مع تحديث بالخلفية
   const isCacheableOrigin =
     url.origin === self.location.origin ||
     url.hostname.includes('jsdelivr.net') ||
