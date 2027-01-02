@@ -7703,5 +7703,94 @@
   }).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
+  <!-- ==================== تثبيت الزر الأصفر بأقصى اليسار ==================== -->
+<script>
+(function pinFabFarLeft() {
+  function applyFarLeft() {
+    const candidates = document.querySelectorAll('button, [role="button"], [id*="fab"], [class*="fab"]');
+    let fabBtn = null;
+
+    for (const el of candidates) {
+      const txt = (el.textContent || '').trim();
+      const rect = el.getBoundingClientRect();
+      if (rect.width < 36 || rect.width > 90 || rect.height < 36 || rect.height > 90) continue;
+      const cls = typeof el.className === 'string' ? el.className : '';
+      if (/^(\+|＋|×|✕)$/.test(txt) || /fab/i.test((el.id || '') + ' ' + cls)) {
+        fabBtn = el;
+        break;
+      }
+    }
+    if (!fabBtn) return;
+
+    let fixedWrap = null;
+    let cur = fabBtn;
+    while (cur && cur !== document.body) {
+      if (getComputedStyle(cur).position === 'fixed') fixedWrap = cur;
+      cur = cur.parentElement;
+    }
+    const target = fixedWrap || fabBtn;
+
+    target.style.setProperty('position', 'fixed', 'important');
+    target.style.setProperty('inset', 'auto auto 18px 10px', 'important');
+    target.style.setProperty('left', '10px', 'important');
+    target.style.setProperty('right', 'auto', 'important');
+    target.style.setProperty('bottom', '18px', 'important');
+    target.style.setProperty('width', 'auto', 'important');
+    target.style.setProperty('max-width', 'none', 'important');
+    target.style.setProperty('margin', '0', 'important');
+    target.style.setProperty('padding', '0', 'important');
+    target.style.setProperty('direction', 'ltr', 'important');
+    target.style.setProperty('text-align', 'left', 'important');
+    target.style.setProperty('align-items', 'flex-start', 'important');
+    if ((getComputedStyle(target).flexDirection || '').startsWith('row')) {
+      target.style.setProperty('justify-content', 'flex-start', 'important');
+    }
+    if (target !== fabBtn || fabBtn.getBoundingClientRect().left > 30) {
+      target.style.setProperty('transform', 'none', 'important');
+    }
+
+    let node = fabBtn;
+    while (node && node !== target) {
+      node.style.setProperty('align-self', 'flex-start', 'important');
+      node.style.setProperty('justify-self', 'start', 'important');
+      node.style.setProperty('margin-left', '0', 'important');
+      node.style.setProperty('margin-right', 'auto', 'important');
+      node = node.parentElement;
+    }
+
+    target.querySelectorAll('div, ul').forEach(box => {
+      box.style.setProperty('direction', 'ltr', 'important');
+      box.style.setProperty('align-items', 'flex-start', 'important');
+    });
+    if (document.documentElement.dir === 'rtl') {
+      target.querySelectorAll('button, a').forEach(item => {
+        if (item !== fabBtn) item.style.setProperty('direction', 'rtl', 'important');
+      });
+    }
+
+    document.querySelectorAll('[id*="fab"][id*="menu"], [class*="fab"][class*="menu"], [id*="speed-dial"], [class*="speed-dial"]').forEach(m => {
+      if (getComputedStyle(m).position === 'fixed') {
+        m.style.setProperty('left', '10px', 'important');
+        m.style.setProperty('right', 'auto', 'important');
+        m.style.setProperty('direction', 'ltr', 'important');
+        m.style.setProperty('align-items', 'flex-start', 'important');
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(applyFarLeft, 450));
+  } else {
+    setTimeout(applyFarLeft, 450);
+  }
+  setTimeout(applyFarLeft, 1300);
+
+  let t = null;
+  new MutationObserver(() => {
+    clearTimeout(t);
+    t = setTimeout(applyFarLeft, 300);
+  }).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
 </body>
 </html>
