@@ -7383,128 +7383,324 @@
   updateFabLabelsAndVisibility();
 })();
 </script>
-  <!-- ==================== كاشف سبب فشل المزامنة الحقيقي ==================== -->
+  <!-- ==================== إصلاحات الواجهة والصلوات ومكان الزر العائم ==================== -->
+<style>
+  .jn-prayer-clickable { cursor: pointer !important; }
+</style>
 <script>
-(function initSyncDiagnostics() {
-  let lastSbError = null;
-  let lastSbStatus = null;
+(function initJninehFixes() {
+  // 1) نقل وتثبيت الزر الأصفر العائم (+) على اليسار دائماً
+  function moveFabToLeft() {
+    const btns = document.querySelectorAll('button, [role="button"]');
+    for (const btn of btns) {
+      const txt = (btn.textContent || '').trim();
+      if (!/^(\+|＋|×|✕)$/.test(txt)) continue;
+      const rect = btn.getBoundingClientRect();
+      if (rect.width < 40 || rect.width > 80 || rect.height < 40 || rect.height > 80) continue;
 
+      let target = btn;
+      let p = btn;
+      for (let i = 0; i < 4 && p && p !== document.body; i++) {
+        if (getComputedStyle(p).position === 'fixed') {
+          target = p;
+          break;
+        }
+        p = p.parentElement;
+      }
+      if (getComputedStyle(target).position !== 'fixed') continue;
+
+      if (target.style.left !== '18px' || target.style.right !== 'auto') {
+        target.style.setProperty('inset', 'auto auto 22px 18px', 'important');
+        target.style.setProperty('left', '18px', 'important');
+        target.style.setProperty('right', 'auto', 'important');
+        target.style.setProperty('bottom', '22px', 'important');
+        target.style.setProperty('margin', '0', 'important');
+        target.style.setProperty('align-items', 'flex-start', 'important');
+        if (target !== btn || btn.getBoundingClientRect().left > 45) {
+          target.style.setProperty('transform', 'none', 'important');
+        }
+      }
+    }
+
+    document.querySelectorAll('[id*="fab"][id*="menu"], [class*="fab"][class*="menu"], [id*="speed-dial"], [class*="speed-dial"]').forEach(menu => {
+      if (getComputedStyle(menu).position === 'fixed' && menu.style.left !== '18px') {
+        menu.style.setProperty('left', '18px', 'important');
+        menu.style.setProperty('right', 'auto', 'important');
+        menu.style.setProperty('align-items', 'flex-start', 'important');
+      }
+    });
+  }
+
+  // 2) تفعيل بطاقة وشارة «الصلوات» في الشاشة الرئيسية لفتح صفحة الصلوات
+  function isPrayersPageVisible() {
+    const els = document.querySelectorAll('h1, h2, h3, div, span');
+    for (const el of els) {
+      if (el.children.length > 2) continue;
+      const t = (el.textContent || '').trim();
+      if (/^(🕌\s*)?(الصلوات الخمس|Five Prayers)$/i.test(t) && el.offsetParent !== null) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function openPrayersPage() {
+    const directSelectors = [
+      '[data-page="prayers"]', '[data-view="prayers"]', '[data-tab="prayers"]', '[data-section="prayers"]',
+      '[data-page="prayer"]', '[data-view="prayer"]', '[data-tab="prayer"]',
+      '[onclick*="prayer"]'
+    ].join(',');
+
+    for (const el of document.querySelectorAll(directSelectors)) {
+      const oc = el.getAttribute('onclick') || '';
+      if (/toggle|mark|cycle|log|save|fetch|refresh|city|location/i.test(oc)) continue;
+      if (el.classList.contains('jn-prayer-clickable')) continue;
+      el.click();
+      return true;
+    }
+
+    const menuItems = document.querySelectorAll(
+      'nav button, nav a, aside button, aside a, [class*="drawer"] button, [class*="drawer"] [onclick], [class*="sidebar"] button, [class*="sidebar"] [onclick], [class*="menu"] button, [class*="menu"] [onclick], [id*="drawer"] button, [id*="drawer"] [onclick], [id*="menu"] button, [id*="menu"] [onclick]'
+    );
+    for (const item of menuItems) {
+      const txt = (item.textContent || '').trim();
+      if (/الصلوات|الصلاة|Prayers/i.test(txt) && txt.length < 30 && !/من 5|\/5|على وقتها/.test(txt)) {
+        item.click();
+        return true;
+      }
+    }
+
+    const navFns = ['goToPage', 'switchPage', 'showPage', 'openPage', 'navigate', 'setPage', 'setView', 'switchView', 'showView', 'showSection', 'openSection'];
+    for (const fnName of navFns) {
+      if (typeof window[fnName] === 'function') {
+        try { window[fnName]('prayers'); return true; } catch {}
+      }
+    }
+    return false;
+  }
+
+  function findHomePrayerTrigger(target) {
+    if (!target || isPrayersPageVisible()) return null;
+    if (target.closest('nav, aside, [class*="drawer"], [class*="sidebar"], [id*="drawer"], [class*="modal"]')) return null;
+
+    let el = target;
+    for (let i = 0; i < 6 && el && el !== document.body; i++) {
+      const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (txt.length > 0 && txt.length < 70 && !/فتح|المحفظة|Wallet|العادات|عادات اليوم|ل\.س/i.test(txt)) {
+        const isPill = /\d+\s*(من|of)\s*5\s*(صلوات|prayers)/i.test(txt);
+        const isCard = /(الصلوات|Prayers)/i.test(txt) && /\d+\s*\/\s*5/.test(txt);
+        if (isPill || isCard) return el;
+      }
+      el = el.parentElement;
+    }
+    return null;
+  }
+
+  document.addEventListener('click', (e) => {
+    const trigger = findHomePrayerTrigger(e.target);
+    if (!trigger) return;
+    trigger.classList.add('jn-prayer-clickable');
+    if (openPrayersPage()) {
+      e.preventDefault();
+      e.stopPropagation();
+      setTimeout(ensurePrayerTimesLoaded, 350);
+    }
+  }, true);
+
+  // 3) حفظ مواقيت الصلاة محلياً وتحديثها تلقائياً دون الحاجة للتحديث كل مرة
+  const CACHE_KEY = 'jnineh_aladhan_cache_v2';
   const origFetch = window.fetch.bind(window);
+
+  function todayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function readCache() {
+    try { return JSON.parse(localStorage.getItem(CACHE_KEY) || '{}'); } catch { return {}; }
+  }
+
+  function writeCache(obj) {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(obj)); } catch {}
+  }
+
+  function normalizeUrl(url) {
+    return String(url).replace(/([?&])(_|t|ts|cb)=[^&]*/gi, '').replace(/[?&]$/, '');
+  }
+
   window.fetch = async function(...args) {
     const reqUrl = typeof args[0] === 'string' ? args[0] : (args[0] && args[0].url) || '';
-    const isSb = reqUrl.includes('supabase.co');
+    if (!reqUrl.includes('aladhan.com')) return origFetch(...args);
+
+    const key = normalizeUrl(reqUrl);
+    const today = todayKey();
+    const cache = readCache();
+
+    if (cache.entries && cache.entries[key] && cache.entries[key].date === today && cache.entries[key].body) {
+      return new Response(cache.entries[key].body, {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
+
     try {
       const res = await origFetch(...args);
-      if (isSb) {
-        const path = reqUrl.split('?')[0].replace(/^https?:\/\/[^/]+/, '');
-        lastSbStatus = res.status;
-        if (!res.ok) {
-          try {
-            const txt = await res.clone().text();
-            lastSbError = `HTTP ${res.status} (${path}): ${txt.slice(0, 200)}`;
-          } catch {
-            lastSbError = `HTTP ${res.status} (${path})`;
-          }
-        } else {
-          lastSbError = null;
-        }
+      if (res && res.ok) {
+        const body = await res.clone().text();
+        cache.entries = cache.entries || {};
+        cache.entries[key] = { date: today, body };
+        cache.lastUrl = key;
+        cache.lastDate = today;
+        cache.lastBody = body;
+        writeCache(cache);
       }
       return res;
     } catch (err) {
-      if (isSb) {
-        const path = reqUrl.split('?')[0].replace(/^https?:\/\/[^/]+/, '');
-        lastSbStatus = 'NETWORK_ERR';
-        lastSbError = `فشل الاتصال بـ (${path}): ${err && err.message ? err.message : 'Failed to fetch'}`;
+      const fallbackBody = (cache.entries && cache.entries[key] && cache.entries[key].body) || cache.lastBody;
+      if (fallbackBody) {
+        return new Response(fallbackBody, {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' }
+        });
       }
       throw err;
     }
   };
 
-  function showDiagPopup(reason, detail) {
-    let box = document.getElementById('sync-diag-box');
-    if (box) box.remove();
-    box = document.createElement('div');
-    box.id = 'sync-diag-box';
-    box.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(6,9,22,0.82);display:flex;align-items:center;justify-content:center;padding:18px;';
-    box.innerHTML = `
-      <div style="background:#161d40;border:1px solid rgba(245,200,76,0.55);border-radius:18px;padding:18px;max-width:360px;width:100%;color:#fff;direction:rtl;">
-        <div style="font-size:15px;font-weight:800;color:#f5c84c;margin-bottom:8px;">🔍 سبب فشل المزامنة الحقيقي</div>
-        <div id="sync-diag-reason" style="font-size:13px;font-weight:700;line-height:1.6;margin-bottom:10px;"></div>
-        <div id="sync-diag-detail" style="background:#0c1026;border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:10px;font-size:11px;color:#b8c4e8;direction:ltr;text-align:left;word-break:break-word;margin-bottom:12px;"></div>
-        <button type="button" onclick="document.getElementById('sync-diag-box').remove()" style="width:100%;padding:10px;border:none;border-radius:12px;background:#f5c84c;color:#141933;font-weight:800;font-size:13px;cursor:pointer;">إغلاق</button>
-      </div>
-    `;
-    document.body.appendChild(box);
-    document.getElementById('sync-diag-reason').textContent = reason;
-    document.getElementById('sync-diag-detail').textContent = detail;
-  }
+  let fallbackTimer = null;
+  let countdownEl = null;
+  let labelEl = null;
 
-  function buildDiagnosis() {
-    const online = navigator.onLine;
-    const hasSdk = typeof window.supabase !== 'undefined';
-    const hasUser = typeof currentUser !== 'undefined' && !!currentUser;
-
-    if (!online) {
-      return {
-        reason: 'المتصفح يعتبر الجهاز غير متصل بالإنترنت (navigator.onLine = false).',
-        detail: `online=${online} | sdk=${hasSdk} | user=${hasUser}`
-      };
-    }
-    if (!hasSdk) {
-      return {
-        reason: 'مكتبة Supabase لم تتحمّل من jsDelivr (محجوبة على الشبكة أو مخزّنة بشكل ناقص في الكاش).',
-        detail: `online=${online} | sdk=false | user=${hasUser}`
-      };
-    }
-    if (!hasUser) {
-      return {
-        reason: 'لا توجد جلسة دخول فعّالة (التطبيق يعمل بوضع محلي فقط). يلزم تسجيل الخروج وإعادة الدخول.',
-        detail: `online=${online} | sdk=true | user=false`
-      };
-    }
-    if (lastSbStatus === 'NETWORK_ERR') {
-      return {
-        reason: 'الاتصال بسيرفر Supabase محجوب أو مقطوع على الشبكة الحالية (يحتاج VPN أو تغيير DNS).',
-        detail: lastSbError
-      };
-    }
-    if (lastSbStatus === 401) {
-      return {
-        reason: 'انتهت صلاحية جلسة الدخول (401). سجّل الخروج ثم أعد الدخول.',
-        detail: lastSbError
-      };
-    }
-    if (lastSbStatus === 403) {
-      return {
-        reason: 'خادم Supabase رفض الحفظ بسبب صلاحيات الجدول (RLS - 403).',
-        detail: lastSbError
-      };
-    }
-    if (lastSbStatus === 540 || lastSbStatus === 503 || lastSbStatus === 502) {
-      return {
-        reason: 'مشروع Supabase متوقف مؤقتاً (Paused) أو غير مستجيب. افتح لوحة Supabase واضغط Restore.',
-        detail: lastSbError
-      };
-    }
-    return {
-      reason: lastSbError
-        ? 'رجع خطأ من خادم Supabase أثناء المزامنة:'
-        : 'فشلت المزامنة محلياً قبل إرسال أي طلب إلى Supabase.',
-      detail: lastSbError || `online=${online} | sdk=${hasSdk} | user=${hasUser} | status=${lastSbStatus}`
-    };
-  }
-
-  if (typeof showToast === 'function') {
-    const _diagOrigToast = showToast;
-    showToast = function(msg) {
-      _diagOrigToast(msg);
-      const s = String(msg || '');
-      if (s.includes('تأكد من اتصال الإنترنت') || s.includes('Check your internet')) {
-        const d = buildDiagnosis();
-        showDiagPopup(d.reason, d.detail);
+  function parseTimings(bodyStr) {
+    try {
+      const json = JSON.parse(bodyStr);
+      if (!json || !json.data) return null;
+      if (json.data.timings) return json.data.timings;
+      if (Array.isArray(json.data)) {
+        const item = json.data[new Date().getDate() - 1] || json.data[0];
+        return item && item.timings ? item.timings : null;
       }
-    };
+    } catch {}
+    return null;
   }
+
+  function findTimerElements() {
+    if (countdownEl && document.body.contains(countdownEl) && labelEl && document.body.contains(labelEl)) return;
+    const leaves = document.querySelectorAll('span, div, p, h2, h3, strong');
+    for (const el of leaves) {
+      if (el.children.length > 0) continue;
+      const txt = (el.textContent || '').trim();
+      if (txt === '--:--:--' || el.dataset.jnCountdown === '1') {
+        countdownEl = el;
+        el.dataset.jnCountdown = '1';
+      } else if (/^(الصلاة القادمة|Next Prayer):\s*--$/i.test(txt) || el.dataset.jnNextLabel === '1') {
+        labelEl = el;
+        el.dataset.jnNextLabel = '1';
+      }
+    }
+  }
+
+  function startFallbackCountdown(timings) {
+    const prayers = [
+      { key: 'Fajr', ar: 'الفجر', en: 'Fajr' },
+      { key: 'Dhuhr', ar: 'الظهر', en: 'Dhuhr' },
+      { key: 'Asr', ar: 'العصر', en: 'Asr' },
+      { key: 'Maghrib', ar: 'المغرب', en: 'Maghrib' },
+      { key: 'Isha', ar: 'العشاء', en: 'Isha' }
+    ];
+
+    function toMins(str) {
+      const m = String(str || '').match(/(\d{1,2}):(\d{2})/);
+      return m ? parseInt(m[1], 10) * 60 + parseInt(m[2], 10) : null;
+    }
+
+    function tick() {
+      findTimerElements();
+      if (!countdownEl && !labelEl) return;
+
+      const now = new Date();
+      const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      let next = null;
+
+      for (const p of prayers) {
+        const mins = toMins(timings[p.key]);
+        if (mins !== null && mins * 60 > nowSec) {
+          next = { p, diff: mins * 60 - nowSec };
+          break;
+        }
+      }
+      if (!next) {
+        const fajrMins = toMins(timings.Fajr) || 300;
+        next = { p: prayers[0], diff: (24 * 3600 - nowSec) + fajrMins * 60 };
+      }
+
+      const h = String(Math.floor(next.diff / 3600)).padStart(2, '0');
+      const m = String(Math.floor((next.diff % 3600) / 60)).padStart(2, '0');
+      const s = String(next.diff % 60).padStart(2, '0');
+
+      if (countdownEl) countdownEl.textContent = `${h}:${m}:${s}`;
+      if (labelEl) {
+        const isEn = document.documentElement.lang === 'en';
+        labelEl.textContent = isEn ? `Next Prayer: ${next.p.en}` : `الصلاة القادمة: ${next.p.ar}`;
+      }
+    }
+
+    if (fallbackTimer) clearInterval(fallbackTimer);
+    tick();
+    fallbackTimer = setInterval(tick, 1000);
+  }
+
+  let loaderTried = false;
+  async function ensurePrayerTimesLoaded() {
+    if (!loaderTried) {
+      loaderTried = true;
+      const loaderNames = ['fetchPrayerTimes', 'loadPrayerTimes', 'initPrayerTimes', 'updatePrayerTimes', 'refreshPrayerTimes', 'getPrayerTimes'];
+      for (const fn of loaderNames) {
+        if (typeof window[fn] === 'function') {
+          try { await window[fn](); break; } catch {}
+        }
+      }
+    }
+
+    setTimeout(async () => {
+      findTimerElements();
+      if (!countdownEl || (countdownEl.textContent || '').trim() !== '--:--:--') return;
+
+      const cache = readCache();
+      let timings = cache.lastBody ? parseTimings(cache.lastBody) : null;
+
+      if (!timings || cache.lastDate !== todayKey()) {
+        try {
+          const url = cache.lastUrl || 'https://api.aladhan.com/v1/timingsByCity?city=Aleppo&country=Syria&method=5';
+          const res = await window.fetch(url);
+          if (res && res.ok) timings = parseTimings(await res.text());
+        } catch {}
+      }
+
+      if (timings) startFallbackCountdown(timings);
+    }, 900);
+  }
+
+  function runAll() {
+    moveFabToLeft();
+    ensurePrayerTimesLoaded();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(runAll, 400));
+  } else {
+    setTimeout(runAll, 400);
+  }
+  setTimeout(moveFabToLeft, 1200);
+
+  let obsTimer = null;
+  new MutationObserver(() => {
+    clearTimeout(obsTimer);
+    obsTimer = setTimeout(() => {
+      moveFabToLeft();
+      if (isPrayersPageVisible()) ensurePrayerTimesLoaded();
+    }, 200);
+  }).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
 </body>
