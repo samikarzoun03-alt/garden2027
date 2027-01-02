@@ -7792,5 +7792,119 @@
   }).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
+  <!-- ==================== إيقاف رجفة الزر الأصفر وتثبيته ==================== -->
+<script>
+(function stopFabJitter() {
+  let lockedTarget = null;
+
+  function lockEl(el, isWrapper) {
+    if (!el || el.dataset.jnPosLocked === '1') return;
+    el.dataset.jnPosLocked = '1';
+    const origSet = el.style.setProperty.bind(el.style);
+
+    origSet('position', 'fixed', 'important');
+    origSet('inset', 'auto auto 18px 10px', 'important');
+    origSet('left', '10px', 'important');
+    origSet('right', 'auto', 'important');
+    origSet('bottom', '18px', 'important');
+    origSet('margin', '0', 'important');
+    origSet('direction', 'ltr', 'important');
+    origSet('text-align', 'left', 'important');
+    origSet('transition', 'none', 'important');
+    origSet('animation', 'none', 'important');
+
+    if (isWrapper) {
+      origSet('width', 'auto', 'important');
+      origSet('max-width', 'none', 'important');
+      origSet('padding', '0', 'important');
+      origSet('align-items', 'flex-start', 'important');
+      origSet('transform', 'none', 'important');
+    } else if (el.getBoundingClientRect().left > 25) {
+      origSet('transform', 'none', 'important');
+    }
+
+    el.style.setProperty = function(prop, val, prio) {
+      if (/^(position|inset|left|right|top|bottom|margin|padding|width|max-width|transform|transition|animation)$/i.test(prop)) {
+        return;
+      }
+      return origSet(prop, val, prio);
+    };
+  }
+
+  function findAndLock() {
+    if (lockedTarget && document.body.contains(lockedTarget) && lockedTarget.dataset.jnPosLocked === '1') return;
+
+    const candidates = document.querySelectorAll('button, [role="button"], [id*="fab"], [class*="fab"]');
+    let fabBtn = null;
+    for (const el of candidates) {
+      const txt = (el.textContent || '').trim();
+      const rect = el.getBoundingClientRect();
+      if (rect.width < 36 || rect.width > 90 || rect.height < 36 || rect.height > 90) continue;
+      const cls = typeof el.className === 'string' ? el.className : '';
+      if (/^(\+|＋|×|✕)$/.test(txt) || /fab/i.test((el.id || '') + ' ' + cls)) {
+        fabBtn = el;
+        break;
+      }
+    }
+    if (!fabBtn) return;
+
+    const fixedChain = [];
+    let cur = fabBtn;
+    while (cur && cur !== document.body) {
+      if (getComputedStyle(cur).position === 'fixed') fixedChain.push(cur);
+      cur = cur.parentElement;
+    }
+
+    const target = fixedChain.length ? fixedChain[fixedChain.length - 1] : fabBtn;
+    lockEl(target, target !== fabBtn);
+    lockedTarget = target;
+
+    fixedChain.forEach(node => {
+      if (node !== target) lockEl(node, node !== fabBtn);
+    });
+
+    if (fabBtn !== target && fabBtn.dataset.jnPosLocked !== '1') {
+      fabBtn.dataset.jnPosLocked = '1';
+      const origBtnSet = fabBtn.style.setProperty.bind(fabBtn.style);
+      origBtnSet('margin-left', '0', 'important');
+      origBtnSet('margin-right', 'auto', 'important');
+      origBtnSet('align-self', 'flex-start', 'important');
+      fabBtn.style.setProperty = function(prop, val, prio) {
+        if (/^(position|inset|left|right|top|bottom|margin-left|margin-right|align-self|transition|animation)$/i.test(prop)) {
+          return;
+        }
+        return origBtnSet(prop, val, prio);
+      };
+    }
+
+    document.querySelectorAll('[id*="fab"][id*="menu"], [class*="fab"][class*="menu"], [id*="speed-dial"], [class*="speed-dial"]').forEach(m => {
+      if (getComputedStyle(m).position === 'fixed' && m.dataset.jnPosLocked !== '1') {
+        m.dataset.jnPosLocked = '1';
+        const origMenuSet = m.style.setProperty.bind(m.style);
+        origMenuSet('left', '10px', 'important');
+        origMenuSet('right', 'auto', 'important');
+        origMenuSet('direction', 'ltr', 'important');
+        origMenuSet('align-items', 'flex-start', 'important');
+        m.style.setProperty = function(prop, val, prio) {
+          if (/^(left|right|inset|transition|animation)$/i.test(prop)) return;
+          return origMenuSet(prop, val, prio);
+        };
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(findAndLock, 150));
+  } else {
+    setTimeout(findAndLock, 150);
+  }
+  setTimeout(findAndLock, 600);
+  setTimeout(findAndLock, 1500);
+
+  new MutationObserver(() => {
+    if (!lockedTarget || !document.body.contains(lockedTarget)) findAndLock();
+  }).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
 </body>
 </html>
