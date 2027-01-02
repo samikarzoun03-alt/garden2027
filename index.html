@@ -7383,5 +7383,129 @@
   updateFabLabelsAndVisibility();
 })();
 </script>
+  <!-- ==================== كاشف سبب فشل المزامنة الحقيقي ==================== -->
+<script>
+(function initSyncDiagnostics() {
+  let lastSbError = null;
+  let lastSbStatus = null;
+
+  const origFetch = window.fetch.bind(window);
+  window.fetch = async function(...args) {
+    const reqUrl = typeof args[0] === 'string' ? args[0] : (args[0] && args[0].url) || '';
+    const isSb = reqUrl.includes('supabase.co');
+    try {
+      const res = await origFetch(...args);
+      if (isSb) {
+        const path = reqUrl.split('?')[0].replace(/^https?:\/\/[^/]+/, '');
+        lastSbStatus = res.status;
+        if (!res.ok) {
+          try {
+            const txt = await res.clone().text();
+            lastSbError = `HTTP ${res.status} (${path}): ${txt.slice(0, 200)}`;
+          } catch {
+            lastSbError = `HTTP ${res.status} (${path})`;
+          }
+        } else {
+          lastSbError = null;
+        }
+      }
+      return res;
+    } catch (err) {
+      if (isSb) {
+        const path = reqUrl.split('?')[0].replace(/^https?:\/\/[^/]+/, '');
+        lastSbStatus = 'NETWORK_ERR';
+        lastSbError = `فشل الاتصال بـ (${path}): ${err && err.message ? err.message : 'Failed to fetch'}`;
+      }
+      throw err;
+    }
+  };
+
+  function showDiagPopup(reason, detail) {
+    let box = document.getElementById('sync-diag-box');
+    if (box) box.remove();
+    box = document.createElement('div');
+    box.id = 'sync-diag-box';
+    box.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(6,9,22,0.82);display:flex;align-items:center;justify-content:center;padding:18px;';
+    box.innerHTML = `
+      <div style="background:#161d40;border:1px solid rgba(245,200,76,0.55);border-radius:18px;padding:18px;max-width:360px;width:100%;color:#fff;direction:rtl;">
+        <div style="font-size:15px;font-weight:800;color:#f5c84c;margin-bottom:8px;">🔍 سبب فشل المزامنة الحقيقي</div>
+        <div id="sync-diag-reason" style="font-size:13px;font-weight:700;line-height:1.6;margin-bottom:10px;"></div>
+        <div id="sync-diag-detail" style="background:#0c1026;border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:10px;font-size:11px;color:#b8c4e8;direction:ltr;text-align:left;word-break:break-word;margin-bottom:12px;"></div>
+        <button type="button" onclick="document.getElementById('sync-diag-box').remove()" style="width:100%;padding:10px;border:none;border-radius:12px;background:#f5c84c;color:#141933;font-weight:800;font-size:13px;cursor:pointer;">إغلاق</button>
+      </div>
+    `;
+    document.body.appendChild(box);
+    document.getElementById('sync-diag-reason').textContent = reason;
+    document.getElementById('sync-diag-detail').textContent = detail;
+  }
+
+  function buildDiagnosis() {
+    const online = navigator.onLine;
+    const hasSdk = typeof window.supabase !== 'undefined';
+    const hasUser = typeof currentUser !== 'undefined' && !!currentUser;
+
+    if (!online) {
+      return {
+        reason: 'المتصفح يعتبر الجهاز غير متصل بالإنترنت (navigator.onLine = false).',
+        detail: `online=${online} | sdk=${hasSdk} | user=${hasUser}`
+      };
+    }
+    if (!hasSdk) {
+      return {
+        reason: 'مكتبة Supabase لم تتحمّل من jsDelivr (محجوبة على الشبكة أو مخزّنة بشكل ناقص في الكاش).',
+        detail: `online=${online} | sdk=false | user=${hasUser}`
+      };
+    }
+    if (!hasUser) {
+      return {
+        reason: 'لا توجد جلسة دخول فعّالة (التطبيق يعمل بوضع محلي فقط). يلزم تسجيل الخروج وإعادة الدخول.',
+        detail: `online=${online} | sdk=true | user=false`
+      };
+    }
+    if (lastSbStatus === 'NETWORK_ERR') {
+      return {
+        reason: 'الاتصال بسيرفر Supabase محجوب أو مقطوع على الشبكة الحالية (يحتاج VPN أو تغيير DNS).',
+        detail: lastSbError
+      };
+    }
+    if (lastSbStatus === 401) {
+      return {
+        reason: 'انتهت صلاحية جلسة الدخول (401). سجّل الخروج ثم أعد الدخول.',
+        detail: lastSbError
+      };
+    }
+    if (lastSbStatus === 403) {
+      return {
+        reason: 'خادم Supabase رفض الحفظ بسبب صلاحيات الجدول (RLS - 403).',
+        detail: lastSbError
+      };
+    }
+    if (lastSbStatus === 540 || lastSbStatus === 503 || lastSbStatus === 502) {
+      return {
+        reason: 'مشروع Supabase متوقف مؤقتاً (Paused) أو غير مستجيب. افتح لوحة Supabase واضغط Restore.',
+        detail: lastSbError
+      };
+    }
+    return {
+      reason: lastSbError
+        ? 'رجع خطأ من خادم Supabase أثناء المزامنة:'
+        : 'فشلت المزامنة محلياً قبل إرسال أي طلب إلى Supabase.',
+      detail: lastSbError || `online=${online} | sdk=${hasSdk} | user=${hasUser} | status=${lastSbStatus}`
+    };
+  }
+
+  if (typeof showToast === 'function') {
+    const _diagOrigToast = showToast;
+    showToast = function(msg) {
+      _diagOrigToast(msg);
+      const s = String(msg || '');
+      if (s.includes('تأكد من اتصال الإنترنت') || s.includes('Check your internet')) {
+        const d = buildDiagnosis();
+        showDiagPopup(d.reason, d.detail);
+      }
+    };
+  }
+})();
+</script>
 </body>
 </html>
