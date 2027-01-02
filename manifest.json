@@ -1,10 +1,10 @@
 {
-  "id": "./",
+  "id": "/garden2027/",
   "name": "جنينة 2027",
   "short_name": "جنينة 2027",
   "description": "متابعة العادات اليومية، الصلوات الخمس، المصاريف والمحافظ، والأهداف.",
-  "start_url": "./index.html",
-  "scope": "./",
+  "start_url": "/garden2027/index.html",
+  "scope": "/garden2027/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0c1026",
@@ -13,15 +13,21 @@
   "lang": "ar",
   "icons": [
     {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/garden2027/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon.svg",
+      "src": "/garden2027/icon-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/garden2027/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "maskable"
     }
   ]
